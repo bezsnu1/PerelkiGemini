@@ -108,16 +108,19 @@ Jeśli żaden klucz nie jest podany albo wszystkie API zwrócą limit `429`, ska
 
 ## Krok 4: Skonfigurowane sklepy i dodawanie nowych (`config/stores.yaml`)
 
-W pliku `config/stores.yaml` jest już fabrycznie skonfigurowanych i przetestowanych **10 działających źródeł z 6 polskich sklepów** (100% PLN, szybka wysyłka krajowa, brak cła i brak blokad):
+W pliku `config/stores.yaml` jest już fabrycznie skonfigurowanych **9 działających źródeł (7 polskich + 2 europejskie butiki Shopify)** przetestowanych bezpośrednio na GitHub Actions:
 
-- **Warsaw Sneaker Store** — buty męskie, buty damskie i odzież z wyprzedaży
-- **SK Store** — buty i odzież z wyprzedaży
-- **Miniramp** — Outlet 50–70%
-- **Bludshop** — Outlet i Promocje
-- **Basketzone** — Wyprzedaż
-- **Selectshop** — Wyprzedaż
+- **Miniramp** (PL) — Outlet 50–70% oraz Sale
+- **Bludshop** (PL) — Outlet oraz Promocje
+- **Basketzone** (PL) — Wyprzedaż
+- **Selectshop** (PL) — Wyprzedaż
+- **Skateshop.pl** (PL) — Outlet
+- **Noirfonce** (ES/UE, Shopify) — kolekcja Sale
+- **Maha Amsterdam** (NL/UE, Shopify) — kolekcja Sale
 
-Dodatkowo na dole `config/stores.yaml` czekają wyłączone (`enabled: false`) szablony pod europejskie butiki Shopify oraz feedy afiliacyjne (Awin / TradeTracker / Admitad / Google Merchant).
+*(Warsaw Sneaker Store i SK Store są zapisane w `config/stores.yaml` jako `enabled: false`, bo działają lokalnie z polskiego IP, ale blokują serwerowe IP GitHub Actions kodem `403`.)*
+
+Dodatkowo na dole `config/stores.yaml` czekają wyłączone (`enabled: false`) szablony pod feedy afiliacyjne (Awin / TradeTracker / Admitad / Google Merchant).
 
 ### Jak dodać feed afiliacyjny (Awin / TradeTracker / Admitad / Google Merchant)
 Skopiuj szablon `template_google_merchant_pl` lub `template_awin_eu_csv`, wklej swój link z panelu sieci afiliacyjnej, dopasuj `currency`, `shipping_to_pl`, `free_shipping_from` i ustaw `enabled: true`:
