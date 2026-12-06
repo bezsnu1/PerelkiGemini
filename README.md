@@ -66,20 +66,20 @@ PerelkiGemini/
 
 ---
 
-## Krok 2: Darmowe klucze AI (opcjonalne — wystarczy sam `GITHUB_TOKEN`)
+## Krok 2: Darmowe klucze AI (zalecane: Groq lub Cerebras)
 
-Skaner automatycznie przełącza się między dostawcami w kolejności z `config/rules.yaml`:
+Skaner automatycznie przełącza się między darmowymi dostawcami w kolejności z `config/rules.yaml`:
 
 1. **Groq API (Free Tier — zalecany jako główny, bardzo szybki):**
    - Załóż darmowe konto na [console.groq.com](https://console.groq.com/keys), kliknij **Create API Key** i zapisz jako `GROQ_API_KEY`.
 2. **Cerebras API (Free Tier — bardzo wysokie dzienne limity tokenów):**
    - Załóż darmowe konto na [cloud.cerebras.ai](https://cloud.cerebras.ai/), wygeneruj klucz i zapisz jako `CEREBRAS_API_KEY`.
-3. **GitHub Models (zero dodatkowych kont!):**
-   - W GitHub Actions działa automatycznie dzięki wbudowanemu `GITHUB_TOKEN` i uprawnieniu `models: read` w `.github/workflows/scanner.yml`.
-4. **OpenRouter (darmowe modele `:free`):**
+3. **OpenRouter (darmowe modele `:free`):**
    - Darmowy klucz na [openrouter.ai/keys](https://openrouter.ai/keys) jako `OPENROUTER_API_KEY`.
 
-Jeśli żaden klucz nie jest podany albo wszystkie API zwrócą limit `429`, skaner przełącza się na **lokalny kalkulator** z `config/valuation.yaml`, więc żadna okazja nie przepada.
+*(Uwaga: GitHub wyłączył publiczny endpoint `models.github.ai` 30.07.2026 r., dlatego `github_models` jest domyślnie wyłączony w `config/rules.yaml`.)*
+
+Jeśli żaden klucz AI nie jest podany albo wszystkie API zwrócą limit `429`, skaner przełącza się na **lokalny kalkulator** z `config/valuation.yaml`, więc żadna okazja nie przepada.
 
 ---
 

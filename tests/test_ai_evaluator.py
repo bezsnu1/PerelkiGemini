@@ -73,8 +73,8 @@ async def test_ai_batch_failover_on_429_and_sqlite_cache_reuse(
 ) -> None:
     monkeypatch.setenv("GROQ_API_KEY", "fake-groq-key")
     monkeypatch.setenv("CEREBRAS_API_KEY", "fake-cerebras-key")
-    monkeypatch.setenv("GITHUB_TOKEN", "fake-gh-token")
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.setenv("OPENROUTER_API_KEY", "fake-openrouter-key")
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
 
     candidates = _make_candidates(
         rules_config, offline_currency, local_valuator, sample_store, db
@@ -89,11 +89,11 @@ async def test_ai_batch_failover_on_429_and_sqlite_cache_reuse(
         # 1. Groq zwraca 429 -> automatyczny failover do Cerebras
         if "groq.com" in url:
             return httpx.Response(429, json={"error": "rate_limit_exceeded"})
-        # 2. Cerebras zwraca 502 -> automatyczny failover do GitHub Models
+        # 2. Cerebras zwraca 502 -> automatyczny failover do OpenRouter
         if "cerebras.ai" in url:
             return httpx.Response(502, text="Bad Gateway")
-        # 3. GitHub Models zwraca jeden batchowy JSON dla OBU kandydatów naraz!
-        if "models.github.ai" in url:
+        # 3. OpenRouter zwraca jeden batchowy JSON dla OBU kandydatów naraz!
+        if "openrouter.ai" in url:
             body = json.loads(request.content.decode("utf-8"))
             user_msg = body["messages"][1]["content"]
             payload_json = json.loads(user_msg.split("\n", 1)[1])
@@ -136,8 +136,8 @@ async def test_ai_batch_failover_on_429_and_sqlite_cache_reuse(
         results = await evaluator.evaluate_candidates(candidates)
 
         assert len(results) == 2
-        assert len(request_log) == 3  # groq (429) -> cerebras (502) -> github_models (200)
-        assert results[0].evaluation.provider == "github_models"
+        assert len(request_log) == 3  # groq (429) -> cerebras (502) -> openrouter (200)
+        assert results[0].evaluation.provider == "openrouter"
         assert results[0].candidate.deal_type == DealType.PRICE_ERROR
         assert results[0].evaluation.verdict == "SKIP"
         assert results[0].should_notify is True  # wyjątek dla PRICE_ERROR!

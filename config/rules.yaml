@@ -210,7 +210,7 @@ ai:
       base_url: "https://models.github.ai/inference"
       api_key_env: "GITHUB_TOKEN"
       model: "openai/gpt-4o-mini"
-      enabled: true
+      enabled: false  # GitHub wyłączył models.github.ai 30.07.2026 — zostawione jako opcjonalny wpis
     - name: "openrouter"
       display_name: "OpenRouter"
       base_url: "https://openrouter.ai/api/v1"
