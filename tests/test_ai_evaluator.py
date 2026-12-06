@@ -136,7 +136,7 @@ async def test_ai_batch_failover_on_429_and_sqlite_cache_reuse(
         results = await evaluator.evaluate_candidates(candidates)
 
         assert len(results) == 2
-        assert len(request_log) == 3  # groq (429) -> cerebras (502) -> openrouter (200)
+        assert len(request_log) == 4  # groq (429) -> groq_fast (429) -> cerebras (502) -> openrouter (200)
         assert results[0].evaluation.provider == "openrouter"
         assert results[0].candidate.deal_type == DealType.PRICE_ERROR
         assert results[0].evaluation.verdict == "SKIP"
@@ -154,7 +154,7 @@ async def test_ai_batch_failover_on_429_and_sqlite_cache_reuse(
             client=client,
         )
         results_cached = await evaluator2.evaluate_candidates(candidates)
-        assert len(request_log) == 3
+        assert len(request_log) == 4
         assert all(r.evaluation.cached is True for r in results_cached)
 
 
