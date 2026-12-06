@@ -1,0 +1,345 @@
+"""Główny asynchroniczny pipeline skanera: równoległe skanowanie, Etap A, Etap B, deduplikacja i wysyłka."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import time
+from dataclasses import dataclass
+from typing import Literal
+
+import httpx
+
+from scanner.config import AppConfig
+from scanner.connectors import StoreBlockedError, create_connector
+from scanner.core.ai_evaluator import AIEvaluator
+from scanner.core.currency import CurrencyConverter
+from scanner.core.detector import StageADetector
+from scanner.core.valuation import LocalValuator
+from scanner.models import CandidateDeal, ConnectorResult, EvaluatedDeal, RunSummary, StoreConfig
+from scanner.notifiers.telegram import TelegramNotifier, format_deal_html, format_healthcheck_html
+from scanner.storage.db import ScannerDatabase
+
+logger = logging.getLogger(__name__)
+
+ScanMode = Literal["once", "seed", "dry-run", "healthcheck"]
+
+
+@dataclass
+class _StoreScanOutcome:
+    store: StoreConfig
+    status: Literal["ok", "not_modified", "cooldown_skip", "blocked", "error"]
+    result: ConnectorResult | None = None
+    error_message: str | None = None
+
+
+class ScannerPipeline:
+    """Orkiestruje cały przebieg skanera z pełną izolacją błędów per sklep."""
+
+    def __init__(
+        self,
+        config: AppConfig,
+        db: ScannerDatabase,
+        *,
+        http_client: httpx.AsyncClient | None = None,
+        currency_client: httpx.AsyncClient | None = None,
+        ai_client: httpx.AsyncClient | None = None,
+        telegram_client: httpx.AsyncClient | None = None,
+        retry_base_delay: float = 1.0,
+    ) -> None:
+        self._config = config
+        self._db = db
+        self._http_client = http_client
+        self._currency_client = currency_client
+        self._ai_client = ai_client
+        self._telegram_client = telegram_client
+        self._retry_base_delay = retry_base_delay
+
+        self._currency = CurrencyConverter(
+            config.rules.currency,
+            storage=db,
+            client=currency_client,
+        )
+        self._valuator = LocalValuator(config.valuation)
+        self._detector = StageADetector(config.rules, self._currency, self._valuator)
+        self._ai = AIEvaluator(
+            config.rules.ai,
+            config.rules.detection,
+            db=db,
+            valuator=self._valuator,
+            client=ai_client,
+        )
+        self._telegram = TelegramNotifier(
+            config.rules.telegram,
+            client=telegram_client,
+        )
+
+    async def run(
+        self,
+        mode: ScanMode = "once",
+        *,
+        store_filter: str | None = None,
+        allow_remote_fx: bool = True,
+        allow_remote_ai: bool = True,
+    ) -> tuple[RunSummary, list[EvaluatedDeal]]:
+        """Uruchamia wybrany tryb pracy: once, seed, dry-run lub healthcheck."""
+        started = time.monotonic()
+
+        if mode == "healthcheck":
+            summary = await self._run_healthcheck(started)
+            return summary, []
+
+        if allow_remote_fx:
+            await self._currency.refresh_rates()
+
+        enabled_stores = [
+            s
+            for s in self._config.stores
+            if s.enabled and (store_filter is None or s.id == store_filter)
+        ]
+
+        summary = RunSummary(mode=mode, stores_total=len(enabled_stores))
+        if not enabled_stores:
+            logger.info("Brak włączonych sklepów do przeskanowania.")
+            summary.duration_seconds = round(time.monotonic() - started, 2)
+            return summary, []
+
+        # 1. Równoległe pobieranie danych ze sklepów (Semaphore + izolacja błędów)
+        owns_client = self._http_client is None
+        client = self._http_client or httpx.AsyncClient(
+            timeout=self._config.rules.scanner.http_timeout_seconds,
+            headers={"User-Agent": self._config.rules.scanner.user_agent},
+            follow_redirects=True,
+        )
+        try:
+            sem = asyncio.Semaphore(self._config.rules.scanner.max_concurrency)
+            tasks = [
+                self._scan_single_store(sem, client, store)
+                for store in enabled_stores
+            ]
+            outcomes = await asyncio.gather(*tasks)
+        finally:
+            if owns_client:
+                await client.aclose()
+
+        # 2. Etap A + zapis historii cen i aktualizacja store_health
+        all_candidates: list[CandidateDeal] = []
+        is_seed = mode == "seed"
+        is_dry_run = mode == "dry-run"
+        persist_state = not is_dry_run
+
+        for outcome in outcomes:
+            store = outcome.store
+            if outcome.status == "cooldown_skip":
+                summary.stores_skipped_cooldown += 1
+                continue
+
+            if outcome.status == "blocked":
+                summary.stores_blocked += 1
+                if persist_state:
+                    self._db.mark_store_cooldown(
+                        store.id,
+                        cooldown_hours=store.cooldown_hours,
+                        reason=outcome.error_message or "Blokada HTTP 403/429/CAPTCHA",
+                    )
+                continue
+
+            if outcome.status == "error" or outcome.result is None:
+                summary.stores_failed += 1
+                if persist_state:
+                    self._db.mark_store_error(
+                        store.id,
+                        error=outcome.error_message or "Nieznany błąd pobierania",
+                    )
+                continue
+
+            res = outcome.result
+            if res.not_modified:
+                summary.stores_not_modified += 1
+                summary.stores_scanned += 1
+                if persist_state:
+                    self._db.mark_store_success(
+                        store.id,
+                        offers_count=0,
+                        not_modified=True,
+                        etag=res.etag,
+                        last_modified=res.last_modified,
+                    )
+                continue
+
+            summary.stores_scanned += 1
+            summary.offers_fetched += len(res.offers)
+            if persist_state:
+                self._db.mark_store_success(
+                    store.id,
+                    offers_count=len(res.offers),
+                    not_modified=False,
+                    etag=res.etag,
+                    last_modified=res.last_modified,
+                )
+
+            store_candidates = self._detector.process_store_offers(
+                store=store,
+                offers=res.offers,
+                db=self._db,
+                record_history=persist_state,
+                seed_only=is_seed,
+            )
+            all_candidates.extend(store_candidates)
+
+        summary.candidates_stage_a = len(all_candidates)
+        if is_seed or not all_candidates:
+            if persist_state:
+                self._db.prune_old_records()
+            summary.duration_seconds = round(time.monotonic() - started, 2)
+            return summary, []
+
+        # 3. Etap B: weryfikacja i wycena przez darmowe AI (z cache i fallbackiem)
+        evaluated = await self._ai.evaluate_candidates(
+            all_candidates,
+            allow_remote_ai=allow_remote_ai,
+            write_cache=persist_state,
+        )
+        summary.ai_evaluated = len(evaluated)
+        summary.ai_providers_used = list(self._ai.providers_used)
+
+        # 4. Bramka werdyktu, deduplikacja 7d, bezpiecznik per sklep i wysyłka na Telegram
+        max_per_store = self._config.rules.scanner.max_alerts_per_store_per_run
+        sent_per_store: dict[str, int] = {}
+        notified_deals: list[EvaluatedDeal] = []
+
+        for deal in evaluated:
+            if not deal.should_notify:
+                continue
+
+            store_id = deal.candidate.store.id
+            if sent_per_store.get(store_id, 0) >= max_per_store:
+                summary.alerts_capped += 1
+                logger.info(
+                    "Osiągnięto limit max_alerts_per_store_per_run=%d dla sklepu %s.",
+                    max_per_store,
+                    store_id,
+                )
+                continue
+
+            should_send, dedup_reason = self._db.should_send_alert(
+                store_id=store_id,
+                product_key=deal.candidate.product_key,
+                total_cost_pln=deal.candidate.total_cost_pln,
+                available_sizes=deal.candidate.available_sizes,
+                dedup_days=self._config.rules.scanner.dedup_days,
+                price_drop_pct=self._config.rules.scanner.dedup_price_drop_pct,
+            )
+            if not should_send:
+                summary.alerts_deduplicated += 1
+                logger.debug(
+                    "Pominięto duplikat %s/%s (%s).",
+                    store_id,
+                    deal.candidate.product_key,
+                    dedup_reason,
+                )
+                continue
+
+            if is_dry_run:
+                sent_per_store[store_id] = sent_per_store.get(store_id, 0) + 1
+                summary.alerts_sent += 1
+                notified_deals.append(deal)
+                logger.info(
+                    "[DRY-RUN] Alert (%s): %s — %s | %.2f PLN (~%.2fx)\n%s",
+                    deal.candidate.deal_type.value,
+                    deal.candidate.canonical_brand,
+                    deal.candidate.offer.title,
+                    deal.candidate.total_cost_pln,
+                    deal.return_multiplier,
+                    format_deal_html(deal),
+                )
+                continue
+
+            sent_ok = await self._telegram.send_deal(deal)
+            if sent_ok:
+                sent_per_store[store_id] = sent_per_store.get(store_id, 0) + 1
+                summary.alerts_sent += 1
+                notified_deals.append(deal)
+                self._db.record_sent_alert(
+                    store_id=store_id,
+                    product_key=deal.candidate.product_key,
+                    sku=deal.candidate.extracted_sku,
+                    deal_type=deal.candidate.deal_type.value,
+                    price_pln=deal.candidate.price_pln,
+                    total_cost_pln=deal.candidate.total_cost_pln,
+                    available_sizes=deal.candidate.available_sizes,
+                    verdict=deal.evaluation.verdict,
+                    ai_provider=deal.evaluation.provider,
+                )
+
+        if persist_state:
+            self._db.prune_old_records()
+
+        summary.duration_seconds = round(time.monotonic() - started, 2)
+        return summary, notified_deals
+
+    async def _scan_single_store(
+        self,
+        sem: asyncio.Semaphore,
+        client: httpx.AsyncClient,
+        store: StoreConfig,
+    ) -> _StoreScanOutcome:
+        on_cooldown, until = self._db.is_store_on_cooldown(store.id)
+        if on_cooldown:
+            logger.info(
+                "Sklep %s jest na cooldownie do %s — pomijam.",
+                store.id,
+                until.isoformat() if until else "?",
+            )
+            return _StoreScanOutcome(store=store, status="cooldown_skip")
+
+        health = self._db.get_store_health(store.id)
+        connector = create_connector(
+            store=store,
+            client=client,
+            etag=health.etag if health else None,
+            last_modified=health.last_modified if health else None,
+            max_retries=self._config.rules.scanner.max_retries,
+            retry_base_delay=self._retry_base_delay,
+        )
+
+        async with sem:
+            try:
+                res = await connector.fetch_offers()
+                return _StoreScanOutcome(
+                    store=store,
+                    status="not_modified" if res.not_modified else "ok",
+                    result=res,
+                )
+            except StoreBlockedError as exc:
+                logger.warning(
+                    "Sklep %s zablokowany (%s) — ustawiam cooldown na %.1fh.",
+                    store.id,
+                    exc.reason,
+                    store.cooldown_hours,
+                )
+                return _StoreScanOutcome(store=store, status="blocked", error_message=exc.reason)
+            except Exception as exc:
+                logger.exception("Błąd skanowania sklepu %s: %s", store.id, exc)
+                return _StoreScanOutcome(store=store, status="error", error_message=str(exc))
+
+    async def _run_healthcheck(self, started: float) -> RunSummary:
+        health_records = self._db.list_store_health()
+        stats_24h = self._db.get_24h_health_stats()
+        report_html = format_healthcheck_html(
+            stores=self._config.stores,
+            health_records=health_records,
+            stats_24h=stats_24h,
+        )
+        sent = await self._telegram.send_html_message(report_html, thread_key="HEALTHCHECK")
+        if not sent:
+            logger.info("Raport healthcheck (lokalny podgląd):\n%s", report_html)
+
+        enabled_count = sum(1 for s in self._config.stores if s.enabled)
+        return RunSummary(
+            mode="healthcheck",
+            stores_total=enabled_count,
+            alerts_sent=1 if sent else 0,
+            ai_providers_used=list((stats_24h.get("ai_providers_24h") or {}).keys()),
+            duration_seconds=round(time.monotonic() - started, 2),
+        )

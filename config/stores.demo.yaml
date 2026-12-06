@@ -1,0 +1,56 @@
+# Konfiguracja demo używająca lokalnych plików testowych (tests/fixtures/) — działa w 100% offline.
+# Użycie:
+#   python -m scanner --dry-run --stores-file config/stores.demo.yaml
+
+stores:
+  - id: demo_xml_feed_pl
+    name: "Demo Feed XML (PL)"
+    url: "file://tests/fixtures/google_merchant_feed.xml"
+    connector: feed
+    currency: PLN
+    shipping_to_pl: 15.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 5.0
+    cooldown_hours: 6.0
+    extra:
+      format: xml
+      item_tag: item
+
+  - id: demo_shopify_eu
+    name: "Demo Shopify Boutique (EUR)"
+    url: "file://tests/fixtures/shopify_products.json"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 12.0
+    free_shipping_from: 180.0
+    enabled: true
+    rate_limit_rps: 5.0
+    cooldown_hours: 12.0
+    extra:
+      base_public_url: "https://demo-boutique.example"
+
+  - id: demo_html_pl
+    name: "Demo Sklep HTML (PLN)"
+    url: "file://tests/fixtures/simple_store.html"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 14.0
+    free_shipping_from: 299.0
+    enabled: true
+    rate_limit_rps: 5.0
+    cooldown_hours: 12.0
+    extra:
+      base_public_url: "https://demo-outlet.example"
+      selectors:
+        product_card: "article.product-card"
+        title: "h2.product-title"
+        brand: ".product-brand"
+        price: ".price-current"
+        original_price: ".price-old"
+        url: "a.product-link"
+        image: "img.product-image"
+        image_attr: "src"
+        sizes: ".sizes-list span.size.in-stock"
+        sku: ".product-sku"
+        category: ".product-category"

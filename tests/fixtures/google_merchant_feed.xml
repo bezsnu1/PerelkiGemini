@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+  <channel>
+    <title>Demo Store PL Google Merchant Feed</title>
+    <link>https://demo-store-pl.example</link>
+
+    <!-- 1. Nike Dunk Low DD1391-100 (błąd cenowy 99 PLN, wiele rozmiarów z jednym item_group_id) -->
+    <item>
+      <g:id>nike-dunk-42</g:id>
+      <g:item_group_id>grp-dd1391-100</g:item_group_id>
+      <g:title>Nike Dunk Low Retro White Black Panda DD1391-100</g:title>
+      <g:brand>Nike</g:brand>
+      <g:mpn>DD1391-100</g:mpn>
+      <g:price>549.00 PLN</g:price>
+      <g:sale_price>99.00 PLN</g:sale_price>
+      <g:link>https://demo-store-pl.example/p/nike-dunk-low-dd1391-100</g:link>
+      <g:image_link>https://demo-store-pl.example/img/dd1391-100.jpg</g:image_link>
+      <g:size>EU 42</g:size>
+      <g:availability>in stock</g:availability>
+      <g:product_type>Obuwie &gt; Sneakersy</g:product_type>
+    </item>
+    <item>
+      <g:id>nike-dunk-425</g:id>
+      <g:item_group_id>grp-dd1391-100</g:item_group_id>
+      <g:title>Nike Dunk Low Retro White Black Panda DD1391-100</g:title>
+      <g:brand>Nike</g:brand>
+      <g:mpn>DD1391-100</g:mpn>
+      <g:price>549.00 PLN</g:price>
+      <g:sale_price>99.00 PLN</g:sale_price>
+      <g:link>https://demo-store-pl.example/p/nike-dunk-low-dd1391-100</g:link>
+      <g:image_link>https://demo-store-pl.example/img/dd1391-100.jpg</g:image_link>
+      <g:size>EU 42.5</g:size>
+      <g:availability>in stock</g:availability>
+      <g:product_type>Obuwie &gt; Sneakersy</g:product_type>
+    </item>
+    <item>
+      <g:id>nike-dunk-43</g:id>
+      <g:item_group_id>grp-dd1391-100</g:item_group_id>
+      <g:title>Nike Dunk Low Retro White Black Panda DD1391-100</g:title>
+      <g:brand>Nike</g:brand>
+      <g:mpn>DD1391-100</g:mpn>
+      <g:price>549.00 PLN</g:price>
+      <g:sale_price>99.00 PLN</g:sale_price>
+      <g:link>https://demo-store-pl.example/p/nike-dunk-low-dd1391-100</g:link>
+      <g:image_link>https://demo-store-pl.example/img/dd1391-100.jpg</g:image_link>
+      <g:size>EU 43</g:size>
+      <g:availability>in stock</g:availability>
+      <g:product_type>Obuwie &gt; Sneakersy</g:product_type>
+    </item>
+    <item>
+      <g:id>nike-dunk-36-nonliquid</g:id>
+      <g:item_group_id>grp-dd1391-100</g:item_group_id>
+      <g:title>Nike Dunk Low Retro White Black Panda DD1391-100</g:title>
+      <g:brand>Nike</g:brand>
+      <g:mpn>DD1391-100</g:mpn>
+      <g:price>549.00 PLN</g:price>
+      <g:sale_price>99.00 PLN</g:sale_price>
+      <g:link>https://demo-store-pl.example/p/nike-dunk-low-dd1391-100</g:link>
+      <g:image_link>https://demo-store-pl.example/img/dd1391-100.jpg</g:image_link>
+      <g:size>EU 36</g:size>
+      <g:availability>in stock</g:availability>
+      <g:product_type>Obuwie &gt; Sneakersy</g:product_type>
+    </item>
+    <item>
+      <g:id>nike-dunk-44-oos</g:id>
+      <g:item_group_id>grp-dd1391-100</g:item_group_id>
+      <g:title>Nike Dunk Low Retro White Black Panda DD1391-100</g:title>
+      <g:brand>Nike</g:brand>
+      <g:mpn>DD1391-100</g:mpn>
+      <g:price>549.00 PLN</g:price>
+      <g:sale_price>99.00 PLN</g:sale_price>
+      <g:link>https://demo-store-pl.example/p/nike-dunk-low-dd1391-100</g:link>
+      <g:image_link>https://demo-store-pl.example/img/dd1391-100.jpg</g:image_link>
+      <g:size>EU 44</g:size>
+      <g:availability>out of stock</g:availability>
+      <g:product_type>Obuwie &gt; Sneakersy</g:product_type>
+    </item>
+
+    <!-- 2. adidas Samba OG B75806 (MEGA_DEAL 149 PLN vs 499 PLN, rozmiary 42 2/3 i UK 8) -->
+    <item>
+      <g:id>samba-4267</g:id>
+      <g:item_group_id>grp-b75806</g:item_group_id>
+      <g:title>adidas Originals Samba OG Cloud White B75806</g:title>
+      <g:brand>adidas Originals</g:brand>
+      <g:mpn>B75806</g:mpn>
+      <g:price>499.00 PLN</g:price>
+      <g:sale_price>149.00 PLN</g:sale_price>
+      <g:link>https://demo-store-pl.example/p/adidas-samba-b75806</g:link>
+      <g:image_link>https://demo-store-pl.example/img/b75806.jpg</g:image_link>
+      <g:size>42 2/3</g:size>
+      <g:availability>in stock</g:availability>
+      <g:product_type>Sneakersy</g:product_type>
+    </item>
+    <item>
+      <g:id>samba-uk8</g:id>
+      <g:item_group_id>grp-b75806</g:item_group_id>
+      <g:title>adidas Originals Samba OG Cloud White B75806</g:title>
+      <g:brand>adidas Originals</g:brand>
+      <g:mpn>B75806</g:mpn>
+      <g:price>499.00 PLN</g:price>
+      <g:sale_price>149.00 PLN</g:sale_price>
+      <g:link>https://demo-store-pl.example/p/adidas-samba-b75806</g:link>
+      <g:image_link>https://demo-store-pl.example/img/b75806.jpg</g:image_link>
+      <g:size>UK 8</g:size>
+      <g:availability>in stock</g:availability>
+      <g:product_type>Sneakersy</g:product_type>
+    </item>
+
+    <!-- 3. Patagonia Better Sweater (MEGA_DEAL 169 PLN vs 599 PLN, rozmiar M/L) -->
+    <item>
+      <g:id>pata-ml</g:id>
+      <g:item_group_id>grp-pata-better</g:item_group_id>
+      <g:title>Patagonia Better Sweater Fleece Quarter Zip</g:title>
+      <g:brand>Patagonia</g:brand>
+      <g:price>599.00 PLN</g:price>
+      <g:sale_price>169.00 PLN</g:sale_price>
+      <g:link>https://demo-store-pl.example/p/patagonia-better-sweater</g:link>
+      <g:image_link>https://demo-store-pl.example/img/patagonia.jpg</g:image_link>
+      <g:size>M/L</g:size>
+      <g:availability>in stock</g:availability>
+      <g:product_type>Odzież &gt; Polary</g:product_type>
+    </item>
+
+    <!-- 4. ODRZUCANE: Skarpetki (anty-spam) -->
+    <item>
+      <g:id>nike-socks-1</g:id>
+      <g:item_group_id>grp-socks</g:item_group_id>
+      <g:title>Nike Everyday Cushioned Socks 3-Pack Skarpety</g:title>
+      <g:brand>Nike</g:brand>
+      <g:price>69.00 PLN</g:price>
+      <g:sale_price>19.00 PLN</g:sale_price>
+      <g:link>https://demo-store-pl.example/p/nike-socks</g:link>
+      <g:size>L</g:size>
+      <g:availability>in stock</g:availability>
+      <g:product_type>Akcesoria</g:product_type>
+    </item>
+
+    <!-- 5. ODRZUCANE: Dziecięce TD (anty-spam kids) -->
+    <item>
+      <g:id>jordan-td-1</g:id>
+      <g:item_group_id>grp-jordan-td</g:item_group_id>
+      <g:title>Air Jordan 1 Low Toddler (TD) DQ8425-100</g:title>
+      <g:brand>Jordan</g:brand>
+      <g:price>249.00 PLN</g:price>
+      <g:sale_price>69.00 PLN</g:sale_price>
+      <g:link>https://demo-store-pl.example/p/jordan-1-td</g:link>
+      <g:size>EU 38</g:size>
+      <g:availability>in stock</g:availability>
+      <g:product_type>Buty dziecięce</g:product_type>
+    </item>
+
+    <!-- 6. ODRZUCANE: Marka spoza białej listy -->
+    <item>
+      <g:id>unknown-brand-1</g:id>
+      <g:item_group_id>grp-unknown</g:item_group_id>
+      <g:title>NoName Street Runner Pro</g:title>
+      <g:brand>NoName</g:brand>
+      <g:price>400.00 PLN</g:price>
+      <g:sale_price>59.00 PLN</g:sale_price>
+      <g:link>https://demo-store-pl.example/p/noname-runner</g:link>
+      <g:size>EU 42</g:size>
+      <g:availability>in stock</g:availability>
+      <g:product_type>Sneakersy</g:product_type>
+    </item>
+  </channel>
+</rss>

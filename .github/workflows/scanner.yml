@@ -1,0 +1,125 @@
+name: PerelkiGemini Price Scanner
+
+on:
+  schedule:
+    # Skanowanie co 15 minut (na publicznym repo z nielimitowanymi minutami możesz zmienić na '*/5 * * * *')
+    - cron: "*/15 * * * *"
+    # Dzienny raport kondycji (healthcheck) o 07:00 UTC (08:00/09:00 czasu polskiego)
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Tryb uruchomienia skanera"
+        required: true
+        default: "once"
+        type: choice
+        options:
+          - once
+          - seed
+          - healthcheck
+          - dry-run
+      stores_file:
+        description: "Opcjonalny plik sklepów (zostaw puste dla config/stores.yaml)"
+        required: false
+        default: ""
+        type: string
+
+concurrency:
+  group: scanner
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  models: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Pobierz kod repozytorium
+        uses: actions/checkout@v4
+
+      - name: Skonfiguruj Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "requirements.txt"
+
+      - name: Zainstaluj zależności
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Ustal tryb uruchomienia
+        id: mode
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "run_mode=${{ inputs.mode }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "0 7 * * *" ]; then
+            echo "run_mode=healthcheck" >> "$GITHUB_OUTPUT"
+          else
+            echo "run_mode=once" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Odtwórz skompresowaną bazę SQLite z brancha state
+        shell: bash
+        run: |
+          mkdir -p data
+          if git ls-remote --exit-code --heads origin state >/dev/null 2>&1; then
+            git fetch --depth=1 origin state
+            if git show origin/state:scanner.db.gz > data/scanner.db.gz 2>/dev/null; then
+              gunzip -f data/scanner.db.gz
+              echo "Odtworzono bazę data/scanner.db z brancha state."
+            else
+              echo "Brak pliku scanner.db.gz na branchu state — start ze świeżą bazą."
+            fi
+          else
+            echo "Branch state jeszcze nie istnieje — zostanie utworzony po uruchomieniu."
+          fi
+
+      - name: Uruchom skaner (${{ steps.mode.outputs.run_mode }})
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_THREAD_PRICE_ERROR: ${{ secrets.TELEGRAM_THREAD_PRICE_ERROR }}
+          TELEGRAM_THREAD_MEGA_DEAL: ${{ secrets.TELEGRAM_THREAD_MEGA_DEAL }}
+          TELEGRAM_THREAD_RESALE: ${{ secrets.TELEGRAM_THREAD_RESALE }}
+          TELEGRAM_THREAD_HEALTHCHECK: ${{ secrets.TELEGRAM_THREAD_HEALTHCHECK }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SCANNER_DB_PATH: data/scanner.db
+        shell: bash
+        run: |
+          EXTRA_ARGS=""
+          if [ -n "${{ inputs.stores_file }}" ]; then
+            EXTRA_ARGS="--stores-file ${{ inputs.stores_file }}"
+          fi
+          python -m scanner --${{ steps.mode.outputs.run_mode }} $EXTRA_ARGS
+
+      - name: Zapisz skompresowaną bazę SQLite na branch state (nadpisanie 1 commita)
+        if: steps.mode.outputs.run_mode != 'dry-run'
+        shell: bash
+        run: |
+          if [ ! -f data/scanner.db ]; then
+            echo "Brak pliku data/scanner.db — pomijam zapis stanu."
+            exit 0
+          fi
+
+          STATE_DIR="$(mktemp -d)"
+          gzip -9 -c data/scanner.db > "$STATE_DIR/scanner.db.gz"
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > "$STATE_DIR/last_updated.txt"
+
+          cd "$STATE_DIR"
+          git init -b state
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scanner.db.gz last_updated.txt
+          git commit -m "chore(state): update scanner.db.gz (${{ steps.mode.outputs.run_mode }})"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push --force origin state

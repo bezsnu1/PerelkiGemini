@@ -1,0 +1,146 @@
+{
+  "products": [
+    {
+      "id": 9001001,
+      "title": "New Balance 2002R Protection Pack Rain Cloud M2002RDA",
+      "handle": "new-balance-2002r-m2002rda",
+      "vendor": "New Balance",
+      "product_type": "Sneakers",
+      "tags": ["sale", "mens", "footwear"],
+      "images": [
+        { "src": "https://demo-boutique.example/cdn/m2002rda.jpg" }
+      ],
+      "options": [
+        { "name": "Color", "position": 1, "values": ["Grey"] },
+        { "name": "Size", "position": 2, "values": ["US 9", "US 10", "US 14"] }
+      ],
+      "variants": [
+        {
+          "id": 101,
+          "title": "Grey / US 9",
+          "option1": "Grey",
+          "option2": "US 9",
+          "sku": "M2002RDA-9",
+          "price": "49.00",
+          "compare_at_price": "170.00",
+          "available": true
+        },
+        {
+          "id": 102,
+          "title": "Grey / US 10",
+          "option1": "Grey",
+          "option2": "US 10",
+          "sku": "M2002RDA-10",
+          "price": "49.00",
+          "compare_at_price": "170.00",
+          "available": true
+        },
+        {
+          "id": 103,
+          "title": "Grey / US 14",
+          "option1": "Grey",
+          "option2": "US 14",
+          "sku": "M2002RDA-14",
+          "price": "49.00",
+          "compare_at_price": "170.00",
+          "available": true
+        },
+        {
+          "id": 104,
+          "title": "Grey / US 8",
+          "option1": "Grey",
+          "option2": "US 8",
+          "sku": "M2002RDA-8",
+          "price": "49.00",
+          "compare_at_price": "170.00",
+          "available": false
+        }
+      ]
+    },
+    {
+      "id": 9001002,
+      "title": "The North Face 1996 Retro Nuptse Jacket Black NF0A3C8D",
+      "handle": "tnf-1996-retro-nuptse-black",
+      "vendor": "The North Face",
+      "product_type": "Jacket",
+      "tags": ["sale", "outerwear"],
+      "images": [
+        { "src": "https://demo-boutique.example/cdn/nuptse.jpg" }
+      ],
+      "options": [
+        { "name": "Size", "position": 1, "values": ["M", "L", "XXL"] }
+      ],
+      "variants": [
+        {
+          "id": 201,
+          "title": "M",
+          "option1": "M",
+          "sku": "NF0A3C8DLE4-M",
+          "price": "65.00",
+          "compare_at_price": "350.00",
+          "available": true
+        },
+        {
+          "id": 202,
+          "title": "L",
+          "option1": "L",
+          "sku": "NF0A3C8DLE4-L",
+          "price": "65.00",
+          "compare_at_price": "350.00",
+          "available": true
+        },
+        {
+          "id": 203,
+          "title": "XXL",
+          "option1": "XXL",
+          "sku": "NF0A3C8DLE4-XXL",
+          "price": "65.00",
+          "compare_at_price": "350.00",
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": 9001003,
+      "title": "Nike Flat Shoelaces 120cm",
+      "handle": "nike-shoelaces",
+      "vendor": "Nike",
+      "product_type": "Accessories",
+      "tags": ["laces"],
+      "images": [],
+      "options": [{ "name": "Size", "position": 1, "values": ["M"] }],
+      "variants": [
+        {
+          "id": 301,
+          "title": "M",
+          "option1": "M",
+          "sku": "LACE-01",
+          "price": "3.00",
+          "compare_at_price": "12.00",
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": 9001004,
+      "title": "Polo Ralph Lauren Cable Knit Sweater Navy",
+      "handle": "rl-cable-knit-navy",
+      "vendor": "Polo Ralph Lauren",
+      "product_type": "Sweater",
+      "tags": ["regular"],
+      "images": [],
+      "options": [{ "name": "Size", "position": 1, "values": ["L"] }],
+      "variants": [
+        {
+          "id": 401,
+          "title": "L",
+          "option1": "L",
+          "sku": "RL-KNIT-01",
+          "price": "175.00",
+          "compare_at_price": "185.00",
+          "available": true
+        }
+      ]
+    }
+  ]
+}

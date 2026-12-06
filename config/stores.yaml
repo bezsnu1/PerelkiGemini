@@ -1,0 +1,134 @@
+# Konfiguracja sklepów i feedów dla skanera PerelkiGemini.
+#
+# ZASADA ZERO ZMYŚLANIA:
+# Poniższe wpisy to gotowe szablony (enabled: false) bez zmyślonych endpointów.
+# Aby podłączyć prawdziwy sklep lub feed afiliacyjny:
+# 1. Wklej swój prawdziwy URL (np. link do feedu Awin / TradeTracker / Admitad / Google Merchant
+#    albo domenę sklepu na Shopify z działającym /products.json).
+# 2. Dostosuj walutę, koszt wysyłki do PL i próg darmowej wysyłki.
+# 3. Zmień `enabled: true` i uruchom najpierw: python -m scanner --seed
+#
+# Do lokalnego testu całego pipeline'u bez internetu użyj:
+#   python -m scanner --dry-run --stores-file config/stores.demo.yaml
+
+stores:
+  # ---------------------------------------------------------------------------
+  # SZABLON 1: Feed XML Google Merchant / Awin / TradeTracker (obsługuje .xml i .xml.gz)
+  # Najbardziej niezawodne źródło w PL/UE — bez blokad anty-botowych, z obsługą ETag.
+  # ---------------------------------------------------------------------------
+  - id: template_google_merchant_pl
+    name: "Szablon — Feed Google Merchant (PL)"
+    url: "https://EXAMPLE-REPLACE-ME.invalid/feeds/google-merchant-pl.xml.gz"
+    connector: feed
+    currency: PLN
+    shipping_to_pl: 15.0
+    free_shipping_from: 250.0
+    enabled: false
+    rate_limit_rps: 1.0
+    cooldown_hours: 6.0
+    extra:
+      format: xml
+      item_tag: item
+      mapping:
+        id: id
+        group_id: item_group_id
+        title: title
+        brand: brand
+        price: sale_price
+        fallback_price: price
+        original_price: price
+        url: link
+        image_url: image_link
+        size: size
+        availability: availability
+        sku: mpn
+        category: product_type
+        description: description
+
+  # ---------------------------------------------------------------------------
+  # SZABLON 2: Feed CSV / TSV z sieci afiliacyjnej (Awin / Admitad / TradeTracker)
+  # Obsługuje strumieniowe czytanie skompresowanych plików .csv.gz / .tsv.gz.
+  # ---------------------------------------------------------------------------
+  - id: template_awin_eu_csv
+    name: "Szablon — Feed Afiliacyjny CSV.GZ (EUR)"
+    url: "https://EXAMPLE-REPLACE-ME.invalid/datafeed/download/apikey/REPLACE_ME/format/csv/compression/gzip/"
+    connector: feed
+    currency: EUR
+    shipping_to_pl: 12.0
+    free_shipping_from: 150.0
+    enabled: false
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      format: csv
+      delimiter: ","
+      mapping:
+        id: aw_product_id
+        group_id: product_group_id
+        title: product_name
+        brand: brand_name
+        price: search_price
+        original_price: rrp_price
+        url: aw_deep_link
+        image_url: merchant_image_url
+        size: size
+        availability: in_stock
+        sku: manufacturer_part_number
+        category: merchant_category
+        description: description
+
+  # ---------------------------------------------------------------------------
+  # SZABLON 3: Sklep oparty o Shopify (publiczne endpointy JSON /products.json)
+  # Obsługuje paginację, kolekcje wyprzedażowe i warianty rozmiarowe.
+  # ---------------------------------------------------------------------------
+  - id: template_shopify_eu_sale
+    name: "Szablon — Sklep Shopify Sale (EUR)"
+    url: "https://EXAMPLE-REPLACE-ME.invalid"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 15.0
+    free_shipping_from: 200.0
+    enabled: false
+    rate_limit_rps: 1.0
+    cooldown_hours: 12.0
+    extra:
+      collections:
+        - sale
+      page_limit: 250
+      max_pages: 10
+      size_option_names:
+        - Size
+        - Rozmiar
+        - Größe
+        - EU
+        - UK
+        - US
+
+  # ---------------------------------------------------------------------------
+  # SZABLON 4: Prosty sklep HTML bez blokad (konfigurowalne selektory CSS)
+  # ---------------------------------------------------------------------------
+  - id: template_html_pl_outlet
+    name: "Szablon — Prosty Sklep HTML (PLN)"
+    url: "https://EXAMPLE-REPLACE-ME.invalid/wyprzedaz"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 14.99
+    free_shipping_from: 300.0
+    enabled: false
+    rate_limit_rps: 0.5
+    cooldown_hours: 24.0
+    extra:
+      max_pages: 3
+      selectors:
+        product_card: "article.product-card"
+        title: "h2.product-title"
+        brand: ".product-brand"
+        price: ".price-current"
+        original_price: ".price-old"
+        url: "a.product-link"
+        image: "img.product-image"
+        image_attr: "src"
+        sizes: ".sizes-list span.size.in-stock"
+        sku: ".product-sku"
+        category: ".product-category"
+        next_page: "a.pagination-next"

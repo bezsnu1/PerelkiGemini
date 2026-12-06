@@ -1,0 +1,212 @@
+# Reguły skanera, filtrowania, detekcji okazji, AI i powiadomień.
+
+scanner:
+  max_concurrency: 6
+  http_timeout_seconds: 25.0
+  max_retries: 3
+  user_agent: "PerelkiGeminiScanner/1.0 (+https://github.com/bezsnu1/PerelkiGemini)"
+  max_alerts_per_store_per_run: 10
+  dedup_days: 7
+  dedup_price_drop_pct: 10.0
+  min_history_samples_for_fake_discount_guard: 2
+  fake_discount_tolerance_ratio: 0.90
+
+currency:
+  nbp_base_url: "https://api.nbp.pl/api/exchangerates/rates/a"
+  cache_ttl_hours: 24
+  fallback_rates:
+    PLN: 1.0
+    EUR: 4.30
+    GBP: 5.05
+
+brands:
+  whitelist:
+    - "Nike"
+    - "Jordan"
+    - "adidas"
+    - "New Balance"
+    - "The North Face"
+    - "Carhartt WIP"
+    - "Asics"
+    - "Salomon"
+    - "Puma"
+    - "Ralph Lauren"
+    - "Stüssy"
+    - "Patagonia"
+  aliases:
+    "nike sportswear": "Nike"
+    "nike sb": "Nike"
+    "air jordan": "Jordan"
+    "jordan brand": "Jordan"
+    "adidas originals": "adidas"
+    "adidas performance": "adidas"
+    "new balance athletics": "New Balance"
+    "tnf": "The North Face"
+    "north face": "The North Face"
+    "carhartt": "Carhartt WIP"
+    "asics sportstyle": "Asics"
+    "asics tiger": "Asics"
+    "salomon sportstyle": "Salomon"
+    "polo ralph lauren": "Ralph Lauren"
+    "polo by ralph lauren": "Ralph Lauren"
+    "lauren ralph lauren": "Ralph Lauren"
+    "stussy": "Stüssy"
+
+blacklist:
+  # Słowa kluczowe odrzucane jako spam / drobne akcesoria (dopasowanie cząstkowe dla korzeni PL/EN)
+  accessory_substrings:
+    - "skarpet"
+    - "skarpety"
+    - "socks"
+    - "sock "
+    - " sock"
+    - "sznurówk"
+    - "sznurowk"
+    - "shoelace"
+    - "laces"
+    - "wkładk"
+    - "wkladk"
+    - "insole"
+    - "brelok"
+    - "keychain"
+    - "impregnat"
+    - "szczotk"
+    - "cleaner"
+    - "shoe care"
+    - "shoehorn"
+    - "łyżka do butów"
+    - "lyzka do butow"
+    - "prawidła"
+    - "prawidla"
+    - "shoe tree"
+    - "bielizn"
+    - "bokserk"
+    - "boxer"
+    - "majtk"
+    - "briefs"
+    - "frotk"
+    - "opaska na głow"
+    - "bidon"
+    - "water bottle"
+    - "torba na buty"
+    - "shoe bag"
+    - "lanyard"
+    - "smycz"
+    - "sticker"
+    - "naklejk"
+    - "pin "
+    - "przypink"
+    - "dezodorant"
+    - "odświeżacz"
+    - "odswiezacz"
+    - "czapka z daszkiem"
+    - "beanie"
+    - "rękawiczk"
+    - "rekawiczk"
+    - "gloves"
+    - "szalik"
+    - "scarf"
+    - "pasek"
+    - "belt"
+    - "portfel"
+    - "wallet"
+
+  # Tokeny dziecięce / niemowlęce (dopasowywane na granicach słów, aby uniknąć fałszywych trafień)
+  kids_tokens:
+    - "toddler"
+    - "infant"
+    - "infants"
+    - "baby"
+    - "kids"
+    - "kid"
+    - "junior"
+    - "juniors"
+    - "youth"
+    - "child"
+    - "children"
+    - "crib"
+    - "preschool"
+    - "pre-school"
+    - "td"
+    - "ps"
+    - "dziecięce"
+    - "dzieciece"
+    - "dziecięcy"
+    - "dzieciecy"
+    - "dziecięca"
+    - "dziecieca"
+    - "niemowlęce"
+    - "niemowlece"
+    - "chłopięce"
+    - "chlopiece"
+    - "dziewczęce"
+    - "dziewczece"
+    - "maluch"
+
+sizes:
+  footwear_eu_min: 38.0
+  footwear_eu_max: 46.0
+  apparel_allowed:
+    - "S"
+    - "M"
+    - "L"
+    - "XL"
+  allow_missing_sizes: false
+
+detection:
+  price_error_history_drop_pct: 65.0
+  mega_deal_discount_pct: 65.0
+  min_resale_multiplier: 1.5
+  min_profit_pln: 50.0
+  hard_price_thresholds_pln:
+    sneakers: 120.0
+    shoes: 120.0
+    jacket: 80.0
+    hoodie: 80.0
+    sweater: 80.0
+    pants: 70.0
+    shorts: 50.0
+    tshirt: 40.0
+
+ai:
+  enabled: true
+  batch_size: 8
+  max_ai_batches_per_run: 5
+  cache_ttl_days: 7
+  price_bucket_pln: 10
+  timeout_seconds: 30.0
+  providers:
+    - name: "groq"
+      display_name: "Groq"
+      base_url: "https://api.groq.com/openai/v1"
+      api_key_env: "GROQ_API_KEY"
+      model: "llama-3.3-70b-versatile"
+      enabled: true
+    - name: "cerebras"
+      display_name: "Cerebras"
+      base_url: "https://api.cerebras.ai/v1"
+      api_key_env: "CEREBRAS_API_KEY"
+      model: "llama-3.3-70b"
+      enabled: true
+    - name: "github_models"
+      display_name: "GitHub Models"
+      base_url: "https://models.github.ai/inference"
+      api_key_env: "GITHUB_TOKEN"
+      model: "openai/gpt-4o-mini"
+      enabled: true
+    - name: "openrouter"
+      display_name: "OpenRouter"
+      base_url: "https://openrouter.ai/api/v1"
+      api_key_env: "OPENROUTER_API_KEY"
+      model: "meta-llama/llama-3.3-70b-instruct:free"
+      enabled: true
+
+telegram:
+  min_interval_seconds: 1.1
+  max_retries: 4
+  send_photos: true
+  threads:
+    PRICE_ERROR: null
+    MEGA_DEAL: null
+    RESALE_CANDIDATE: null
+    HEALTHCHECK: null

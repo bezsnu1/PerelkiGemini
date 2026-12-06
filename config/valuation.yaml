@@ -1,0 +1,304 @@
+# Lokalna baza wycen pod polski Vinted (używana w Etapie A oraz jako awaryjny fallback,
+# gdy wszyscy darmowi dostawcy AI są niedostępni lub wyczerpią limit).
+# Wszystkie kwoty w PLN (nowe z metką / DS w chodliwych rozmiarach).
+
+model_rules:
+  # --- Nike / Jordan ---
+  - brand: "Jordan"
+    keywords: ["jordan 4", "air jordan 4", "aj4"]
+    min_pln: 750
+    max_pln: 1100
+    sell_speed: "fast"
+    note: "Jordan 4 utrzymuje bardzo wysoki popyt i szybki obrót na Vinted PL."
+
+  - brand: "Jordan"
+    keywords: ["jordan 1 retro high", "jordan 1 high", "aj1 high"]
+    min_pln: 520
+    max_pln: 780
+    sell_speed: "fast"
+    note: "Klasyczne Jordan 1 High w chodliwych rozmiarach dobrze trzymają wartość."
+
+  - brand: "Jordan"
+    keywords: ["jordan 1 low", "aj1 low"]
+    min_pln: 380
+    max_pln: 540
+    sell_speed: "fast"
+    note: "Jordan 1 Low rotuje szybko na polskim Vinted, szczególnie stonowane kolorystyki."
+
+  - brand: "Nike"
+    keywords: ["dunk low"]
+    min_pln: 340
+    max_pln: 480
+    sell_speed: "fast"
+    note: "Nike Dunk Low to jeden z najszybciej schodzących modeli na Vinted PL."
+
+  - brand: "Nike"
+    keywords: ["air force 1", "af1"]
+    min_pln: 340
+    max_pln: 460
+    sell_speed: "fast"
+    note: "Air Force 1 ma stały popyt przez cały rok."
+
+  - brand: "Nike"
+    keywords: ["air max 95", "air max 97", "air max tn", "air max plus", "shox"]
+    min_pln: 460
+    max_pln: 680
+    sell_speed: "fast"
+    note: "Popularna sylwetka streetwearowa Nike z dobrą marżą na rynku wtórnym."
+
+  - brand: "Nike"
+    keywords: ["tech fleece"]
+    min_pln: 260
+    max_pln: 390
+    sell_speed: "fast"
+    note: "Nike Tech Fleece bardzo szybko sprzedaje się w rozmiarach S–XL."
+
+  # --- adidas ---
+  - brand: "adidas"
+    keywords: ["samba", "handball spezial", "gazelle indoor", "campus 00s"]
+    min_pln: 320
+    max_pln: 450
+    sell_speed: "fast"
+    note: "Topowe modele tarasowe/retro adidas z bardzo wysoką rotacją na Vinted."
+
+  - brand: "adidas"
+    keywords: ["gazelle", "sl 72", "superstar"]
+    min_pln: 280
+    max_pln: 390
+    sell_speed: "medium"
+    note: "Klasyczny model adidas o stabilnym popycie."
+
+  # --- New Balance ---
+  - brand: "New Balance"
+    keywords: ["990", "991", "992", "993"]
+    min_pln: 680
+    max_pln: 980
+    sell_speed: "fast"
+    note: "Linia Made in USA/UK New Balance osiąga wysokie ceny odsprzedaży."
+
+  - brand: "New Balance"
+    keywords: ["2002r", "1906r", "9060"]
+    min_pln: 460
+    max_pln: 650
+    sell_speed: "fast"
+    note: "Bardzo chodliwa sylwetka New Balance na polskim Vinted."
+
+  - brand: "New Balance"
+    keywords: ["550", "530", "327"]
+    min_pln: 300
+    max_pln: 420
+    sell_speed: "fast"
+    note: "Popularny model New Balance z szybkim czasem sprzedaży."
+
+  # --- Asics ---
+  - brand: "Asics"
+    keywords: ["gel-kayano 14", "kayano 14", "gel-nyc", "gel nyc"]
+    min_pln: 520
+    max_pln: 740
+    sell_speed: "fast"
+    note: "Asics Gel-Kayano 14 / Gel-NYC należą do najbardziej pożądanych sneakersów."
+
+  - brand: "Asics"
+    keywords: ["gel-1130", "gel 1130", "gt-2160", "gt 2160"]
+    min_pln: 360
+    max_pln: 500
+    sell_speed: "fast"
+    note: "Silny trend retro-runnerów Asics zapewnia szybki obrót."
+
+  # --- Salomon ---
+  - brand: "Salomon"
+    keywords: ["xt-6", "xt 6", "acs pro", "xt-4"]
+    min_pln: 560
+    max_pln: 780
+    sell_speed: "fast"
+    note: "Salomon XT-6 / ACS Pro to hit gorpcore o świetnej płynności na Vinted."
+
+  - brand: "Salomon"
+    keywords: ["speedcross", "xa pro"]
+    min_pln: 360
+    max_pln: 500
+    sell_speed: "medium"
+    note: "Rozpoznawalny model outdoorowy Salomon z dobrym popytem."
+
+  # --- The North Face ---
+  - brand: "The North Face"
+    keywords: ["nuptse", "1996"]
+    min_pln: 850
+    max_pln: 1250
+    sell_speed: "fast"
+    note: "Kurtka TNF Nuptse to klasyk o najwyższym popycie na Vinted PL."
+
+  - brand: "The North Face"
+    keywords: ["mountain jacket", "mountain light", "himalayan", "mcmurdo", "gore-tex"]
+    min_pln: 620
+    max_pln: 920
+    sell_speed: "fast"
+    note: "Techniczne kurtki The North Face szybko znajdują kupców."
+
+  - brand: "The North Face"
+    keywords: ["denali", "fleece", "polar"]
+    min_pln: 300
+    max_pln: 460
+    sell_speed: "fast"
+    note: "Polary TNF świetnie rotują na rynku wtórnym."
+
+  # --- Carhartt WIP ---
+  - brand: "Carhartt WIP"
+    keywords: ["detroit", "active jacket", "michigan", "santa fe", "chore coat"]
+    min_pln: 600
+    max_pln: 900
+    sell_speed: "fast"
+    note: "Kultowe kurtki workwear Carhartt WIP sprzedają się błyskawicznie."
+
+  - brand: "Carhartt WIP"
+    keywords: ["nimbus", "double knee", "carpenter"]
+    min_pln: 340
+    max_pln: 520
+    sell_speed: "fast"
+    note: "Carhartt WIP Double Knee i Nimbus mają stały, wysoki popyt."
+
+  - brand: "Carhartt WIP"
+    keywords: ["chase", "american script", "hoodie", "sweat"]
+    min_pln: 260
+    max_pln: 380
+    sell_speed: "fast"
+    note: "Bluzy Carhartt WIP Chase / Script bardzo dobrze rotują na Vinted."
+
+  # --- Patagonia ---
+  - brand: "Patagonia"
+    keywords: ["retro-x", "synchilla", "better sweater", "down sweater", "torrentshell"]
+    min_pln: 420
+    max_pln: 680
+    sell_speed: "fast"
+    note: "Flagowe modele Patagonia trzymają wysoką cenę i szybko schodzą."
+
+  # --- Ralph Lauren ---
+  - brand: "Ralph Lauren"
+    keywords: ["cable knit", "warkocz", "quarter zip", "half zip", "knit"]
+    min_pln: 320
+    max_pln: 480
+    sell_speed: "fast"
+    note: "Swetry i half-zipy Polo Ralph Lauren to pewniak na Vinted PL."
+
+  - brand: "Ralph Lauren"
+    keywords: ["oxford", "linen", "lniana", "polo shirt"]
+    min_pln: 220
+    max_pln: 340
+    sell_speed: "fast"
+    note: "Koszule i polówki Ralph Lauren mają bardzo stabilną rotację."
+
+  # --- Stüssy ---
+  - brand: "Stüssy"
+    keywords: ["hoodie", "bluza", "zip", "fleece", "8 ball", "dice", "basic"]
+    min_pln: 420
+    max_pln: 640
+    sell_speed: "fast"
+    note: "Bluzy Stüssy utrzymują bardzo wysoką płynność i marżę."
+
+  - brand: "Stüssy"
+    keywords: ["jacket", "kurtka", "work jacket"]
+    min_pln: 650
+    max_pln: 1000
+    sell_speed: "fast"
+    note: "Kurtki Stüssy są rzadkie i osiągają wysokie ceny na Vinted."
+
+  # --- Puma ---
+  - brand: "Puma"
+    keywords: ["speedcat", "palermo", "mostro", "suede xl"]
+    min_pln: 300
+    max_pln: 430
+    sell_speed: "fast"
+    note: "Trendujące sylwetki Puma (Speedcat / Palermo) szybko znajdują kupców."
+
+brand_category_baselines:
+  Nike:
+    sneakers: { min_pln: 300, max_pln: 440, sell_speed: "fast" }
+    shoes: { min_pln: 280, max_pln: 400, sell_speed: "medium" }
+    jacket: { min_pln: 280, max_pln: 440, sell_speed: "medium" }
+    hoodie: { min_pln: 200, max_pln: 310, sell_speed: "fast" }
+    sweater: { min_pln: 180, max_pln: 270, sell_speed: "medium" }
+    pants: { min_pln: 190, max_pln: 290, sell_speed: "medium" }
+    tshirt: { min_pln: 100, max_pln: 160, sell_speed: "medium" }
+    shorts: { min_pln: 110, max_pln: 170, sell_speed: "medium" }
+  Jordan:
+    sneakers: { min_pln: 400, max_pln: 600, sell_speed: "fast" }
+    shoes: { min_pln: 360, max_pln: 520, sell_speed: "medium" }
+    jacket: { min_pln: 340, max_pln: 520, sell_speed: "medium" }
+    hoodie: { min_pln: 240, max_pln: 360, sell_speed: "fast" }
+    pants: { min_pln: 220, max_pln: 320, sell_speed: "medium" }
+    tshirt: { min_pln: 120, max_pln: 180, sell_speed: "medium" }
+  adidas:
+    sneakers: { min_pln: 260, max_pln: 390, sell_speed: "fast" }
+    shoes: { min_pln: 240, max_pln: 350, sell_speed: "medium" }
+    jacket: { min_pln: 260, max_pln: 400, sell_speed: "medium" }
+    hoodie: { min_pln: 180, max_pln: 280, sell_speed: "medium" }
+    pants: { min_pln: 170, max_pln: 260, sell_speed: "medium" }
+    tshirt: { min_pln: 95, max_pln: 145, sell_speed: "medium" }
+  New Balance:
+    sneakers: { min_pln: 340, max_pln: 490, sell_speed: "fast" }
+    shoes: { min_pln: 300, max_pln: 440, sell_speed: "medium" }
+    jacket: { min_pln: 280, max_pln: 420, sell_speed: "medium" }
+    hoodie: { min_pln: 210, max_pln: 310, sell_speed: "medium" }
+    tshirt: { min_pln: 100, max_pln: 150, sell_speed: "medium" }
+  The North Face:
+    jacket: { min_pln: 480, max_pln: 750, sell_speed: "fast" }
+    hoodie: { min_pln: 240, max_pln: 350, sell_speed: "fast" }
+    sweater: { min_pln: 260, max_pln: 390, sell_speed: "fast" }
+    pants: { min_pln: 230, max_pln: 340, sell_speed: "medium" }
+    shoes: { min_pln: 320, max_pln: 460, sell_speed: "medium" }
+    sneakers: { min_pln: 320, max_pln: 460, sell_speed: "medium" }
+    tshirt: { min_pln: 110, max_pln: 165, sell_speed: "medium" }
+  Carhartt WIP:
+    jacket: { min_pln: 480, max_pln: 740, sell_speed: "fast" }
+    hoodie: { min_pln: 260, max_pln: 380, sell_speed: "fast" }
+    sweater: { min_pln: 250, max_pln: 370, sell_speed: "medium" }
+    pants: { min_pln: 280, max_pln: 420, sell_speed: "fast" }
+    tshirt: { min_pln: 130, max_pln: 195, sell_speed: "fast" }
+    shorts: { min_pln: 170, max_pln: 250, sell_speed: "medium" }
+  Asics:
+    sneakers: { min_pln: 340, max_pln: 500, sell_speed: "fast" }
+    shoes: { min_pln: 300, max_pln: 440, sell_speed: "medium" }
+    jacket: { min_pln: 240, max_pln: 360, sell_speed: "slow" }
+    hoodie: { min_pln: 170, max_pln: 250, sell_speed: "slow" }
+  Salomon:
+    sneakers: { min_pln: 420, max_pln: 620, sell_speed: "fast" }
+    shoes: { min_pln: 380, max_pln: 560, sell_speed: "medium" }
+    jacket: { min_pln: 420, max_pln: 640, sell_speed: "medium" }
+  Puma:
+    sneakers: { min_pln: 230, max_pln: 340, sell_speed: "medium" }
+    shoes: { min_pln: 210, max_pln: 310, sell_speed: "medium" }
+    jacket: { min_pln: 220, max_pln: 330, sell_speed: "slow" }
+    hoodie: { min_pln: 160, max_pln: 240, sell_speed: "medium" }
+  Ralph Lauren:
+    jacket: { min_pln: 460, max_pln: 720, sell_speed: "fast" }
+    sweater: { min_pln: 290, max_pln: 430, sell_speed: "fast" }
+    hoodie: { min_pln: 270, max_pln: 400, sell_speed: "fast" }
+    pants: { min_pln: 220, max_pln: 330, sell_speed: "medium" }
+    tshirt: { min_pln: 150, max_pln: 230, sell_speed: "fast" }
+    shoes: { min_pln: 260, max_pln: 380, sell_speed: "medium" }
+    sneakers: { min_pln: 260, max_pln: 380, sell_speed: "medium" }
+  Stüssy:
+    jacket: { min_pln: 580, max_pln: 900, sell_speed: "fast" }
+    hoodie: { min_pln: 400, max_pln: 600, sell_speed: "fast" }
+    sweater: { min_pln: 380, max_pln: 560, sell_speed: "fast" }
+    pants: { min_pln: 340, max_pln: 500, sell_speed: "fast" }
+    tshirt: { min_pln: 190, max_pln: 280, sell_speed: "fast" }
+    shorts: { min_pln: 220, max_pln: 330, sell_speed: "medium" }
+  Patagonia:
+    jacket: { min_pln: 480, max_pln: 760, sell_speed: "fast" }
+    sweater: { min_pln: 320, max_pln: 480, sell_speed: "fast" }
+    hoodie: { min_pln: 260, max_pln: 390, sell_speed: "fast" }
+    pants: { min_pln: 240, max_pln: 360, sell_speed: "medium" }
+    tshirt: { min_pln: 130, max_pln: 190, sell_speed: "fast" }
+    shorts: { min_pln: 160, max_pln: 240, sell_speed: "fast" }
+
+default_category_baselines:
+  sneakers: { min_pln: 260, max_pln: 380, sell_speed: "medium" }
+  shoes: { min_pln: 240, max_pln: 350, sell_speed: "medium" }
+  jacket: { min_pln: 300, max_pln: 450, sell_speed: "medium" }
+  hoodie: { min_pln: 200, max_pln: 300, sell_speed: "medium" }
+  sweater: { min_pln: 200, max_pln: 300, sell_speed: "medium" }
+  pants: { min_pln: 190, max_pln: 280, sell_speed: "medium" }
+  shorts: { min_pln: 120, max_pln: 180, sell_speed: "slow" }
+  tshirt: { min_pln: 100, max_pln: 150, sell_speed: "medium" }
+  other: { min_pln: 160, max_pln: 240, sell_speed: "slow" }
