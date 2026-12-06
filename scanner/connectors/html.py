@@ -90,7 +90,11 @@ class HtmlConnector(BaseStoreConnector):
         public_base: str,
     ) -> ProductOffer | None:
         title_node = card.css_first(selectors["title"]) if selectors.get("title") else None
-        title = title_node.text(strip=True) if title_node is not None else ""
+        title = (
+            " ".join(title_node.text(separator=" ", strip=True).split())
+            if title_node is not None
+            else ""
+        )
         if not title:
             return None
 
@@ -131,16 +135,30 @@ class HtmlConnector(BaseStoreConnector):
                     image_url = urljoin(public_base, raw_img)
 
         sku_node = card.css_first(selectors["sku"]) if selectors.get("sku") else None
-        sku = (sku_node.text(strip=True) if sku_node is not None else "") or None
+        sku_attr = selectors.get("sku_attr")
+        if sku_node is not None:
+            raw_sku = sku_node.attributes.get(sku_attr) if sku_attr else sku_node.text(strip=True)
+            sku = (raw_sku.strip() if raw_sku else "") or None
+        else:
+            sku = None
 
         cat_node = card.css_first(selectors["category"]) if selectors.get("category") else None
         raw_category = (cat_node.text(strip=True) if cat_node is not None else "") or None
 
         variants: list[ProductVariant] = []
         if selectors.get("sizes"):
+            delimiter = selectors.get("sizes_delimiter")
             for size_node in card.css(selectors["sizes"]):
-                raw_size = size_node.text(strip=True)
-                if raw_size:
+                raw_text = size_node.text(strip=True)
+                if not raw_text:
+                    continue
+                if delimiter == " ":
+                    tokens = [tok.strip() for tok in raw_text.split() if tok.strip()]
+                elif delimiter:
+                    tokens = [tok.strip() for tok in raw_text.split(delimiter) if tok.strip()]
+                else:
+                    tokens = [raw_text]
+                for raw_size in tokens:
                     variants.append(
                         ProductVariant(
                             raw_size=raw_size,
@@ -153,6 +171,8 @@ class HtmlConnector(BaseStoreConnector):
 
         product_id = (
             card.attributes.get("data-product-id")
+            or card.attributes.get("data-product_id")
+            or card.attributes.get("data-id")
             or sku
             or hashlib.sha1(f"{self.store.id}:{url}:{title}".encode("utf-8")).hexdigest()[:16]
         )

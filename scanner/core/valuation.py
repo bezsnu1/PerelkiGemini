@@ -2,8 +2,15 @@
 
 from __future__ import annotations
 
+import re
+
 from scanner.config import ValuationConfig
 from scanner.models import AIEvaluation, CandidateDeal, DealType, LocalValuation
+
+
+def _keyword_matches(keyword: str, text: str) -> bool:
+    pattern = rf"(?<![A-Za-z0-9]){re.escape(keyword.strip())}(?![A-Za-z0-9])"
+    return re.search(pattern, text, re.IGNORECASE) is not None
 
 
 class LocalValuator:
@@ -22,13 +29,13 @@ class LocalValuator:
     ) -> LocalValuation:
         """Zwraca lokalne widełki Vinted PLN i tempo sprzedaży."""
         brand_lower = brand.strip().lower()
-        title_lower = title.strip().lower()
+        title_clean = title.strip()
 
-        # 1. Priorytet: konkretna reguła modelu/linii
+        # 1. Priorytet: konkretna reguła modelu/linii (dopasowanie na granicach słów, np. Jordan 4 != Jordan 40)
         for rule in self._config.model_rules:
             if rule.brand.strip().lower() != brand_lower:
                 continue
-            if any(kw.lower() in title_lower for kw in rule.keywords):
+            if any(_keyword_matches(kw, title_clean) for kw in rule.keywords):
                 return LocalValuation(
                     estimated_vinted_min_pln=rule.min_pln,
                     estimated_vinted_max_pln=rule.max_pln,

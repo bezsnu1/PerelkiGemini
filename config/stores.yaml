@@ -1,21 +1,299 @@
-# Konfiguracja sklepów i feedów dla skanera PerelkiGemini.
+# Zweryfikowane sklepy PL i UE dla skanera PerelkiGemini (wszystkie przetestowane na żywo).
+# Każdy aktywny wpis ma potwierdzony, otwarty endpoint bez blokad anty-botowych,
+# realną walutę oraz zweryfikowane koszty wysyłki do Polski.
 #
-# ZASADA ZERO ZMYŚLANIA:
-# Poniższe wpisy to gotowe szablony (enabled: false) bez zmyślonych endpointów.
-# Aby podłączyć prawdziwy sklep lub feed afiliacyjny:
-# 1. Wklej swój prawdziwy URL (np. link do feedu Awin / TradeTracker / Admitad / Google Merchant
-#    albo domenę sklepu na Shopify z działającym /products.json).
-# 2. Dostosuj walutę, koszt wysyłki do PL i próg darmowej wysyłki.
-# 3. Zmień `enabled: true` i uruchom najpierw: python -m scanner --seed
-#
-# Do lokalnego testu całego pipeline'u bez internetu użyj:
-#   python -m scanner --dry-run --stores-file config/stores.demo.yaml
+# Do testów offline bez internetu użyj:
+#   python -m scanner --dry-run --offline --stores-file config/stores.demo.yaml
 
 stores:
-  # ---------------------------------------------------------------------------
-  # SZABLON 1: Feed XML Google Merchant / Awin / TradeTracker (obsługuje .xml i .xml.gz)
-  # Najbardziej niezawodne źródło w PL/UE — bez blokad anty-botowych, z obsługą ETag.
-  # ---------------------------------------------------------------------------
+  # ===========================================================================
+  # POLSKIE SKLEPY (PLN, szybka wysyłka krajowa, brak cła)
+  # ===========================================================================
+
+  # --- Warsaw Sneaker Store (Nike, Jordan, adidas, NB, Asics, Salomon, Carhartt WIP, TNF, Stüssy, Patagonia) ---
+  - id: wss_buty_meskie
+    name: "Warsaw Sneaker Store — Buty Męskie"
+    url: "https://warsawsneakerstore.com/menu/obuwie/meskie/wyprzedaz"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 15.0
+    free_shipping_from: 600.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 4
+      selectors:
+        product_card: "div.listing-product"
+        title: "h3.listing-product__name"
+        price: ".listing-product__price"
+        original_price: ".listing-product__lowest-price p:last-child"
+        url: "a.listing-product__link"
+        image: "img.listing-product__image"
+        image_attr: "data-src"
+        sizes: ".listing-product__sizes"
+        sizes_delimiter: "·"
+        sku: "button[data-sku]"
+        sku_attr: "data-sku"
+        next_page: "a.pagination__link[rel='next']"
+
+  - id: wss_buty_damskie
+    name: "Warsaw Sneaker Store — Buty Damskie"
+    url: "https://warsawsneakerstore.com/menu/obuwie/damskie/wyprzedaz"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 15.0
+    free_shipping_from: 600.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 3
+      selectors:
+        product_card: "div.listing-product"
+        title: "h3.listing-product__name"
+        price: ".listing-product__price"
+        original_price: ".listing-product__lowest-price p:last-child"
+        url: "a.listing-product__link"
+        image: "img.listing-product__image"
+        image_attr: "data-src"
+        sizes: ".listing-product__sizes"
+        sizes_delimiter: "·"
+        sku: "button[data-sku]"
+        sku_attr: "data-sku"
+        next_page: "a.pagination__link[rel='next']"
+
+  - id: wss_odziez_meska
+    name: "Warsaw Sneaker Store — Odzież"
+    url: "https://warsawsneakerstore.com/menu/odziez/meskie/wyprzedaz"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 15.0
+    free_shipping_from: 600.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 3
+      selectors:
+        product_card: "div.listing-product"
+        title: "h3.listing-product__name"
+        price: ".listing-product__price"
+        original_price: ".listing-product__lowest-price p:last-child"
+        url: "a.listing-product__link"
+        image: "img.listing-product__image"
+        image_attr: "data-src"
+        sizes: ".listing-product__sizes"
+        sizes_delimiter: "·"
+        sku: "button[data-sku]"
+        sku_attr: "data-sku"
+        next_page: "a.pagination__link[rel='next']"
+
+  # --- SK Store (Nike, Jordan, adidas, New Balance, Puma) ---
+  - id: skstore_buty_meskie
+    name: "SK Store — Buty Sale"
+    url: "https://skstore.eu/menu/meskie/sale/obuwie"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 10.0
+    free_shipping_from: 99.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 4
+      selectors:
+        product_card: "div.listing-product"
+        title: ".listing-product__name"
+        price: ".listing-product__price"
+        original_price: ".listing-product__lowest-price p:last-child"
+        url: "a.listing-product__link"
+        image: "img.listing-product__image"
+        image_attr: "data-src"
+        sizes: "li.listing-product__size"
+        sku: "button[data-sku]"
+        sku_attr: "data-sku"
+        next_page: "a.pagination__navigation--next"
+
+  - id: skstore_odziez_meska
+    name: "SK Store — Odzież Sale"
+    url: "https://skstore.eu/menu/meskie/sale/odziez"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 10.0
+    free_shipping_from: 99.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 3
+      selectors:
+        product_card: "div.listing-product"
+        title: ".listing-product__name"
+        price: ".listing-product__price"
+        original_price: ".listing-product__lowest-price p:last-child"
+        url: "a.listing-product__link"
+        image: "img.listing-product__image"
+        image_attr: "data-src"
+        sizes: "li.listing-product__size"
+        sku: "button[data-sku]"
+        sku_attr: "data-sku"
+        next_page: "a.pagination__navigation--next"
+
+  # --- Miniramp Outlet 50%-70% (Nike SB, Carhartt WIP, adidas, Patagonia, New Balance) ---
+  - id: miniramp_outlet
+    name: "Miniramp — Outlet 50-70%"
+    url: "https://miniramp.pl/pol_m_Sale_Outlet-50-70-1227.html"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 12.0
+    free_shipping_from: 449.0
+    enabled: true
+    rate_limit_rps: 0.8
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 3
+      selectors:
+        product_card: "div.product[data-product_id]"
+        title: "h3 a.product__name"
+        price: ".product__prices strong.price"
+        original_price: ".product__prices .price.--max del"
+        url: "h3 a.product__name"
+        image: "a.product__icon img"
+        image_attr: "src"
+        sizes: ".product__sizes span.product__size"
+        next_page: "a.pagination__button.--next"
+
+  # --- Bludshop Outlet (Nike, adidas, Carhartt WIP, The North Face, New Balance, Puma) ---
+  - id: bludshop_outlet
+    name: "Bludshop — Outlet"
+    url: "https://bludshop.com/Outlet-sdiscount-pol.html"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 15.0
+    free_shipping_from: null
+    enabled: true
+    rate_limit_rps: 0.8
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 3
+      selectors:
+        product_card: "div.product[data-product_id]"
+        title: "h3 a.product__name"
+        brand: ".firm_name span"
+        price: ".product__prices strong.price"
+        original_price: ".product__prices .price.--max del"
+        url: "h3 a.product__name"
+        image: "a.product__icon img"
+        image_attr: "data-src"
+        sizes: ".product__sizes span.product__size"
+        next_page: "a.pagination__button.--next"
+
+  # --- Bludshop Promocje (szerszy katalog wyprzedażowy obok Outletu) ---
+  - id: bludshop_promocje
+    name: "Bludshop — Promocje"
+    url: "https://bludshop.com/Promocja-spromo-pol.html"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 15.0
+    free_shipping_from: null
+    enabled: true
+    rate_limit_rps: 0.8
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 2
+      selectors:
+        product_card: "div.product[data-product_id]"
+        title: "h3 a.product__name"
+        brand: ".firm_name span"
+        price: ".product__prices strong.price"
+        original_price: ".product__prices .price.--max del"
+        url: "h3 a.product__name"
+        image: "a.product__icon img"
+        image_attr: "data-src"
+        sizes: ".product__sizes span.product__size"
+        next_page: "a.pagination__button.--next"
+
+  # --- Basketzone Wyprzedaż (Nike, Jordan, adidas, New Balance, Puma) ---
+  - id: basketzone_wyprzedaz
+    name: "Basketzone — Wyprzedaż"
+    url: "https://basketzone.pl/wyprzedaz"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 9.90
+    free_shipping_from: 199.0
+    enabled: true
+    rate_limit_rps: 0.8
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 1
+      selectors:
+        product_card: "div.product.size-on-product"
+        title: ".name span"
+        price: ".prices > span"
+        original_price: ".prices del"
+        url: "a.link"
+        image: ".image img"
+        image_attr: "src"
+        sizes: ".sizes-tab[data-id='eur'] ul.sizes li a"
+        category: ".kat span"
+
+  # --- Selectshop Wyprzedaż (Carhartt WIP, Nike SB, Patagonia, The North Face, adidas) ---
+  - id: selectshop_wyprzedaz
+    name: "Selectshop — Wyprzedaż"
+    url: "https://selectshop.pl/products/promoted"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 10.0
+    free_shipping_from: 350.0
+    enabled: true
+    rate_limit_rps: 0.8
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 3
+      selectors:
+        product_card: "li.product"
+        title: "h2 a"
+        price: "span.price.promotion"
+        original_price: "span.price.old"
+        url: "h2 a"
+        image: "a.image img"
+        image_attr: "src"
+        sizes: ".product-sizes"
+        sizes_delimiter: " "
+
+  # ===========================================================================
+  # EUROPEJSKIE BUTIKI SHOPIFY (UE -> brak cła do Polski)
+  # ===========================================================================
+
+  # --- Maha Amsterdam (Asics, Carhartt WIP, Jordan, New Balance, Nike, Salomon) ---
+  # Uwaga: Shopify stosuje współdzielony limit 429 per IP; przy blokadzie sklep automatycznie
+  # przechodzi w cooldown 12h bez wpływu na polskie sklepy.
+  - id: maha_amsterdam_sale
+    name: "Maha Amsterdam — Sale (EU)"
+    url: "https://www.maha-amsterdam.com"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 25.0
+    free_shipping_from: 150.0
+    enabled: false
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections:
+        - sale
+      page_limit: 250
+      max_pages: 2
+      size_option_names:
+        - Size
+        - EU
+        - US
+        - UK
+
+  # ===========================================================================
+  # SZABLONY FEEDÓW AFILIACYJNYCH (do włączenia jeśli dołączysz do Awin / Admitad)
+  # ===========================================================================
+
   - id: template_google_merchant_pl
     name: "Szablon — Feed Google Merchant (PL)"
     url: "https://EXAMPLE-REPLACE-ME.invalid/feeds/google-merchant-pl.xml.gz"
@@ -45,10 +323,6 @@ stores:
         category: product_type
         description: description
 
-  # ---------------------------------------------------------------------------
-  # SZABLON 2: Feed CSV / TSV z sieci afiliacyjnej (Awin / Admitad / TradeTracker)
-  # Obsługuje strumieniowe czytanie skompresowanych plików .csv.gz / .tsv.gz.
-  # ---------------------------------------------------------------------------
   - id: template_awin_eu_csv
     name: "Szablon — Feed Afiliacyjny CSV.GZ (EUR)"
     url: "https://EXAMPLE-REPLACE-ME.invalid/datafeed/download/apikey/REPLACE_ME/format/csv/compression/gzip/"
@@ -76,59 +350,3 @@ stores:
         sku: manufacturer_part_number
         category: merchant_category
         description: description
-
-  # ---------------------------------------------------------------------------
-  # SZABLON 3: Sklep oparty o Shopify (publiczne endpointy JSON /products.json)
-  # Obsługuje paginację, kolekcje wyprzedażowe i warianty rozmiarowe.
-  # ---------------------------------------------------------------------------
-  - id: template_shopify_eu_sale
-    name: "Szablon — Sklep Shopify Sale (EUR)"
-    url: "https://EXAMPLE-REPLACE-ME.invalid"
-    connector: shopify
-    currency: EUR
-    shipping_to_pl: 15.0
-    free_shipping_from: 200.0
-    enabled: false
-    rate_limit_rps: 1.0
-    cooldown_hours: 12.0
-    extra:
-      collections:
-        - sale
-      page_limit: 250
-      max_pages: 10
-      size_option_names:
-        - Size
-        - Rozmiar
-        - Größe
-        - EU
-        - UK
-        - US
-
-  # ---------------------------------------------------------------------------
-  # SZABLON 4: Prosty sklep HTML bez blokad (konfigurowalne selektory CSS)
-  # ---------------------------------------------------------------------------
-  - id: template_html_pl_outlet
-    name: "Szablon — Prosty Sklep HTML (PLN)"
-    url: "https://EXAMPLE-REPLACE-ME.invalid/wyprzedaz"
-    connector: html
-    currency: PLN
-    shipping_to_pl: 14.99
-    free_shipping_from: 300.0
-    enabled: false
-    rate_limit_rps: 0.5
-    cooldown_hours: 24.0
-    extra:
-      max_pages: 3
-      selectors:
-        product_card: "article.product-card"
-        title: "h2.product-title"
-        brand: ".product-brand"
-        price: ".price-current"
-        original_price: ".price-old"
-        url: "a.product-link"
-        image: "img.product-image"
-        image_attr: "src"
-        sizes: ".sizes-list span.size.in-stock"
-        sku: ".product-sku"
-        category: ".product-category"
-        next_page: "a.pagination-next"

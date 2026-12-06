@@ -220,6 +220,31 @@ def infer_category(title: str, raw_category: str | None = None) -> str:
     if any(k in haystack for k in shoes_kw):
         return "shoes"
 
+    shorts_kw = ("shorts", "short ", " short", "szorty", "spodenki", "bermuda")
+    if any(k in haystack for k in shorts_kw):
+        return "shorts"
+
+    pants_kw = (
+        "pants",
+        "trousers",
+        "jeans",
+        "spodnie",
+        "joggers",
+        "cargo",
+        "chinos",
+        "double knee",
+        "carpenter",
+        "dresowe",
+        "sweatpants",
+        "track pants",
+    )
+    if any(k in haystack for k in pants_kw):
+        return "pants"
+
+    tshirt_strong_kw = ("t-shirt", "tshirt", "koszulka", "jersey", "longsleeve", "long sleeve")
+    if any(k in haystack for k in tshirt_strong_kw):
+        return "tshirt"
+
     jacket_kw = (
         "jacket",
         "kurtka",
@@ -237,7 +262,7 @@ def infer_category(title: str, raw_category: str | None = None) -> str:
         "bezrękawnik",
         "kamizelka",
         "vest",
-        "detroit",
+        "detroit jacket",
         "chore",
         "nimbus",
         "torrentshell",
@@ -263,7 +288,7 @@ def infer_category(title: str, raw_category: str | None = None) -> str:
     sweater_kw = (
         "sweater",
         "sweter",
-        "knit",
+        "cable knit",
         "cardigan",
         "kardigan",
         "fleece",
@@ -274,35 +299,9 @@ def infer_category(title: str, raw_category: str | None = None) -> str:
     if any(k in haystack for k in sweater_kw):
         return "sweater"
 
-    shorts_kw = ("shorts", "szorty", "spodenki", "bermuda")
-    if any(k in haystack for k in shorts_kw):
-        return "shorts"
-
-    pants_kw = (
-        "pants",
-        "trousers",
-        "jeans",
-        "spodnie",
-        "joggers",
-        "cargo",
-        "chinos",
-        "double knee",
-        "carpenter",
-        "dresowe",
-        "sweatpants",
-        "track pants",
-    )
-    if any(k in haystack for k in pants_kw):
-        return "pants"
-
     tshirt_kw = (
-        "t-shirt",
-        "tshirt",
         "tee",
-        "koszulka",
         "polo",
-        "longsleeve",
-        "long sleeve",
         "shirt",
         "koszula",
     )

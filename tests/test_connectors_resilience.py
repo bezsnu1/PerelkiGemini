@@ -9,7 +9,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from scanner.connectors import FeedConnector, ShopifyConnector, StoreBlockedError
+from scanner.connectors import FeedConnector, HtmlConnector, ShopifyConnector, StoreBlockedError
 from scanner.models import StoreConfig
 from scanner.pipeline import ScannerPipeline
 from scanner.storage.db import ScannerDatabase
@@ -190,3 +190,55 @@ async def test_cooldown_triggered_after_403_and_429_and_store_skipped(db: Scanne
         assert summary2.stores_skipped_cooldown == 2
         assert calls_403 == 1
         assert calls_429 == 2
+
+
+@pytest.mark.asyncio
+async def test_html_connector_supports_sku_attr_and_sizes_delimiter() -> None:
+    html_doc = """
+    <div class="listing-product" data-id="999">
+      <button data-sku="CT2302-100"></button>
+      <a class="listing-product__link" href="/af1.html"></a>
+      <h3 class="listing-product__name">Nike Air Force 1 Low</h3>
+      <div class="listing-product__price">299,99 zł</div>
+      <div class="listing-product__lowest-price">
+        <p>Najniższa cena z 30 dni: 399,99 zł</p>
+        <p>Cena pierwsza: 519,99 zł</p>
+      </div>
+      <div class="listing-product__sizes">42 · 42.5 · 43</div>
+    </div>
+    """
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text=html_doc)
+
+    store = StoreConfig(
+        id="html_delim",
+        name="HTML Delim",
+        url="https://shop.example/sale",
+        connector="html",
+        currency="PLN",
+        extra={
+            "max_pages": 1,
+            "selectors": {
+                "product_card": "div.listing-product",
+                "title": "h3.listing-product__name",
+                "price": ".listing-product__price",
+                "original_price": ".listing-product__lowest-price p:last-child",
+                "url": "a.listing-product__link",
+                "sku": "button[data-sku]",
+                "sku_attr": "data-sku",
+                "sizes": ".listing-product__sizes",
+                "sizes_delimiter": "·",
+            },
+        },
+    )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        connector = HtmlConnector(store, client)
+        res = await connector.fetch_offers()
+        assert len(res.offers) == 1
+        offer = res.offers[0]
+        assert offer.sku == "CT2302-100"
+        assert offer.price == 299.99
+        assert offer.original_price == 519.99
+        assert [v.raw_size for v in offer.variants] == ["42", "42.5", "43"]

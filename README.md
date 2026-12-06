@@ -106,9 +106,18 @@ Jeśli żaden klucz nie jest podany albo wszystkie API zwrócą limit `429`, ska
 
 ---
 
-## Krok 4: Dodawanie prawdziwych sklepów i feedów (`config/stores.yaml`)
+## Krok 4: Skonfigurowane sklepy i dodawanie nowych (`config/stores.yaml`)
 
-Plik `config/stores.yaml` zawiera gotowe, wyłączone szablony (`enabled: false`), bez żadnych zmyślonych linków.
+W pliku `config/stores.yaml` jest już fabrycznie skonfigurowanych i przetestowanych **10 działających źródeł z 6 polskich sklepów** (100% PLN, szybka wysyłka krajowa, brak cła i brak blokad):
+
+- **Warsaw Sneaker Store** — buty męskie, buty damskie i odzież z wyprzedaży
+- **SK Store** — buty i odzież z wyprzedaży
+- **Miniramp** — Outlet 50–70%
+- **Bludshop** — Outlet i Promocje
+- **Basketzone** — Wyprzedaż
+- **Selectshop** — Wyprzedaż
+
+Dodatkowo na dole `config/stores.yaml` czekają wyłączone (`enabled: false`) szablony pod europejskie butiki Shopify oraz feedy afiliacyjne (Awin / TradeTracker / Admitad / Google Merchant).
 
 ### Jak dodać feed afiliacyjny (Awin / TradeTracker / Admitad / Google Merchant)
 Skopiuj szablon `template_google_merchant_pl` lub `template_awin_eu_csv`, wklej swój link z panelu sieci afiliacyjnej, dopasuj `currency`, `shipping_to_pl`, `free_shipping_from` i ustaw `enabled: true`:

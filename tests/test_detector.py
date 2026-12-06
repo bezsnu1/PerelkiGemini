@@ -42,6 +42,25 @@ def test_whitelist_blacklist_and_kids_regex_precision(
     assert detector.is_blacklisted("Nike Dunk Low Limited Edition")[0] is False
     assert detector.is_blacklisted("Salomon XT-6 Outdoor Steps")[0] is False
 
+    # Odrzucanie czapek, klapek i rozmiarówki GS
+    assert detector.is_blacklisted("Czapka Nike SB Skate Cap")[0] is True
+    assert detector.is_blacklisted("klapki Adidas Adilette 00s")[0] is True
+    assert detector.is_blacklisted("Buty Nike SB Janoski (GS)")[0] is True
+
+    # Jordan 40 nie może dopasować reguły Jordan 4
+    v_j40 = local_valuator.estimate(
+        brand="Jordan",
+        title="Air Jordan 40 Metallic Copper",
+        category="sneakers",
+    )
+    assert not v_j40.matched_rule.endswith("jordan 4")
+    v_j4 = local_valuator.estimate(
+        brand="Jordan",
+        title="Air Jordan 4 Retro Military Blue",
+        category="sneakers",
+    )
+    assert v_j4.matched_rule.startswith("model:Jordan:jordan 4")
+
 
 def test_price_error_via_hard_threshold_and_via_history_crash(
     rules_config: RulesConfig,
