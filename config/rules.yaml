@@ -197,7 +197,13 @@ ai:
       display_name: "Groq"
       base_url: "https://api.groq.com/openai/v1"
       api_key_env: "GROQ_API_KEY"
-      model: "llama-3.3-70b-versatile"
+      model: "openai/gpt-oss-120b"
+      enabled: true
+    - name: "groq_fast"
+      display_name: "Groq Fast"
+      base_url: "https://api.groq.com/openai/v1"
+      api_key_env: "GROQ_API_KEY"
+      model: "llama-3.1-8b-instant"
       enabled: true
     - name: "cerebras"
       display_name: "Cerebras"
