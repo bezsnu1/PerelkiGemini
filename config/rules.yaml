@@ -8,7 +8,7 @@ scanner:
   max_alerts_per_store_per_run: 10
   dedup_days: 7
   dedup_price_drop_pct: 10.0
-  min_history_samples_for_fake_discount_guard: 2
+  min_history_samples_for_fake_discount_guard: 3
   fake_discount_tolerance_ratio: 0.90
 
 currency:

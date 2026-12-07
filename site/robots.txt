@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bezsnu1.github.io/PerelkiGemini/sitemap.xml

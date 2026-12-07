@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import re
 
-# Wzorce marek (od najbardziej specyficznych do ogólnych)
+# Wzorce marek (od najbardziej specyficznych do ogólnych; obsługują też spację w polskich sklepach)
 _NIKE_JORDAN_RE = re.compile(
-    r"(?<![A-Z0-9])([A-Z]{2}\d{4}-\d{3}|\d{6}-\d{3})(?![A-Z0-9])"
+    r"(?<![A-Z0-9])([A-Z]{2}\d{4}[-\s]\d{3}|\d{6}[-\s]\d{3})(?![A-Z0-9])"
 )
-_ASICS_RE = re.compile(r"(?<![A-Z0-9])(\d{4}[A-Z]\d{3}-\d{3})(?![A-Z0-9])")
-_PUMA_RE = re.compile(r"(?<![A-Z0-9])(\d{6}-\d{2})(?![A-Z0-9])")
+_ASICS_RE = re.compile(r"(?<![A-Z0-9])(\d{4}[A-Z]\d{3}[-\s]\d{3})(?![A-Z0-9])")
+_PUMA_RE = re.compile(r"(?<![A-Z0-9])(\d{6}[-\s]\d{2})(?![A-Z0-9])")
 _TNF_RE = re.compile(r"(?<![A-Z0-9])(NF0A[A-Z0-9]{4,7})(?![A-Z0-9])")
 _SALOMON_RE = re.compile(r"(?<![A-Z0-9])(L\d{6}00)(?![A-Z0-9])")
 _CARHARTT_RE = re.compile(r"(?<![A-Z0-9])(I0\d{5}(?:\.[A-Z0-9]{2,4})?)(?![A-Z0-9])")
@@ -85,7 +85,7 @@ def _search_patterns(text: str, patterns: list[re.Pattern[str]]) -> str | None:
     upper = text.upper()
     for pattern in patterns:
         for match in pattern.finditer(upper):
-            candidate = match.group(1)
+            candidate = re.sub(r"\s+", "-", match.group(1).strip())
             if _is_valid_match(candidate, pattern):
                 return candidate
     return None

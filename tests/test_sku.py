@@ -20,6 +20,8 @@ from scanner.core.sku import extract_style_code
         ("Salomon", None, "Salomon XT-6 Black L41086600", "", "L41086600"),
         ("The North Face", "NF0A3C8DLE4-M", "1996 Retro Nuptse Jacket", "", "NF0A3C8DLE4"),
         ("Carhartt WIP", "I030267.89.XX", "Detroit Jacket Black", "", "I030267.89"),
+        ("Nike", None, "Nike Spodnie Dri-Fit HM7171 410", "", "HM7171-410"),
+        ("Puma", None, "Buty sportowe PUMA UP [372605 07]", "", "372605-07"),
     ],
 )
 def test_extract_style_code_known_brands(

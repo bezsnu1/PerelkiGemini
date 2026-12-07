@@ -230,7 +230,7 @@ class ScannerDatabase:
         if currency:
             rows = self._conn.execute(
                 """
-                SELECT price_pln
+                SELECT price_pln, observed_at
                 FROM price_history
                 WHERE store_id = ? AND product_key = ? AND UPPER(currency) = ? AND observed_at >= ?
                 ORDER BY observed_at DESC
@@ -240,7 +240,7 @@ class ScannerDatabase:
         else:
             rows = self._conn.execute(
                 """
-                SELECT price_pln
+                SELECT price_pln, observed_at
                 FROM price_history
                 WHERE store_id = ? AND product_key = ? AND observed_at >= ?
                 ORDER BY observed_at DESC
@@ -250,8 +250,10 @@ class ScannerDatabase:
         if not rows:
             return PriceHistoryStats()
         prices = [float(r["price_pln"]) for r in rows]
+        distinct_days = len({str(r["observed_at"])[:10] for r in rows if r["observed_at"]})
         return PriceHistoryStats(
             sample_count=len(prices),
+            distinct_days=distinct_days,
             median_30d_pln=round(statistics.median(prices), 2),
             min_30d_pln=round(min(prices), 2),
             max_30d_pln=round(max(prices), 2),

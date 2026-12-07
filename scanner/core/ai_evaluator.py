@@ -127,9 +127,9 @@ class AIEvaluator:
             return []
 
         results_by_id: dict[str, AIEvaluation] = {}
-        to_evaluate: list[CandidateDeal] = []
+        pending_by_key: dict[str, list[CandidateDeal]] = {}
 
-        # 1. Sprawdź cache SQLite, żeby nie pytać AI dwa razy o ten sam produkt i cenę
+        # 1. Sprawdź cache SQLite i zdeduplikuj identyczne cache_key w ramach jednego uruchomienia
         for cand in candidates:
             cache_key = self.build_cache_key(cand)
             cached = self._db.get_ai_cache(cache_key, ttl_days=self._settings.cache_ttl_days)
@@ -137,7 +137,9 @@ class AIEvaluator:
                 results_by_id[cand.candidate_id] = cached
                 self._record_provider(f"{cached.provider} (cache)")
             else:
-                to_evaluate.append(cand)
+                pending_by_key.setdefault(cache_key, []).append(cand)
+
+        to_evaluate = [group[0] for group in pending_by_key.values()]
 
         # 2. Batchowe odpytywanie łańcucha darmowych dostawców AI
         can_call_ai = (
@@ -171,10 +173,12 @@ class AIEvaluator:
                     for cand in batch:
                         ev = batch_evals.get(cand.candidate_id)
                         if ev is not None:
-                            results_by_id[cand.candidate_id] = ev
+                            ckey = self.build_cache_key(cand)
+                            for peer in pending_by_key.get(ckey, [cand]):
+                                results_by_id[peer.candidate_id] = ev
                             if write_cache:
                                 self._db.save_ai_cache(
-                                    cache_key=self.build_cache_key(cand),
+                                    cache_key=ckey,
                                     brand=cand.canonical_brand,
                                     sku=cand.extracted_sku,
                                     title=cand.offer.title,

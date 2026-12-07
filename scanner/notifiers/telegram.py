@@ -41,6 +41,18 @@ _PROVIDER_LABELS: dict[str, str] = {
     "local_fallback": "kalkulator lokalny",
 }
 
+_CATEGORY_EMOJI: dict[str, str] = {
+    "sneakers": "👟",
+    "shoes": "👟",
+    "jacket": "🧥",
+    "hoodie": "👕",
+    "sweater": "🧶",
+    "pants": "👖",
+    "shorts": "🩳",
+    "tshirt": "👕",
+    "other": "👕",
+}
+
 
 def _build_search_query(deal: EvaluatedDeal) -> str:
     cand = deal.candidate
@@ -97,10 +109,20 @@ def format_deal_html(deal: EvaluatedDeal) -> str:
     title = html.escape(cand.offer.title)
     sku_line = f"\n🏷 <b>SKU:</b> <code>{html.escape(cand.extracted_sku)}</code>" if cand.extracted_sku else ""
 
-    if cand.reference_price_pln and cand.reference_price_pln > cand.price_pln:
+    display_ref = cand.reference_price_pln
+    display_disc = cand.discount_pct
+    if (
+        (not display_ref or display_ref <= cand.price_pln * 1.02)
+        and cand.original_price_pln
+        and cand.price_pln * 1.05 < cand.original_price_pln <= cand.price_pln * 4.0
+    ):
+        display_ref = cand.original_price_pln
+        display_disc = ((display_ref - cand.price_pln) / display_ref) * 100.0
+
+    if display_ref and display_ref > cand.price_pln:
         price_line = (
-            f"💸 <b>Cena:</b> <s>{cand.reference_price_pln:.2f} PLN</s> → "
-            f"<b>{cand.price_pln:.2f} PLN</b> (<b>-{cand.discount_pct:.0f}%</b>)"
+            f"💸 <b>Cena:</b> <s>{display_ref:.2f} PLN</s> → "
+            f"<b>{cand.price_pln:.2f} PLN</b> (<b>-{display_disc:.0f}%</b>)"
         )
     else:
         price_line = f"💸 <b>Cena:</b> <b>{cand.price_pln:.2f} PLN</b>"
@@ -128,10 +150,11 @@ def format_deal_html(deal: EvaluatedDeal) -> str:
     cache_suffix = ", cache" if ev.cached else ""
     reason = html.escape(ev.reason_pl)
 
+    cat_emoji = _CATEGORY_EMOJI.get(cand.category, "👕")
     return (
         f"{badge} | AI: {verdict_note} ({ev.confidence}%) | Rotacja: {speed_label}\n"
         f"🏪 <b>Sklep:</b> {store_name}\n"
-        f"👟 <b>{brand}</b> — {title}{sku_line}\n\n"
+        f"{cat_emoji} <b>{brand}</b> — {title}{sku_line}\n\n"
         f"{price_line}\n"
         f"{cost_line}{market_line}\n"
         f"{vinted_line}\n\n"

@@ -96,6 +96,7 @@ class PriceHistoryStats(BaseModel):
     """Statystyki 30-dniowej historii cen produktu z SQLite."""
 
     sample_count: int = 0
+    distinct_days: int = 0
     median_30d_pln: float | None = None
     min_30d_pln: float | None = None
     max_30d_pln: float | None = None

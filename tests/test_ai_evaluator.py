@@ -192,3 +192,68 @@ async def test_ai_falls_back_to_local_valuator_when_all_providers_fail(
         assert all(r.evaluation.provider == "local_fallback" for r in results)
         assert results[0].evaluation.verdict == "BUY"
         assert results[0].return_multiplier >= 2.0
+
+
+@pytest.mark.asyncio
+async def test_ai_deduplicates_same_cache_key_within_single_run(
+    monkeypatch: pytest.MonkeyPatch,
+    rules_config: RulesConfig,
+    offline_currency: CurrencyConverter,
+    local_valuator: LocalValuator,
+    sample_store: StoreConfig,
+    db: ScannerDatabase,
+) -> None:
+    monkeypatch.setenv("GROQ_API_KEY", "fake-groq-key")
+    monkeypatch.delenv("CEREBRAS_API_KEY", raising=False)
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+
+    base = _make_candidates(rules_config, offline_currency, local_valuator, sample_store, db)[0]
+    twin = base.model_copy(update={"candidate_id": "twin-same-sku-price"})
+    sent_count = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal sent_count
+        body = json.loads(request.content.decode("utf-8"))
+        user_msg = body["messages"][1]["content"]
+        payload_obj = json.loads(user_msg.split(":\n", 1)[1])
+        cands_in_req = payload_obj["candidates"]
+        sent_count += len(cands_in_req)
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps(
+                                {
+                                    "evaluations": [
+                                        {
+                                            "candidate_id": cands_in_req[0]["candidate_id"],
+                                            "verdict": "BUY",
+                                            "estimated_vinted_min_pln": 360,
+                                            "estimated_vinted_max_pln": 440,
+                                            "sell_speed": "fast",
+                                            "confidence": 88,
+                                            "reason_pl": "Dobra cena na klasyczny model.",
+                                        }
+                                    ]
+                                }
+                            )
+                        }
+                    }
+                ]
+            },
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        evaluator = AIEvaluator(
+            rules_config.ai,
+            rules_config.detection,
+            db=db,
+            valuator=local_valuator,
+            client=client,
+        )
+        results = await evaluator.evaluate_candidates([base, twin])
+        assert sent_count == 1
+        assert len(results) == 2
+        assert all(r.evaluation.verdict == "BUY" and r.evaluation.provider == "groq" for r in results)

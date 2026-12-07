@@ -4,11 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PEREŁKI — Magazyn i Przewodnik Wyprzedaży Sneakers &amp; Streetwear</title>
-  <meta name="description" content="Redakcyjny przewodnik po sezonowych wyprzedażach oryginalnych sneakersów, streetwearu i odzieży outdoor w autoryzowanych sklepach w Polsce i Europie. Poradniki rozmiarówek i selekcja ofert." />
+  <meta name="description" content="Redakcyjny przewodnik po sezonowych wyprzedażach oryginalnych sneakersów, streetwearu i odzieży outdoor w autoryzowanych sklepach w Polsce i Europie. Poradniki rozmiarówek i zweryfikowane obniżki." />
+  <link rel="canonical" href="https://bezsnu1.github.io/PerelkiGemini/" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pl_PL" />
+  <meta property="og:site_name" content="PEREŁKI Sneakers & Streetwear" />
+  <meta property="og:title" content="PEREŁKI — Przewodnik Wyprzedaży Sneakers & Streetwear" />
+  <meta property="og:description" content="Sprawdzone wyprzedaże oryginalnych sneakersów, streetwearu i odzieży outdoor w autoryzowanych sklepach w Polsce i Europie." />
+  <meta property="og:url" content="https://bezsnu1.github.io/PerelkiGemini/" />
+  <meta name="twitter:card" content="summary" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Perełki Sneakers & Streetwear",
+      "url": "https://bezsnu1.github.io/PerelkiGemini/",
+      "inLanguage": "pl-PL",
+      "description": "Niezależny polski przewodnik po sezonowych wyprzedażach oryginalnego obuwia, odzieży streetwear i outdoor w autoryzowanych sklepach w Polsce i Europie."
+    }
+  </script>
 </head>
 <body>
   <div class="topbar">
@@ -67,36 +86,38 @@
 
     <div class="brand-strip" id="brand-strip" aria-label="Filtruj według marki">
       <button class="brand-chip active" data-brand="all">Wszystkie marki</button>
-      <button class="brand-chip" data-brand="Nike">Nike</button>
-      <button class="brand-chip" data-brand="Jordan">Jordan</button>
-      <button class="brand-chip" data-brand="adidas">adidas</button>
-      <button class="brand-chip" data-brand="New Balance">New Balance</button>
-      <button class="brand-chip" data-brand="Carhartt WIP">Carhartt WIP</button>
-      <button class="brand-chip" data-brand="The North Face">The North Face</button>
-      <button class="brand-chip" data-brand="Asics">Asics</button>
-      <button class="brand-chip" data-brand="Salomon">Salomon</button>
-      <button class="brand-chip" data-brand="Puma">Puma</button>
-      <button class="brand-chip" data-brand="Patagonia">Patagonia</button>
-      <button class="brand-chip" data-brand="Ralph Lauren">Ralph Lauren</button>
     </div>
 
     <section class="controls" id="okazje" aria-label="Filtry katalogu">
-      <div class="tabs" id="filter-tabs">
-        <button class="tab active" data-filter="all">Wszystkie</button>
-        <button class="tab" data-filter="footwear">Sneakersy i obuwie</button>
-        <button class="tab" data-filter="apparel">Odzież i streetwear</button>
-        <button class="tab" data-filter="hot">Największe obniżki</button>
-      </div>
-      <div class="search-sort">
-        <input id="search-input" class="input" type="search" placeholder="Szukaj modelu, marki lub sklepu..." />
-        <select id="sort-select" class="select" aria-label="Sortowanie">
-          <option value="featured">Polecane przez redakcję</option>
-          <option value="discount_desc">Rabat: od największego</option>
-          <option value="price_asc">Cena: od najniższej</option>
-          <option value="newest">Ostatnio dodane</option>
-        </select>
+      <div class="controls-row">
+        <div class="tabs" id="filter-tabs">
+          <button class="tab active" data-filter="all">Wszystkie</button>
+          <button class="tab" data-filter="footwear">Sneakersy i obuwie</button>
+          <button class="tab" data-filter="apparel">Odzież i streetwear</button>
+          <button class="tab" data-filter="hot">Rabaty 45%+</button>
+        </div>
+        <div class="search-sort">
+          <input id="search-input" class="input" type="search" placeholder="Szukaj modelu, marki lub kodu..." />
+          <select id="store-select" class="select" aria-label="Filtruj według sklepu">
+            <option value="all">Wszystkie sklepy</option>
+          </select>
+          <select id="size-select" class="select" aria-label="Filtruj według rozmiaru">
+            <option value="all">Wszystkie rozmiary</option>
+          </select>
+          <select id="sort-select" class="select" aria-label="Sortowanie">
+            <option value="featured">Polecane przez redakcję</option>
+            <option value="discount_desc">Rabat: od największego</option>
+            <option value="price_asc">Cena: od najniższej</option>
+            <option value="newest">Ostatnio dodane</option>
+          </select>
+        </div>
       </div>
     </section>
+
+    <div class="filter-summary" id="filter-summary" style="display:none;">
+      <span id="filter-summary-text"></span>
+      <button type="button" class="reset-btn" id="reset-filters-btn">Wyczyść filtry</button>
+    </div>
 
     <section class="grid" id="deals-grid">
       <div class="empty-state">Ładowanie aktualnego przeglądu wyprzedaży...</div>
@@ -179,7 +200,16 @@
   </footer>
 
   <script>
-    const state = { deals: [], filter: "all", brand: "all", query: "", sort: "featured", limit: 24 };
+    const state = {
+      deals: [],
+      filter: "all",
+      brand: "all",
+      store: "all",
+      size: "all",
+      query: "",
+      sort: "featured",
+      limit: 24
+    };
 
     const CAT_LABELS = {
       sneakers: "Sneakersy",
@@ -192,6 +222,8 @@
       tshirt: "Koszulki",
       other: "Odzież"
     };
+
+    const APPAREL_ORDER = { "XS": 1, "S": 2, "M": 3, "L": 4, "XL": 5, "XXL": 6 };
 
     function esc(str) {
       return String(str ?? "").replace(/[&<>"']/g, m => ({
@@ -206,6 +238,79 @@
       return d.toLocaleString("pl-PL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
     }
 
+    function populateDynamicFilters() {
+      // Dynamiczne marki (tylko z realną liczbą ofert > 0 — zero pustych zakładek)
+      const brandCounts = new Map();
+      const storeCounts = new Map();
+      const sizeSet = new Set();
+
+      for (const d of state.deals) {
+        if (d.brand) brandCounts.set(d.brand, (brandCounts.get(d.brand) || 0) + 1);
+        if (d.store_name) storeCounts.set(d.store_name, (storeCounts.get(d.store_name) || 0) + 1);
+        if (Array.isArray(d.sizes)) {
+          for (const s of d.sizes) {
+            if (s) sizeSet.add(String(s));
+          }
+        }
+      }
+
+      const sortedBrands = Array.from(brandCounts.entries())
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pl"));
+      const strip = document.getElementById("brand-strip");
+      strip.innerHTML = [
+        `<button class="brand-chip active" data-brand="all">Wszystkie marki <span class="brand-count">${state.deals.length}</span></button>`,
+        ...sortedBrands.map(([name, cnt]) =>
+          `<button class="brand-chip" data-brand="${esc(name)}">${esc(name)} <span class="brand-count">${cnt}</span></button>`
+        )
+      ].join("");
+
+      const sortedStores = Array.from(storeCounts.entries())
+        .sort((a, b) => a[0].localeCompare(b[0], "pl"));
+      const storeSelect = document.getElementById("store-select");
+      storeSelect.innerHTML = [
+        `<option value="all">Wszystkie sklepy (${sortedStores.length})</option>`,
+        ...sortedStores.map(([name, cnt]) =>
+          `<option value="${esc(name)}">${esc(name)} (${cnt})</option>`
+        )
+      ].join("");
+
+      const sortedSizes = Array.from(sizeSet).sort((a, b) => {
+        const aEu = a.startsWith("EU ");
+        const bEu = b.startsWith("EU ");
+        if (aEu && bEu) return parseFloat(a.slice(3)) - parseFloat(b.slice(3));
+        if (aEu !== bEu) return aEu ? -1 : 1;
+        return (APPAREL_ORDER[a] || 99) - (APPAREL_ORDER[b] || 99) || a.localeCompare(b);
+      });
+      const sizeSelect = document.getElementById("size-select");
+      sizeSelect.innerHTML = [
+        `<option value="all">Wszystkie rozmiary</option>`,
+        ...sortedSizes.map(s => `<option value="${esc(s)}">${esc(s)}</option>`)
+      ].join("");
+    }
+
+    function hasActiveFilters() {
+      return state.brand !== "all"
+        || state.filter !== "all"
+        || state.store !== "all"
+        || state.size !== "all"
+        || state.query !== "";
+    }
+
+    function resetFilters() {
+      state.brand = "all";
+      state.filter = "all";
+      state.store = "all";
+      state.size = "all";
+      state.query = "";
+      state.limit = 24;
+      document.querySelectorAll(".brand-chip").forEach(b => b.classList.toggle("active", b.dataset.brand === "all"));
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.filter === "all"));
+      document.getElementById("search-input").value = "";
+      document.getElementById("store-select").value = "all";
+      document.getElementById("size-select").value = "all";
+      render();
+    }
+
     function render() {
       const grid = document.getElementById("deals-grid");
       let list = state.deals.slice();
@@ -213,9 +318,15 @@
       if (state.brand !== "all") {
         list = list.filter(d => String(d.brand || "").toLowerCase() === state.brand.toLowerCase());
       }
+      if (state.store !== "all") {
+        list = list.filter(d => String(d.store_name || "") === state.store);
+      }
+      if (state.size !== "all") {
+        list = list.filter(d => Array.isArray(d.sizes) && d.sizes.includes(state.size));
+      }
       if (state.filter === "footwear") list = list.filter(d => d.group === "footwear");
       else if (state.filter === "apparel") list = list.filter(d => d.group === "apparel");
-      else if (state.filter === "hot") list = list.filter(d => d.is_hot || (d.discount_pct || 0) >= 40);
+      else if (state.filter === "hot") list = list.filter(d => d.is_hot || (d.discount_pct || 0) >= 45);
 
       if (state.query) {
         const q = state.query.toLowerCase();
@@ -234,12 +345,21 @@
 
       document.getElementById("stat-count").textContent = String(list.length);
 
+      const summaryEl = document.getElementById("filter-summary");
+      const summaryTxt = document.getElementById("filter-summary-text");
+      if (hasActiveFilters()) {
+        summaryEl.style.display = "flex";
+        summaryTxt.textContent = `Znaleziono ${list.length} z ${state.deals.length} ofert dla wybranych filtrów.`;
+      } else {
+        summaryEl.style.display = "none";
+      }
+
       const loadMoreWrap = document.getElementById("load-more-wrap");
       const loadMoreBtn = document.getElementById("load-more-btn");
 
       if (!list.length) {
         loadMoreWrap.style.display = "none";
-        grid.innerHTML = `<div class="empty-state">Brak ofert pasujących do wybranych filtrów. Wybierz inną markę lub kategorię.</div>`;
+        grid.innerHTML = `<div class="empty-state">Brak ofert pasujących do wybranych filtrów. Kliknij „Wyczyść filtry”, aby wrócić do pełnego przeglądu.</div>`;
         return;
       }
 
@@ -258,8 +378,10 @@
           ? `<span class="price-old">${Number(d.old_price_pln).toFixed(2)} zł</span>`
           : "";
         const shipTxt = d.shipping_pln > 0
-          ? `Dostawa do PL: ok. ${Number(d.shipping_pln).toFixed(2)} zł`
+          ? `Dostawa do PL: ok. ${Number(d.shipping_pln).toFixed(2)} zł • łącznie ${Number(d.total_cost_pln || (d.price_pln + d.shipping_pln)).toFixed(2)} zł`
           : "Darmowa dostawa do Polski";
+        const region = d.region === "PL" || d.currency === "PLN" ? "PL" : "UE";
+        const regionCls = region === "PL" ? "region-pill pl" : "region-pill";
         const sizesHtml = (d.sizes && d.sizes.length)
           ? d.sizes.slice(0, 7).map(s => `<span class="size-chip">${esc(s)}</span>`).join("")
           : `<span class="size-chip">Rozmiary na stronie sklepu</span>`;
@@ -278,7 +400,10 @@
             <div class="card-body">
               <div class="meta">
                 <span class="brand-tag">${esc(d.brand)}</span>
-                <span class="store-tag" title="${esc(d.store_name)}">${esc(d.store_name)}</span>
+                <span class="store-wrap">
+                  <span class="${regionCls}">${region}</span>
+                  <span class="store-tag" title="${esc(d.store_name)}">${esc(d.store_name)}</span>
+                </span>
               </div>
               <h3 class="title">${esc(d.title)}</h3>
               ${skuHtml}
@@ -306,6 +431,7 @@
         const uniqueStores = new Set(state.deals.map(d => d.store_name).filter(Boolean)).size;
         document.getElementById("stat-stores").textContent = String(uniqueStores || data.stores_monitored || "—");
         document.getElementById("stat-updated").textContent = formatDate(data.updated_at);
+        populateDynamicFilters();
         render();
       } catch (err) {
         document.getElementById("deals-grid").innerHTML =
@@ -336,6 +462,16 @@
       state.limit = 24;
       render();
     });
+    document.getElementById("store-select").addEventListener("change", (e) => {
+      state.store = e.target.value;
+      state.limit = 24;
+      render();
+    });
+    document.getElementById("size-select").addEventListener("change", (e) => {
+      state.size = e.target.value;
+      state.limit = 24;
+      render();
+    });
     document.getElementById("sort-select").addEventListener("change", (e) => {
       state.sort = e.target.value;
       state.limit = 24;
@@ -345,6 +481,7 @@
       state.limit += 24;
       render();
     });
+    document.getElementById("reset-filters-btn").addEventListener("click", resetFilters);
 
     loadDeals();
   </script>

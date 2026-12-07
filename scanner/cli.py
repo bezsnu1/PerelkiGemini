@@ -122,6 +122,7 @@ def main(argv: list[str] | None = None) -> int:
         export_public_deals_json(
             pipeline.last_evaluated_deals or deals,
             args.export_site_json,
+            showcase_items=pipeline.last_showcase_items,
             stores_count=summary.stores_total,
         )
 

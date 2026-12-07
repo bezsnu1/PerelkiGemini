@@ -221,3 +221,43 @@ def test_site_export_cleans_dedups_and_diversifies(tmp_path) -> None:
     assert bad_disc["store_name"] == "END. Clothing"
     assert bad_disc["old_price_pln"] is None
     assert bad_disc["discount_pct"] == 0.0
+
+    # Teamwear (np. Entrada 26 / Park 26) jest wykluczony ze strony publicznej, a showcase marek trafia na górę
+    export_public_deals_json(
+        [],
+        out_file,
+        showcase_items=[
+            {
+                "id": "tw:1",
+                "brand": "adidas",
+                "title": "Koszulka męska adidas Entrada 26 Jersey biała JZ2508",
+                "store_name": "Sporttiw",
+                "price_pln": 50.0,
+                "old_price_pln": 99.0,
+                "discount_pct": 49.0,
+                "currency": "PLN",
+                "sizes": ["M", "L"],
+                "image_url": "https://img.example/e26.jpg",
+            },
+            {
+                "id": "nb:1",
+                "brand": "New Balance",
+                "title": "New Balance 2002R M2002RDA",
+                "store_name": "Asphaltgold — Sale (DE/UE)",
+                "price_pln": 350.0,
+                "old_price_pln": 640.0,
+                "discount_pct": 45.0,
+                "currency": "EUR",
+                "sizes": ["EU 42", "EU 43"],
+                "image_url": "https://img.example/nb2002r.jpg",
+            },
+        ],
+        stores_count=68,
+    )
+    result2 = json.loads(out_file.read_text(encoding="utf-8"))
+    titles2 = [d["title"] for d in result2["deals"]]
+    assert not any("Entrada 26" in t for t in titles2)
+    assert "New Balance 2002R M2002RDA" in titles2
+    nb_item = next(d for d in result2["deals"] if d["brand"] == "New Balance")
+    assert nb_item["region"] == "UE"
+    assert nb_item["store_name"] == "Asphaltgold"

@@ -371,3 +371,118 @@ def test_polish_kids_phrases_are_blacklisted(
         blocked, reason = detector.is_blacklisted(title)
         assert blocked is True, f"Powinno zablokować: {title}"
         assert reason and reason.startswith("blacklist_kids:")
+
+
+def test_liquid_variant_price_ignores_cheap_unliquid_size(
+    rules_config: RulesConfig,
+    offline_currency: CurrencyConverter,
+    local_valuator: LocalValuator,
+    sample_store: StoreConfig,
+    db: ScannerDatabase,
+) -> None:
+    detector = _make_detector(rules_config, offline_currency, local_valuator)
+    offer = ProductOffer(
+        store_id=sample_store.id,
+        store_name=sample_store.name,
+        product_id="var-price-1",
+        brand="Nike",
+        title="Nike Dunk Low Grey Fog DD1391-103",
+        sku="DD1391-103",
+        category="sneakers",
+        price=99.0,  # pochodzi z niechodliwego EU 35
+        original_price=549.0,
+        currency="PLN",
+        url="https://test-store.example/p/dunk-grey",
+        variants=[
+            ProductVariant(raw_size="EU 35", in_stock=True, price=99.0, compare_at_price=549.0),
+            ProductVariant(raw_size="EU 42", in_stock=True, price=450.0, compare_at_price=549.0),
+        ],
+    )
+    # Ponieważ EU 42 kosztuje 450 PLN (> limit 200 PLN), oferta musi zostać odrzucona (nie 99 PLN z EU 35!)
+    cands = detector.process_store_offers(store=sample_store, offers=[offer], db=db, record_history=False)
+    assert cands == []
+
+
+def test_same_day_scans_do_not_trigger_fake_discount_guard(
+    rules_config: RulesConfig,
+    offline_currency: CurrencyConverter,
+    local_valuator: LocalValuator,
+    sample_store: StoreConfig,
+    db: ScannerDatabase,
+) -> None:
+    detector = _make_detector(rules_config, offline_currency, local_valuator)
+    now = datetime.now(timezone.utc)
+    # 3 obserwacje w tym samym dniu co 15 min -> distinct_days=1 (<3), nie blokuje świeżej wyprzedaży!
+    for mins_ago in (45, 30, 15):
+        db.record_price_observation(
+            store_id=sample_store.id,
+            product_key="id:fresh-sale-1",
+            sku=None,
+            brand="Nike",
+            title="Nike Air Max 90 Fresh Sale",
+            price_pln=170.0,
+            original_price_pln=549.0,
+            currency="PLN",
+            raw_price=170.0,
+            observed_at=now - timedelta(minutes=mins_ago),
+        )
+    offer = ProductOffer(
+        store_id=sample_store.id,
+        store_name=sample_store.name,
+        product_id="fresh-sale-1",
+        brand="Nike",
+        title="Nike Air Max 90 Fresh Sale",
+        category="sneakers",
+        price=170.0,
+        original_price=549.0,
+        currency="PLN",
+        url="https://test-store.example/p/am90",
+        variants=[ProductVariant(raw_size="EU 42", in_stock=True, price=170.0, compare_at_price=549.0)],
+    )
+    cands = detector.process_store_offers(store=sample_store, offers=[offer], db=db, record_history=False)
+    assert len(cands) == 1
+    assert cands[0].deal_type == DealType.MEGA_DEAL
+    assert cands[0].discount_pct >= 65.0
+
+
+def test_collect_showcase_items_captures_multibrand_seasonal_sales(
+    rules_config: RulesConfig,
+    offline_currency: CurrencyConverter,
+    local_valuator: LocalValuator,
+    sample_store: StoreConfig,
+) -> None:
+    detector = _make_detector(rules_config, offline_currency, local_valuator)
+    offers = [
+        ProductOffer(
+            store_id=sample_store.id,
+            store_name="Asphaltgold — Sale (DE/UE)",
+            product_id="nb-2002r",
+            brand="New Balance",
+            title="New Balance 2002R Protection Pack M2002RDA",
+            category="sneakers",
+            price=360.0,
+            original_price=640.0,
+            currency="PLN",
+            url="https://asphaltgold.example/nb-2002r",
+            image_url="https://img.example/nb.jpg",
+            variants=[ProductVariant(raw_size="EU 42.5", in_stock=True, price=360.0, compare_at_price=640.0)],
+        ),
+        ProductOffer(
+            store_id=sample_store.id,
+            store_name="Asphaltgold — Sale (DE/UE)",
+            product_id="rl-sweater",
+            brand="Polo Ralph Lauren",
+            title="Polo Ralph Lauren Cable Knit Sweater",
+            category="sweater",
+            price=390.0,
+            original_price=720.0,
+            currency="PLN",
+            url="https://asphaltgold.example/rl-sweater",
+            image_url="https://img.example/rl.jpg",
+            variants=[ProductVariant(raw_size="M", in_stock=True, price=390.0, compare_at_price=720.0)],
+        ),
+    ]
+    showcase = detector.collect_showcase_items(store=sample_store, offers=offers)
+    brands = {item["brand"] for item in showcase}
+    assert brands == {"New Balance", "Ralph Lauren"}
+    assert all(item["discount_pct"] >= 40.0 for item in showcase)

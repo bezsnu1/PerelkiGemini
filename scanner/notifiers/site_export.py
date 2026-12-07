@@ -1,4 +1,4 @@
-"""Eksport publicznej listy okazji do JSON dla serwisu www na GitHub Pages."""
+"""Eksport publicznej listy wyprzedaży do JSON dla serwisu www na GitHub Pages."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ _KIDS_RE = re.compile(
 )
 
 _TEAMWEAR_RE = re.compile(
-    r"(?:teamrise|entrada\s*22|park\s*20|dry\s*park|squadra\s*25|academy\s*25|academy\s*21|tempo\s*short|training\s*jersey)",
+    r"(?:teamrise|teamgoal|teamliga|entrada\s*\d{2}|park\s*\d{2}|dry\s*park|squadra\s*\d{2}|academy\s*\d{2}|tempo\s*short|training\s*jersey|match\s*jersey)",
     re.IGNORECASE,
 )
 
@@ -56,14 +56,13 @@ def clean_display_title(raw_title: str) -> str:
 
 
 def _dedup_title_key(brand: str, title: str) -> str:
-    norm = re.sub(r"[^a-z0-9]+", " ", f"{brand} {title}".lower()).strip()
-    return norm
+    return re.sub(r"[^a-z0-9]+", " ", f"{brand} {title}".lower()).strip()
 
 
 def _sanitize_item(item: dict[str, Any]) -> dict[str, Any] | None:
     """Czyści pojedynczy wpis pod stronę publiczną i odrzuca pozycje niespełniające standardu."""
     raw_title = str(item.get("title") or "").strip()
-    if not raw_title or _KIDS_RE.search(raw_title):
+    if not raw_title or _KIDS_RE.search(raw_title) or _TEAMWEAR_RE.search(raw_title):
         return None
 
     price_pln = float(item.get("price_pln") or 0.0)
@@ -73,6 +72,8 @@ def _sanitize_item(item: dict[str, Any]) -> dict[str, Any] | None:
     clean_item = dict(item)
     clean_item["title"] = clean_display_title(raw_title)
     clean_item["store_name"] = clean_store_name(str(item.get("store_name") or ""))
+    currency = str(item.get("currency") or "PLN").upper()
+    clean_item["region"] = str(item.get("region") or ("PL" if currency == "PLN" else "UE"))
 
     old_val = item.get("old_price_pln")
     # Na stronie publicznej pokazujemy wyłącznie wiarygodne przekreślone ceny (do 4x / max -75%)
@@ -87,9 +88,24 @@ def _sanitize_item(item: dict[str, Any]) -> dict[str, Any] | None:
     else:
         clean_item["discount_pct"] = 0.0
 
-    # Wyższe rabaty są podświetlane tylko jeśli mają potwierdzoną wiarygodną cenę odniesienia
     clean_item["is_hot"] = bool(clean_item["discount_pct"] >= 45.0)
     return clean_item
+
+
+def _item_quality_key(x: dict[str, Any]) -> tuple[Any, ...]:
+    has_img = bool(x.get("image_url"))
+    sizes_cnt = len(x.get("sizes") or [])
+    disc = float(x.get("discount_pct") or 0.0)
+    has_real_disc = disc >= 20.0
+    return (
+        has_img,
+        has_real_disc,
+        sizes_cnt > 0,
+        disc >= 40.0,
+        disc,
+        sizes_cnt,
+        str(x.get("updated_at") or ""),
+    )
 
 
 def _curate_and_diversify(
@@ -97,9 +113,10 @@ def _curate_and_diversify(
     *,
     max_items: int,
     max_per_store: int = 6,
+    max_per_brand: int = 12,
 ) -> list[dict[str, Any]]:
-    """Deduplikuje powtarzające się modele i układa zróżnicowaną siatkę sklepów oraz marek."""
-    # 1. Deduplikacja po (marka, oczyszczony tytuł) — np. 5 identycznych Nike SB Force 58 -> 1 karta
+    """Deduplikuje modele oraz układa zróżnicowaną siatkę obejmującą wszystkie dostępne marki i sklepy."""
+    # 1. Deduplikacja po (marka, oczyszczony tytuł)
     by_title: dict[str, dict[str, Any]] = {}
     for item in items:
         tkey = _dedup_title_key(str(item.get("brand") or ""), str(item.get("title") or ""))
@@ -107,15 +124,16 @@ def _curate_and_diversify(
         if prev is None:
             by_title[tkey] = item
             continue
-        # Zachowaj kartę ze zdjęciem, większą liczbą rozmiarów i niższą ceną
         score_new = (
             bool(item.get("image_url")),
+            float(item.get("discount_pct") or 0.0) >= 20.0,
             len(item.get("sizes") or []),
             float(item.get("discount_pct") or 0.0),
             -float(item.get("price_pln") or 0.0),
         )
         score_prev = (
             bool(prev.get("image_url")),
+            float(prev.get("discount_pct") or 0.0) >= 20.0,
             len(prev.get("sizes") or []),
             float(prev.get("discount_pct") or 0.0),
             -float(prev.get("price_pln") or 0.0),
@@ -123,45 +141,80 @@ def _curate_and_diversify(
         if score_new > score_prev:
             by_title[tkey] = item
 
-    # 2. Podział wg sklepu i sortowanie jakościowe w ramach każdego sklepu
-    # Lifestyle sneakers/streetwear ze zdjęciem i realnym rabatem zawsze przed bazową odzieżą treningową
-    by_store: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    for item in by_title.values():
-        by_store[str(item.get("store_name") or "Sklep")].append(item)
+    unique_items = list(by_title.values())
+    if not unique_items:
+        return []
 
-    def _item_quality_key(x: dict[str, Any]) -> tuple[Any, ...]:
-        is_teamwear = bool(_TEAMWEAR_RE.search(str(x.get("title") or "")))
-        has_img = bool(x.get("image_url"))
-        has_sizes = len(x.get("sizes") or []) > 0
-        disc = float(x.get("discount_pct") or 0.0)
-        return (
-            not is_teamwear,
-            has_img,
-            has_sizes,
-            disc >= 30.0,
-            disc,
-            str(x.get("updated_at") or ""),
+    curated: list[dict[str, Any]] = []
+    used_ids: set[str] = set()
+    store_counts: dict[str, int] = defaultdict(int)
+    brand_counts: dict[str, int] = defaultdict(int)
+
+    def _try_add(item: dict[str, Any]) -> bool:
+        item_id = str(item.get("id") or "")
+        if item_id in used_ids:
+            return False
+        s_name = str(item.get("store_name") or "Sklep")
+        b_name = str(item.get("brand") or "Marka")
+        if store_counts[s_name] >= max_per_store or brand_counts[b_name] >= max_per_brand:
+            return False
+        used_ids.add(item_id)
+        store_counts[s_name] += 1
+        brand_counts[b_name] += 1
+        curated.append(item)
+        return True
+
+    # 2. Runda otwierająca (hero): po 1 topowej ofercie z każdej dostępnej marki (różne sklepy)
+    by_brand: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for item in unique_items:
+        by_brand[str(item.get("brand") or "Marka")].append(item)
+    for b_items in by_brand.values():
+        b_items.sort(key=_item_quality_key, reverse=True)
+
+    ordered_brands = sorted(
+        by_brand.keys(),
+        key=lambda b: _item_quality_key(by_brand[b][0]),
+        reverse=True,
+    )
+    hero_stores_used: set[str] = set()
+    for brand in ordered_brands:
+        chosen = next(
+            (x for x in by_brand[brand] if str(x.get("store_name") or "") not in hero_stores_used),
+            by_brand[brand][0],
         )
+        if _try_add(chosen):
+            hero_stores_used.add(str(chosen.get("store_name") or ""))
+            if len(curated) >= max_items:
+                return curated
 
+    # 3. Round-robin pomiędzy sklepami (z poszanowaniem limitów per sklep i per marka)
+    by_store: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for item in unique_items:
+        if str(item.get("id") or "") not in used_ids:
+            by_store[str(item.get("store_name") or "Sklep")].append(item)
     for store_items in by_store.values():
         store_items.sort(key=_item_quality_key, reverse=True)
 
-    # Kolejność sklepów: najpierw te z najwyższą jakością najlepszej oferty
     ordered_stores = sorted(
         by_store.keys(),
         key=lambda s: _item_quality_key(by_store[s][0]),
         reverse=True,
     )
 
-    # 3. Round-robin pomiędzy sklepami (max `max_per_store` na sklep), żeby góra strony była różnorodna
-    curated: list[dict[str, Any]] = []
-    for round_idx in range(max_per_store):
+    progress = True
+    while progress and len(curated) < max_items:
+        progress = False
         for store_name in ordered_stores:
+            if store_counts[store_name] >= max_per_store:
+                continue
             store_list = by_store[store_name]
-            if round_idx < len(store_list):
-                curated.append(store_list[round_idx])
-                if len(curated) >= max_items:
-                    return curated
+            while store_list:
+                cand = store_list.pop(0)
+                if _try_add(cand):
+                    progress = True
+                    break
+            if len(curated) >= max_items:
+                return curated
 
     return curated
 
@@ -170,10 +223,11 @@ def export_public_deals_json(
     deals: list[EvaluatedDeal],
     output_path: Path | str,
     *,
+    showcase_items: list[dict[str, Any]] | None = None,
     max_items: int = 72,
     stores_count: int = 0,
 ) -> Path:
-    """Łączy nowe okazje z istniejącym deals.json i zapisuje czystą, zróżnicowaną listę pod stronę www."""
+    """Łączy okazje ze skanera i wyselekcjonowane wyprzedaże marek w czysty deals.json dla strony."""
     path = Path(output_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     now_iso = datetime.now(timezone.utc).isoformat()
@@ -204,12 +258,29 @@ def export_public_deals_json(
         if sanitized is not None:
             merged[key] = sanitized
 
+    # Dodaj wyselekcjonowane wyprzedaże ze wszystkich marek z bieżącego skanu
+    for raw_sc in showcase_items or []:
+        key = str(raw_sc.get("id") or "")
+        if not key:
+            continue
+        item_with_ts = dict(raw_sc)
+        item_with_ts["updated_at"] = now_iso
+        sanitized = _sanitize_item(item_with_ts)
+        if sanitized is not None:
+            merged[key] = sanitized
+
+    # Najważniejsze okazje z Etapu B nadpisują/uzupełniają wpisy dla tego samego produktu
     for deal in deals:
         if not deal.should_notify:
             continue
         c = deal.candidate
         item_key = f"{c.store.id}:{c.product_key}"
         group = "footwear" if c.category in _FOOTWEAR_CATEGORIES else "apparel"
+        # Zachowaj przekreśloną cenę sklepową, jeśli reference_price_pln z historii == cena promocyjna
+        best_old_price = c.reference_price_pln
+        if (not best_old_price or best_old_price <= c.price_pln * 1.05) and c.original_price_pln:
+            best_old_price = c.original_price_pln
+
         raw_item = {
             "id": item_key,
             "badge": _DEAL_LABELS_PL[c.deal_type],
@@ -220,8 +291,9 @@ def export_public_deals_json(
             "title": c.offer.title,
             "sku": c.extracted_sku,
             "store_name": c.store.name,
+            "region": "PL" if c.offer.currency == "PLN" else "UE",
             "price_pln": round(c.price_pln, 2),
-            "old_price_pln": round(c.reference_price_pln, 2) if c.reference_price_pln else None,
+            "old_price_pln": round(best_old_price, 2) if best_old_price else None,
             "discount_pct": round(c.discount_pct, 0),
             "shipping_pln": round(c.shipping_pln, 2),
             "total_cost_pln": round(c.total_cost_pln, 2),

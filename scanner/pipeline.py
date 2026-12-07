@@ -74,6 +74,7 @@ class ScannerPipeline:
             client=telegram_client,
         )
         self.last_evaluated_deals: list[EvaluatedDeal] = []
+        self.last_showcase_items: list[dict[str, object]] = []
 
     async def run(
         self,
@@ -85,6 +86,8 @@ class ScannerPipeline:
     ) -> tuple[RunSummary, list[EvaluatedDeal]]:
         """Uruchamia wybrany tryb pracy: once, seed, dry-run lub healthcheck."""
         started = time.monotonic()
+        self.last_evaluated_deals = []
+        self.last_showcase_items = []
 
         if mode == "healthcheck":
             summary = await self._run_healthcheck(started)
@@ -204,6 +207,10 @@ class ScannerPipeline:
                 seed_only=is_seed,
             )
             all_candidates.extend(store_candidates)
+            if not is_seed:
+                self.last_showcase_items.extend(
+                    self._detector.collect_showcase_items(store=store, offers=res.offers)
+                )
 
         summary.candidates_stage_a = len(all_candidates)
         if is_seed or not all_candidates:

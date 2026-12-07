@@ -181,9 +181,16 @@ class StageADetector:
         group_key = "footwear" if self._size_normalizer.is_footwear(category) else "apparel"
         return caps.get(group_key)
 
-    def extract_liquid_sizes(self, offer: ProductOffer, category: str) -> list[str]:
-        """Normalizuje i filtruje dostępne chodliwe rozmiary (EU 38-46 / S-XL)."""
+    def extract_liquid_offer_data(
+        self,
+        offer: ProductOffer,
+        category: str,
+    ) -> tuple[list[str], float, float | None]:
+        """Zwraca (chodliwe_rozmiary, najniższa_cena_chodliwych, najwyższa_cena_przed_promocją)."""
         liquid: list[str] = []
+        liquid_prices: list[float] = []
+        liquid_compares: list[float] = []
+
         for variant in offer.variants:
             if not variant.in_stock:
                 continue
@@ -193,7 +200,25 @@ class StageADetector:
             variant.normalized_size = norm
             if norm and self._size_normalizer.is_liquid(norm, category):
                 liquid.append(norm)
-        return self._size_normalizer.sort_sizes(liquid)
+                if variant.price is not None and variant.price > 0:
+                    liquid_prices.append(variant.price)
+                    if variant.compare_at_price is not None and variant.compare_at_price > variant.price:
+                        liquid_compares.append(variant.compare_at_price)
+
+        effective_price = min(liquid_prices) if liquid_prices else offer.price
+        if liquid_compares:
+            effective_orig: float | None = max(liquid_compares)
+        elif offer.original_price is not None and offer.original_price > effective_price:
+            effective_orig = offer.original_price
+        else:
+            effective_orig = None
+
+        return self._size_normalizer.sort_sizes(liquid), effective_price, effective_orig
+
+    def extract_liquid_sizes(self, offer: ProductOffer, category: str) -> list[str]:
+        """Normalizuje i filtruje dostępne chodliwe rozmiary (EU 38-46 / S-XL)."""
+        liquid, _, _ = self.extract_liquid_offer_data(offer, category)
+        return liquid
 
     def evaluate_offer(
         self,
@@ -218,8 +243,10 @@ class StageADetector:
             else infer_category(offer.title, offer.raw_category)
         )
 
-        # Filtracja rozmiarów (opcjonalny override per sklep dla stron bez rozmiarów na listingu)
-        liquid_sizes = self.extract_liquid_sizes(offer, category)
+        # Filtracja rozmiarów i wyliczenie ceny dokładnie z dostępnych chodliwych wariantów
+        liquid_sizes, effective_price, effective_original_price = self.extract_liquid_offer_data(
+            offer, category
+        )
         has_any_size_info = any(v.raw_size.strip() for v in offer.variants)
         allow_missing = bool(
             store.extra.get("allow_missing_sizes", self._rules.sizes.allow_missing_sizes)
@@ -228,9 +255,9 @@ class StageADetector:
             if has_any_size_info or not allow_missing:
                 return None
 
-        # Przeliczenie ceny i kosztu całkowitego w PLN
+        # Przeliczenie ceny i kosztu całkowitego w PLN (z ceny chodliwego wariantu)
         price_pln, shipping_pln, total_cost_pln = self._currency.calculate_total_cost_pln(
-            price=offer.price,
+            price=effective_price,
             currency=offer.currency,
             shipping_to_pl=store.shipping_to_pl,
             free_shipping_from=store.free_shipping_from,
@@ -242,16 +269,19 @@ class StageADetector:
             return None
 
         original_price_pln = (
-            self._currency.to_pln(offer.original_price, offer.currency)
-            if offer.original_price is not None and offer.original_price > offer.price
+            self._currency.to_pln(effective_original_price, offer.currency)
+            if effective_original_price is not None and effective_original_price > effective_price
             else None
         )
 
-        # Ochrona przed sztucznymi przecenami (priorytet dla własnej 30-dniowej historii cen)
+        # Ochrona przed sztucznymi przecenami wymaga historii z min. N różnych dni (nie 2 skanów co 15 min)
         min_samples = self._rules.scanner.min_history_samples_for_fake_discount_guard
         tolerance = self._rules.scanner.fake_discount_tolerance_ratio
         has_reliable_history = (
-            history.sample_count >= min_samples and history.median_30d_pln is not None and history.median_30d_pln > 0
+            history.sample_count >= min_samples
+            and history.distinct_days >= min_samples
+            and history.median_30d_pln is not None
+            and history.median_30d_pln > 0
         )
 
         drop_vs_history_pct = 0.0
@@ -364,7 +394,12 @@ class StageADetector:
         return CandidateDeal(
             candidate_id=candidate_id,
             store=store,
-            offer=offer,
+            offer=offer.model_copy(
+                update={
+                    "price": effective_price,
+                    "original_price": effective_original_price,
+                }
+            ),
             product_key=product_key,
             canonical_brand=canonical_brand,
             extracted_sku=extracted_sku,
@@ -456,3 +491,82 @@ class StageADetector:
         }
         candidates.sort(key=lambda c: (priority[c.deal_type], -c.prelim_multiplier, -c.discount_pct))
         return candidates
+
+    def collect_showcase_items(
+        self,
+        *,
+        store: StoreConfig,
+        offers: list[ProductOffer],
+        max_price_pln: float = 680.0,
+        min_discount_pct: float = 25.0,
+    ) -> list[dict[str, object]]:
+        """Zbiera realne wyprzedaże ze wszystkich marek z białej listy pod publiczny katalog WWW.
+
+        Nie wpływa na alerty Telegrama (te nadal podlegają ostrym limitom Etapu A i wycenie Vinted).
+        """
+        grouped = self.group_store_offers(offers)
+        showcase: list[dict[str, object]] = []
+        region = "PL" if store.currency == "PLN" else "UE"
+
+        for offer, canonical_brand, extracted_sku, product_key in grouped:
+            if not offer.image_url:
+                continue
+            blacklisted, _ = self.is_blacklisted(offer.title, offer.raw_category)
+            if blacklisted:
+                continue
+
+            category = (
+                offer.category
+                if offer.category and offer.category != "other"
+                else infer_category(offer.title, offer.raw_category)
+            )
+            liquid_sizes, eff_price, eff_orig = self.extract_liquid_offer_data(offer, category)
+            if not liquid_sizes:
+                continue
+            if eff_orig is None or eff_orig <= eff_price * 1.05:
+                continue
+
+            price_pln, shipping_pln, total_cost_pln = self._currency.calculate_total_cost_pln(
+                price=eff_price,
+                currency=offer.currency,
+                shipping_to_pl=store.shipping_to_pl,
+                free_shipping_from=store.free_shipping_from,
+            )
+            if price_pln <= 35.0 or price_pln > max_price_pln:
+                continue
+
+            old_price_pln = self._currency.to_pln(eff_orig, offer.currency)
+            if old_price_pln <= price_pln * 1.05 or old_price_pln > price_pln * 4.0:
+                continue
+
+            discount_pct = round(((old_price_pln - price_pln) / old_price_pln) * 100.0, 0)
+            if discount_pct < min_discount_pct or discount_pct > 75.0:
+                continue
+
+            group = "footwear" if self._size_normalizer.is_footwear(category) else "apparel"
+            showcase.append(
+                {
+                    "id": f"{store.id}:{product_key}",
+                    "badge": "Głęboka wyprzedaż" if discount_pct >= 45.0 else "Wyprzedaż sezonowa",
+                    "is_hot": discount_pct >= 45.0,
+                    "group": group,
+                    "category": category,
+                    "brand": canonical_brand,
+                    "title": offer.title,
+                    "sku": extracted_sku,
+                    "store_name": store.name,
+                    "region": region,
+                    "price_pln": round(price_pln, 2),
+                    "old_price_pln": round(old_price_pln, 2),
+                    "discount_pct": discount_pct,
+                    "shipping_pln": round(shipping_pln, 2),
+                    "total_cost_pln": round(total_cost_pln, 2),
+                    "currency": offer.currency,
+                    "raw_price": round(eff_price, 2),
+                    "sizes": liquid_sizes,
+                    "url": offer.url,
+                    "image_url": offer.image_url,
+                }
+            )
+
+        return showcase
