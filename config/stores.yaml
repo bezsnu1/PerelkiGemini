@@ -1,6 +1,6 @@
-# Zweryfikowane sklepy PL i UE/UK dla skanera PerelkiGemini (84 aktywne źródła).
+# Zweryfikowane sklepy PL i UE/UK dla skanera PerelkiGemini (83 aktywne źródła).
 # - Europejskie mega-outlety off-price (12 źródeł: PickSport, SportSpar, Outlet46): głębokie przeceny -50% do -85%, tania wysyłka do PL.
-# - Polskie sklepy i wyprzedaże (27 źródeł): 100% PLN, tania i szybka wysyłka krajowa (buty + odzież).
+# - Polskie sklepy i wyprzedaże (26 źródeł): 100% PLN, tania i szybka wysyłka krajowa (buty + odzież).
 # - Butiki Shopify UE/UK/PL (45 sklepów): pełne warianty rozmiarów i SKU w jednym JSON;
 #   skanowane sekwencyjnie z przerwą, aby unikać współdzielonego limitu 429 Shopify.
 #
@@ -405,7 +405,7 @@ stores:
     currency: PLN
     shipping_to_pl: 14.90
     free_shipping_from: 249.0
-    enabled: true
+    enabled: false  # 403 dla serwerowych IP Azure (GitHub Actions)
     rate_limit_rps: 0.4
     cooldown_hours: 12.0
     extra:

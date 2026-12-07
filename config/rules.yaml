@@ -195,6 +195,17 @@ blacklist:
     - "golf shoe"
     - "buty golfowe"
     - "buty do golfa"
+    - "park iii"
+    - "park 20"
+    - "parma 16"
+    - "entrada 22"
+    - "squadra 21"
+    - "squadra 25"
+    - "teamrise"
+    - "teamgoal"
+    - "teamliga"
+    - "academy 21"
+    - "academy 23"
 
   # Tokeny dziecięce / niemowlęce (dopasowywane na granicach słów, aby uniknąć fałszywych trafień)
   kids_tokens:

@@ -83,13 +83,13 @@ class StageADetector:
         """Odrzuca drobne akcesoria (skarpetki, sznurówki itp.) oraz produkty dziecięce."""
         haystack = f"{title} {raw_category or ''}".lower()
 
-        for sub in self._accessory_substrings:
-            if sub in haystack:
-                return True, f"blacklist_accessory:{sub}"
-
         for pattern in self._kids_patterns:
             if pattern.search(haystack):
                 return True, f"blacklist_kids:{pattern.pattern}"
+
+        for sub in self._accessory_substrings:
+            if sub in haystack:
+                return True, f"blacklist_accessory:{sub}"
 
         return False, None
 
