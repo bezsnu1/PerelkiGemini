@@ -1,6 +1,6 @@
-# Zweryfikowane sklepy PL i UE/UK dla skanera PerelkiGemini (42 aktywne źródła).
-# - Polskie sklepy (17 źródeł): 100% PLN, tania i szybka wysyłka krajowa.
-# - Butiki Shopify UE/UK/PL (25 sklepów): pełne warianty rozmiarów i SKU w jednym JSON;
+# Zweryfikowane sklepy PL i UE/UK dla skanera PerelkiGemini (67 aktywnych źródeł).
+# - Polskie sklepy (22 źródła): 100% PLN, tania i szybka wysyłka krajowa (buty + odzież).
+# - Butiki Shopify UE/UK/PL (45 sklepów): pełne warianty rozmiarów i SKU w jednym JSON;
 #   skanowane sekwencyjnie z przerwą, aby unikać współdzielonego limitu 429 Shopify.
 #
 # Do testów offline bez internetu użyj:
@@ -1048,6 +1048,262 @@ stores:
       collections: [sale]
       page_limit: 250
       max_pages: 1
+
+  - id: endclothing_sale
+    name: "END. Clothing — Sale (UK/UE)"
+    url: "https://www.endclothing.com"
+    connector: shopify
+    currency: GBP
+    shipping_to_pl: 12.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: freshcotton_sale
+    name: "Freshcotton — Sale (NL/UE)"
+    url: "https://www.freshcotton.com"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 10.0
+    free_shipping_from: 150.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: stuartslondon_sale
+    name: "Stuarts London — Sale (UK)"
+    url: "https://www.stuartslondon.com"
+    connector: shopify
+    currency: GBP
+    shipping_to_pl: 15.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  # ===========================================================================
+  # POLSKIE SKLEPY Z ODZIEŻĄ (Nike / adidas / Jordan / Puma / TNF, PLN)
+  # ===========================================================================
+
+  - id: desportivo_bluzy
+    name: "Desportivo — Bluzy (Nike/adidas/Puma)"
+    url: "https://desportivo.pl/mezczyzni/odziez-meska/bluzy-meskie"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 12.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 2
+      selectors:
+        product_card: "form.product_addtocart_form"
+        title: "a.product-item-link"
+        price: "[data-price-type='finalPrice'] .price, .price"
+        original_price: "[data-price-type='oldPrice'] .price"
+        url: "a.product-item-link"
+        image: "img"
+        image_attr: "src"
+        next_page: "a[rel='next'], a.next"
+
+  - id: desportivo_spodnie
+    name: "Desportivo — Spodnie dresowe (Nike/adidas/Puma)"
+    url: "https://desportivo.pl/mezczyzni/odziez-meska/spodnie-dresowe-meskie"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 12.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 2
+      selectors:
+        product_card: "form.product_addtocart_form"
+        title: "a.product-item-link"
+        price: "[data-price-type='finalPrice'] .price, .price"
+        original_price: "[data-price-type='oldPrice'] .price"
+        url: "a.product-item-link"
+        image: "img"
+        image_attr: "src"
+        next_page: "a[rel='next'], a.next"
+
+  - id: desportivo_koszulki
+    name: "Desportivo — Koszulki (Nike/adidas/Puma)"
+    url: "https://desportivo.pl/mezczyzni/odziez-meska/koszulki-meskie"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 12.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 2
+      selectors:
+        product_card: "form.product_addtocart_form"
+        title: "a.product-item-link"
+        price: "[data-price-type='finalPrice'] .price, .price"
+        original_price: "[data-price-type='oldPrice'] .price"
+        url: "a.product-item-link"
+        image: "img"
+        image_attr: "src"
+        next_page: "a[rel='next'], a.next"
+
+  - id: desportivo_outlet
+    name: "Desportivo — Outlet (Nike/adidas/Puma)"
+    url: "https://desportivo.pl/outlet"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 12.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 2
+      selectors:
+        product_card: "form.product_addtocart_form"
+        title: "a.product-item-link"
+        price: "[data-price-type='finalPrice'] .price, .price"
+        original_price: "[data-price-type='oldPrice'] .price"
+        url: "a.product-item-link"
+        image: "img"
+        image_attr: "src"
+        next_page: "a[rel='next'], a.next"
+
+  - id: sklepmartes_wyprzedaz_odziez
+    name: "Martes Sport — Wyprzedaż Odzieży (Nike/adidas/Puma/TNF)"
+    url: "https://sklepmartes.pl/wyprzedaz/odziez"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 12.0
+    free_shipping_from: 249.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 2
+      selectors:
+        product_card: "li.item.product.product-item"
+        title: "strong.product-item-name a"
+        price: "[data-price-type='finalPrice'] .price"
+        original_price: "[data-price-type='oldPrice'] .price"
+        url: "strong.product-item-name a"
+        image: "img.product-image-photo"
+        image_attr: "src"
+        next_page: "li.pages-item-next a"
+
+  - id: ataf_odziez
+    name: "ATAF — Odzież (Nike/Jordan/adidas)"
+    url: "https://www.ataf.pl/pl/c/Odziez/82"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 15.0
+    free_shipping_from: 300.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 2
+      selectors:
+        product_card: "div.product[data-product-id]"
+        title: "a.prodname"
+        price: ".price em"
+        original_price: ".price del"
+        url: "a.prodname"
+        image: "a.prodimage img"
+        image_attr: "data-src"
+        next_page: "ul.paginator li.last a"
+
+  - id: ataf_odziez_jordan
+    name: "ATAF — Odzież Jordan"
+    url: "https://www.ataf.pl/pl/c/Odziez-Jordan-/387"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 15.0
+    free_shipping_from: 300.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 2
+      selectors:
+        product_card: "div.product[data-product-id]"
+        title: "a.prodname"
+        price: ".price em"
+        original_price: ".price del"
+        url: "a.prodname"
+        image: "a.prodimage img"
+        image_attr: "data-src"
+        next_page: "ul.paginator li.last a"
+
+  - id: sportroom_bluzy_damskie
+    name: "Sportroom — Bluzy (adidas/Puma/TNF)"
+    url: "https://sportroom.pl/pl/menu/kobiety/odziez-damska/bluzy-265.html"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 13.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 2
+      selectors:
+        product_card: "div.product[data-product_id]"
+        title: "h2 a.product__name, a.product__name"
+        price: ".product__prices strong.price"
+        original_price: ".product__prices del"
+        url: "h2 a.product__name, a.product__name"
+        image: "a.product__icon img"
+        image_attr: "src"
+        sizes: ".product__sizes span.product__size"
+        next_page: "a.pagination__button.--next"
+
+  - id: sporttiw_odziez_senior
+    name: "Sporttiw — Odzież Sportowa (Nike/adidas/Puma)"
+    url: "https://sporttiw.pl/pol_m_Odziez-pilkarska_Senior-1029.html"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 14.0
+    free_shipping_from: 300.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 2
+      selectors:
+        product_card: "div.product[data-product_id]"
+        title: "h3 a.product__name, a.product__name"
+        price: ".product__prices strong.price"
+        original_price: ".product__prices del"
+        url: "h3 a.product__name, a.product__name"
+        image: "a.product__icon img"
+        image_attr: "data-src"
+        next_page: "a.pagination__button.--next"
 
   # ===========================================================================
   # SKLEPY WYŁĄCZONE DLA GITHUB ACTIONS (403 dla IP Azure, działają lokalnie z PL)
