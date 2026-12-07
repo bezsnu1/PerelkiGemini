@@ -184,7 +184,7 @@ stores:
     currency: PLN
     shipping_to_pl: 12.0
     free_shipping_from: 200.0
-    enabled: true
+    enabled: false  # 403 dla serwerowych IP Azure (działa lokalnie z polskiego IP)
     rate_limit_rps: 0.7
     cooldown_hours: 12.0
     extra:
@@ -206,7 +206,7 @@ stores:
     currency: PLN
     shipping_to_pl: 12.0
     free_shipping_from: 200.0
-    enabled: true
+    enabled: false  # 403 dla serwerowych IP Azure (działa lokalnie z polskiego IP)
     rate_limit_rps: 0.7
     cooldown_hours: 12.0
     extra:
@@ -228,7 +228,7 @@ stores:
     currency: PLN
     shipping_to_pl: 12.0
     free_shipping_from: 200.0
-    enabled: true
+    enabled: false  # 403 dla serwerowych IP Azure (działa lokalnie z polskiego IP)
     rate_limit_rps: 0.7
     cooldown_hours: 12.0
     extra:
@@ -272,7 +272,7 @@ stores:
     currency: PLN
     shipping_to_pl: 12.0
     free_shipping_from: 200.0
-    enabled: true
+    enabled: false  # 403 dla serwerowych IP Azure (działa lokalnie z polskiego IP)
     rate_limit_rps: 0.7
     cooldown_hours: 12.0
     extra:

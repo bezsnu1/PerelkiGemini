@@ -108,17 +108,12 @@ Jeśli żaden klucz AI nie jest podany albo wszystkie API zwrócą limit `429`, 
 
 ## Krok 4: Skonfigurowane sklepy i dodawanie nowych (`config/stores.yaml`)
 
-W pliku `config/stores.yaml` jest już fabrycznie skonfigurowanych **9 działających źródeł (7 polskich + 2 europejskie butiki Shopify)** przetestowanych bezpośrednio na GitHub Actions:
+W pliku `config/stores.yaml` jest już fabrycznie skonfigurowanych **38 działających źródeł (36 sklepów: 13 polskich źródeł + 25 butików Shopify z PL/UE/UK)** przetestowanych bezpośrednio na GitHub Actions (~5 000 ofert na skan w ~44 s):
 
-- **Miniramp** (PL) — Outlet 50–70% oraz Sale
-- **Bludshop** (PL) — Outlet oraz Promocje
-- **Basketzone** (PL) — Wyprzedaż
-- **Selectshop** (PL) — Wyprzedaż
-- **Skateshop.pl** (PL) — Outlet
-- **Noirfonce** (ES/UE, Shopify) — kolekcja Sale
-- **Maha Amsterdam** (NL/UE, Shopify) — kolekcja Sale
+- **Polskie sklepy (13 źródeł, PLN):** Miniramp (Outlet + Sale), Bludshop (Outlet + Promocje), Basketzone, Selectshop, Skateshop.pl, Skalnik, Riccardo, Adrenaline.pl, Tuttu, Sportgrand, Butomania.
+- **Butiki Shopify PL/UE/UK (25 sklepów, pełne rozmiary i SKU):** APLUG (PL), Noirfonce, Maha Amsterdam, Slam Jam, Asphaltgold, AFEW Store, Overkill, Baskets, Naked Copenhagen, Lockwood/Avenue, Patta, One Block Down, Starcow Paris, Bonkers, Beamhill, Rezet Store, Bijsmaak, Storm Copenhagen, Très Bien, Goodhood, Flatspot, Triads, Urban Industry, Slam City Skates, Route One.
 
-*(Warsaw Sneaker Store i SK Store są zapisane w `config/stores.yaml` jako `enabled: false`, bo działają lokalnie z polskiego IP, ale blokują serwerowe IP GitHub Actions kodem `403`.)*
+*(Warsaw Sneaker Store, SK Store, 8a.pl i Butyjana są zapisane w `config/stores.yaml` jako `enabled: false`, bo działają lokalnie z polskiego IP, ale blokują serwerowe IP GitHub Actions kodem `403`.)*
 
 Dodatkowo na dole `config/stores.yaml` czekają wyłączone (`enabled: false`) szablony pod feedy afiliacyjne (Awin / TradeTracker / Admitad / Google Merchant).
 
