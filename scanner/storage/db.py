@@ -223,18 +223,30 @@ class ScannerDatabase:
         product_key: str,
         *,
         days: int = 30,
+        currency: str | None = None,
         now: datetime | None = None,
     ) -> PriceHistoryStats:
         cutoff = _iso_now((now or datetime.now(timezone.utc)) - timedelta(days=days))
-        rows = self._conn.execute(
-            """
-            SELECT price_pln
-            FROM price_history
-            WHERE store_id = ? AND product_key = ? AND observed_at >= ?
-            ORDER BY observed_at DESC
-            """,
-            (store_id, product_key, cutoff),
-        ).fetchall()
+        if currency:
+            rows = self._conn.execute(
+                """
+                SELECT price_pln
+                FROM price_history
+                WHERE store_id = ? AND product_key = ? AND UPPER(currency) = ? AND observed_at >= ?
+                ORDER BY observed_at DESC
+                """,
+                (store_id, product_key, currency.upper(), cutoff),
+            ).fetchall()
+        else:
+            rows = self._conn.execute(
+                """
+                SELECT price_pln
+                FROM price_history
+                WHERE store_id = ? AND product_key = ? AND observed_at >= ?
+                ORDER BY observed_at DESC
+                """,
+                (store_id, product_key, cutoff),
+            ).fetchall()
         if not rows:
             return PriceHistoryStats()
         prices = [float(r["price_pln"]) for r in rows]
@@ -245,6 +257,19 @@ class ScannerDatabase:
             max_30d_pln=round(max(prices), 2),
             last_price_pln=round(prices[0], 2),
         )
+
+    def purge_mismatched_currency_history(self, store_currencies: dict[str, str]) -> int:
+        """Usuwa stare obserwacje w błędnej walucie po zmianie konfiguracji waluty sklepu."""
+        deleted = 0
+        for store_id, expected_currency in store_currencies.items():
+            cur = self._conn.execute(
+                "DELETE FROM price_history WHERE store_id = ? AND UPPER(currency) != ?",
+                (store_id, expected_currency.upper()),
+            )
+            deleted += cur.rowcount or 0
+        if deleted > 0:
+            self._conn.commit()
+        return deleted
 
     def get_cross_store_market_stats(
         self,

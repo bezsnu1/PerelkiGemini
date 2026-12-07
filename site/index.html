@@ -3,592 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PEREŁKI — Sneakersy &amp; Streetwear | Codzienne Wyprzedaże i Okazje Cenowe</title>
-  <meta name="description" content="Codziennie aktualizowany przegląd sprawdzonych wyprzedaży na oryginalne sneakersy i odzież streetwear (Nike, Jordan, adidas, New Balance, Asics, Salomon, Carhartt WIP, The North Face, Patagonia, Puma) z polskich i europejskich sklepów." />
+  <title>PEREŁKI — Magazyn i Przewodnik Wyprzedaży Sneakers &amp; Streetwear</title>
+  <meta name="description" content="Redakcyjny przewodnik po sezonowych wyprzedażach oryginalnych sneakersów, streetwearu i odzieży outdoor w autoryzowanych sklepach w Polsce i Europie. Poradniki rozmiarówek i selekcja ofert." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #f6f7f9;
-      --surface: #ffffff;
-      --surface-soft: #f0f2f6;
-      --border: #e5e7eb;
-      --border-strong: #d1d5db;
-      --text: #111827;
-      --text-secondary: #4b5563;
-      --muted: #6b7280;
-      --ink: #0f172a;
-      --accent: #111827;
-      --accent-hover: #1f2937;
-      --brand-blue: #2563eb;
-      --green: #059669;
-      --green-bg: #ecfdf5;
-      --hot: #dc2626;
-      --hot-bg: #fef2f2;
-      --radius: 16px;
-      --radius-sm: 10px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.55;
-      min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
-    }
-    a { color: inherit; text-decoration: none; }
-    .container { max-width: 1220px; margin: 0 auto; padding: 0 20px; }
-
-    /* Top bar */
-    .topbar {
-      background: var(--ink);
-      color: #e2e8f0;
-      font-size: 0.78rem;
-      padding: 8px 0;
-    }
-    .topbar-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .live-dot {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-weight: 600;
-    }
-    .live-dot::before {
-      content: "";
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
-    }
-
-    /* Header */
-    header {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 30;
-    }
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      height: 70px;
-    }
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-    }
-    .logo-mark {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: var(--ink);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 1.05rem;
-      font-weight: 800;
-    }
-    .logo-text {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.1;
-    }
-    .logo-title { font-size: 1.08rem; color: var(--ink); }
-    .logo-sub { font-size: 0.72rem; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-    .nav-links a:hover { color: var(--ink); }
-    .nav-actions { display: flex; align-items: center; gap: 10px; }
-    .btn-tg {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: #0088cc;
-      color: #fff;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 0.86rem;
-      font-weight: 700;
-      transition: transform .15s, background .15s;
-    }
-    .btn-tg:hover { background: #0077b5; transform: translateY(-1px); }
-
-    /* Hero */
-    .hero {
-      padding: 36px 0 22px;
-    }
-    .hero-card {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #172554 100%);
-      color: #fff;
-      border-radius: 22px;
-      padding: clamp(28px, 4vw, 44px);
-      display: grid;
-      grid-template-columns: 1.4fr 1fr;
-      gap: 28px;
-      align-items: center;
-      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
-    }
-    .hero-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #e2e8f0;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      margin-bottom: 14px;
-    }
-    .hero h1 {
-      font-size: clamp(1.7rem, 3.2vw, 2.55rem);
-      font-weight: 800;
-      letter-spacing: -0.035em;
-      line-height: 1.14;
-      margin-bottom: 14px;
-    }
-    .hero p {
-      color: #cbd5e1;
-      font-size: 0.98rem;
-      max-width: 600px;
-    }
-    .hero-metrics {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-    .metric-box {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 14px;
-      padding: 16px;
-    }
-    .metric-val {
-      font-size: 1.45rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #fff;
-      line-height: 1.2;
-    }
-    .metric-lbl {
-      font-size: 0.76rem;
-      color: #cbd5e1;
-      margin-top: 4px;
-      font-weight: 500;
-    }
-
-    /* Brand strip */
-    .brand-strip {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 14px 0 6px;
-      scrollbar-width: none;
-    }
-    .brand-strip::-webkit-scrollbar { display: none; }
-    .brand-chip {
-      flex: 0 0 auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all .15s;
-    }
-    .brand-chip:hover { border-color: var(--ink); color: var(--ink); }
-    .brand-chip.active {
-      background: var(--ink);
-      border-color: var(--ink);
-      color: #fff;
-    }
-
-    /* Controls */
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      margin: 14px 0 22px;
-      padding: 14px 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-sm);
-    }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-    .tab {
-      background: var(--surface-soft);
-      border: 1px solid transparent;
-      color: var(--text-secondary);
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 0.86rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all .15s;
-    }
-    .tab:hover { color: var(--ink); background: #e5e7eb; }
-    .tab.active {
-      background: var(--ink);
-      color: #fff;
-    }
-    .search-sort {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      flex: 1;
-      justify-content: flex-end;
-      min-width: 240px;
-    }
-    .input, .select {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 13px;
-      border-radius: var(--radius-sm);
-      font-size: 0.86rem;
-      font-family: inherit;
-      outline: none;
-    }
-    .input { min-width: 210px; flex: 1; max-width: 310px; }
-    .input:focus, .select:focus { border-color: var(--brand-blue); background: #fff; }
-
-    /* Grid & Cards */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
-      gap: 18px;
-      margin-bottom: 48px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: var(--shadow-sm);
-      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-    }
-    .card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-md);
-      border-color: var(--border-strong);
-    }
-    .card-img-wrap {
-      position: relative;
-      height: 220px;
-      background: #fff;
-      border-bottom: 1px solid var(--surface-soft);
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-    }
-    .card-img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      padding: 16px;
-      transition: transform .25s ease;
-    }
-    .card:hover .card-img { transform: scale(1.03); }
-    .img-placeholder {
-      color: var(--muted);
-      font-weight: 800;
-      font-size: 0.95rem;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-    .badge-discount {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      background: var(--hot);
-      color: #fff;
-      font-weight: 800;
-      font-size: 0.78rem;
-      padding: 4px 9px;
-      border-radius: 8px;
-    }
-    .badge-cat {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      background: rgba(15, 23, 42, 0.82);
-      color: #fff;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 8px;
-      backdrop-filter: blur(4px);
-    }
-    .card-body {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      flex: 1;
-    }
-    .meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-    .brand-tag {
-      color: var(--brand-blue);
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .store-tag {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 170px;
-      font-weight: 600;
-    }
-    .title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      line-height: 1.35;
-      color: var(--ink);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .sku {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.73rem;
-      color: var(--muted);
-    }
-    .price-row {
-      display: flex;
-      align-items: baseline;
-      gap: 9px;
-      margin-top: 2px;
-    }
-    .price-now {
-      font-size: 1.32rem;
-      font-weight: 800;
-      color: var(--green);
-      letter-spacing: -0.02em;
-    }
-    .price-old {
-      font-size: 0.88rem;
-      color: var(--muted);
-      text-decoration: line-through;
-    }
-    .shipping {
-      font-size: 0.77rem;
-      color: var(--muted);
-    }
-    .sizes {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-top: 2px;
-    }
-    .size-chip {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 0.72rem;
-      font-weight: 700;
-    }
-    .buy-btn {
-      margin-top: auto;
-      display: block;
-      text-align: center;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 700;
-      font-size: 0.86rem;
-      padding: 11px 14px;
-      border-radius: var(--radius-sm);
-      transition: background .15s;
-    }
-    .buy-btn:hover { background: var(--accent-hover); }
-
-    .empty-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 48px 20px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .load-more-wrap {
-      display: flex;
-      justify-content: center;
-      margin: -24px 0 44px;
-    }
-    .load-more-btn {
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      color: var(--ink);
-      padding: 11px 26px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: var(--shadow-sm);
-      transition: all .15s;
-    }
-    .load-more-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
-
-    /* Info & Trust sections */
-    .section-title {
-      font-size: 1.35rem;
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      color: var(--ink);
-      margin-bottom: 16px;
-    }
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 18px;
-      margin-bottom: 40px;
-    }
-    .feature-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
-      box-shadow: var(--shadow-sm);
-    }
-    .feature-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: var(--surface-soft);
-      color: var(--ink);
-      display: grid;
-      place-items: center;
-      margin-bottom: 14px;
-      font-weight: 800;
-      font-size: 1.05rem;
-    }
-    .feature-card h3 {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-      color: var(--ink);
-    }
-    .feature-card p {
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-    }
-
-    .partner-banner {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 28px;
-      margin-bottom: 44px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      box-shadow: var(--shadow-sm);
-    }
-    .partner-banner h2 {
-      font-size: 1.18rem;
-      font-weight: 800;
-      color: var(--ink);
-      margin-bottom: 6px;
-    }
-    .partner-banner p {
-      font-size: 0.9rem;
-      color: var(--text-secondary);
-      max-width: 720px;
-    }
-
-    /* Footer */
-    footer {
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      padding: 32px 0 44px;
-      color: var(--muted);
-      font-size: 0.82rem;
-    }
-    .footer-grid {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 20px;
-      margin-bottom: 18px;
-    }
-    .footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-    .footer-links a:hover { color: var(--ink); }
-    .disclosure {
-      border-top: 1px solid var(--border);
-      padding-top: 16px;
-      line-height: 1.6;
-    }
-
-    @media (max-width: 860px) {
-      .hero-card { grid-template-columns: 1fr; }
-      .nav-links { display: none; }
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
   <div class="topbar">
     <div class="container topbar-inner">
-      <span class="live-dot">Automatyczny monitoring wyprzedaży w Polsce i Europie</span>
-      <span>Tylko oryginalne marki • Zweryfikowane sklepy</span>
+      <span>Niezależny przewodnik po wyprzedażach • Polska &amp; Europa</span>
+      <span class="topbar-muted">Wyłącznie autoryzowane sklepy i oryginalne kolekcje</span>
     </div>
   </div>
 
@@ -602,45 +28,38 @@
         </span>
       </a>
       <nav class="nav-links" aria-label="Nawigacja główna">
-        <a href="#okazje">Aktualne okazje</a>
-        <a href="#jak-dzialamy">Jak wybieramy oferty</a>
-        <a href="#partnerzy">Dla partnerów</a>
+        <a href="./" class="active">Wyprzedaże</a>
+        <a href="./poradniki.html">Poradniki</a>
+        <a href="./o-nas.html">O redakcji</a>
+        <a href="./kontakt.html">Kontakt</a>
       </nav>
-      <div class="nav-actions">
-        <a href="https://t.me/PerelkiGemini" target="_blank" rel="noopener noreferrer" class="btn-tg">
-          Kanał Telegram →
-        </a>
-      </div>
     </div>
   </header>
 
   <main class="container">
     <section class="hero">
-      <div class="hero-card">
+      <div class="hero-editorial">
         <div>
-          <span class="hero-eyebrow">Kurator promocji • PL &amp; UE</span>
-          <h1>Sprawdzone wyprzedaże sneakersów i odzieży streetwear w jednym miejscu</h1>
+          <span class="eyebrow">Selekcja Redakcyjna • PL &amp; UE</span>
+          <h1>Przewodnik po sprawdzonych wyprzedażach sneakersów, streetwearu i outdooru</h1>
           <p>
-            Codziennie śledzimy realne obniżki cen oryginalnych marek sportowych, streetwearowych i outdoorowych
-            w autoryzowanych sklepach z Polski i Europy. Zbieramy najlepsze okazje na buty do 200 zł oraz odzież do 150 zł.
+            Zestawiamy aktualne sezonowe obniżki oryginalnych marek sportowych, streetwearowych i outdoorowych
+            w sprawdzonych polskich oraz europejskich sklepach i butikach. Weryfikujemy realną historię cen
+            oraz pełny koszt dostawy do Polski.
           </p>
         </div>
-        <div class="hero-metrics">
-          <div class="metric-box">
-            <div class="metric-val" id="stat-stores">67</div>
-            <div class="metric-lbl">Monitorowanych źródeł</div>
+        <div class="hero-meta">
+          <div class="meta-stat">
+            <span class="meta-stat-lbl">Wyselekcjonowane oferty</span>
+            <span class="meta-stat-val" id="stat-count">—</span>
           </div>
-          <div class="metric-box">
-            <div class="metric-val" id="stat-count">—</div>
-            <div class="metric-lbl">Aktywnych okazji</div>
+          <div class="meta-stat">
+            <span class="meta-stat-lbl">Sklepy w bieżącym przeglądzie</span>
+            <span class="meta-stat-val" id="stat-stores">—</span>
           </div>
-          <div class="metric-box">
-            <div class="metric-val" id="stat-apparel">—</div>
-            <div class="metric-lbl">Ofert odzieży</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-val" id="stat-updated" style="font-size:1.05rem;">—</div>
-            <div class="metric-lbl">Ostatnia aktualizacja</div>
+          <div class="meta-stat">
+            <span class="meta-stat-lbl">Ostatnia aktualizacja</span>
+            <span class="meta-stat-val" id="stat-updated" style="font-size:0.95rem;">—</span>
           </div>
         </div>
       </div>
@@ -661,100 +80,106 @@
       <button class="brand-chip" data-brand="Ralph Lauren">Ralph Lauren</button>
     </div>
 
-    <section class="controls" id="okazje" aria-label="Filtry okazji">
+    <section class="controls" id="okazje" aria-label="Filtry katalogu">
       <div class="tabs" id="filter-tabs">
         <button class="tab active" data-filter="all">Wszystkie</button>
-        <button class="tab" data-filter="footwear">Obuwie (≤ 200 zł)</button>
-        <button class="tab" data-filter="apparel">Odzież (≤ 150 zł)</button>
-        <button class="tab" data-filter="hot">Największe rabaty</button>
+        <button class="tab" data-filter="footwear">Sneakersy i obuwie</button>
+        <button class="tab" data-filter="apparel">Odzież i streetwear</button>
+        <button class="tab" data-filter="hot">Największe obniżki</button>
       </div>
       <div class="search-sort">
-        <input id="search-input" class="input" type="search" placeholder="Szukaj modelu, marki, kodu produktu..." />
+        <input id="search-input" class="input" type="search" placeholder="Szukaj modelu, marki lub sklepu..." />
         <select id="sort-select" class="select" aria-label="Sortowanie">
-          <option value="newest">Najnowsze</option>
-          <option value="price_asc">Cena: od najniższej</option>
+          <option value="featured">Polecane przez redakcję</option>
           <option value="discount_desc">Rabat: od największego</option>
+          <option value="price_asc">Cena: od najniższej</option>
+          <option value="newest">Ostatnio dodane</option>
         </select>
       </div>
     </section>
 
     <section class="grid" id="deals-grid">
-      <div class="empty-state">Ładowanie aktualnych okazji...</div>
+      <div class="empty-state">Ładowanie aktualnego przeglądu wyprzedaży...</div>
     </section>
     <div class="load-more-wrap" id="load-more-wrap" style="display:none;">
-      <button class="load-more-btn" id="load-more-btn" type="button">Pokaż więcej okazji</button>
+      <button class="load-more-btn" id="load-more-btn" type="button">Pokaż więcej ofert</button>
     </div>
 
-    <section id="jak-dzialamy">
-      <h2 class="section-title">Jak selekcjonujemy okazje?</h2>
-      <div class="features-grid">
-        <div class="feature-card">
-          <div class="feature-icon">01</div>
-          <h3>Weryfikacja realnych obniżek</h3>
-          <p>
-            Każdą cenę porównujemy z historią z ostatnich 30 dni oraz z ofertami w innych sklepach,
-            aby odfiltrować pozorne promocje i wybierać wyłącznie realne spadki cen.
-          </p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">02</div>
-          <h3>Tylko autoryzowane sklepy PL i UE</h3>
-          <p>
-            Wszystkie odnośniki prowadzą bezpośrednio do sprawdzonych sklepów z oryginalnym obuwiem
-            i odzieżą. Ceny w EUR i GBP przeliczamy po aktualnym kursie NBP razem z dostawą do Polski.
-          </p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">03</div>
-          <h3>Popularne rozmiary i szybkie alerty</h3>
-          <p>
-            Skupiamy się na najchętniej wybieranych rozmiarach dla dorosłych (EU 38–46 oraz S–XL).
-            Najciekawsze wyprzedaże trafiają również na nasz publiczny kanał Telegram.
-          </p>
-        </div>
+    <section class="section" id="poradniki-skrot">
+      <div class="section-head">
+        <h2 class="section-title">Poradniki i redakcja</h2>
+        <a href="./poradniki.html" class="section-link">Zobacz wszystkie poradniki →</a>
       </div>
-    </section>
-
-    <section class="partner-banner" id="partnerzy">
-      <div>
-        <h2>Dla marek, sklepów i sieci partnerskich</h2>
-        <p>
-          <strong>Perełki Sneakers &amp; Streetwear</strong> to niezależny polski serwis informacyjny
-          i kanał społecznościowy prezentujący aktualne wyprzedaże marek sportowych, streetwear i outdoor.
-          Kierujemy wartościowy ruch zakupowy bezpośrednio na karty produktów w sklepach partnerskich.
-        </p>
+      <div class="editorial-grid">
+        <a href="./poradniki.html#rozmiarowki" class="editorial-card">
+          <span class="editorial-tag">Poradnik zakupowy</span>
+          <h3>Rozmiarówki Nike, adidas, New Balance i Salomon — jak dobrać rozmiar online</h3>
+          <p>
+            Różnice w długości wkładki w centymetrach, dopasowanie modeli biegowych oraz kroje kurtek i bluz
+            Carhartt WIP oraz The North Face.
+          </p>
+          <span class="editorial-read">Czytaj poradnik →</span>
+        </a>
+        <a href="./poradniki.html#jak-sprawdzamy" class="editorial-card">
+          <span class="editorial-tag">Metodologia</span>
+          <h3>Jak odróżnić realną wyprzedaż sezonową od sztucznej promocji?</h3>
+          <p>
+            Wyjaśniamy, dlaczego sprawdzamy 30-dniową historię cen oraz porównujemy kody modeli w różnych
+            sklepach, zamiast polegać wyłącznie na etykietach procentowych.
+          </p>
+          <span class="editorial-read">Czytaj poradnik →</span>
+        </a>
+        <a href="./poradniki.html#zakupy-ue" class="editorial-card">
+          <span class="editorial-tag">Zakupy w Europie</span>
+          <h3>Wysyłka z europejskich butików do Polski: kursy NBP, cło i 14-dniowe zwroty</h3>
+          <p>
+            Praktyczny przegląd zasad zamawiania w sklepach z Niemiec, Holandii, Danii i Francji —
+            o czym pamiętać przed finalizacją koszyka.
+          </p>
+          <span class="editorial-read">Czytaj poradnik →</span>
+        </a>
       </div>
-      <a href="https://t.me/PerelkiGemini" target="_blank" rel="noopener noreferrer" class="btn-tg">
-        Zobacz kanał t.me/PerelkiGemini
-      </a>
     </section>
   </main>
 
   <footer>
     <div class="container">
-      <div class="footer-grid">
+      <div class="footer-cols">
         <div>
-          <strong style="color:var(--ink);">Perełki Sneakers &amp; Streetwear</strong>
-          <div>Niezależny agregator promocji i wyprzedaży obuwia oraz odzieży (Polska &amp; Europa).</div>
+          <div class="footer-heading">Perełki Sneakers &amp; Streetwear</div>
+          <p>
+            Niezależny polski przewodnik po sezonowych wyprzedażach oryginalnego obuwia, odzieży streetwear
+            i outdoor z autoryzowanych sklepów w Polsce i Europie.
+          </p>
         </div>
-        <div class="footer-links">
-          <a href="#okazje">Okazje</a>
-          <a href="#jak-dzialamy">Jak działamy</a>
-          <a href="#partnerzy">Współpraca</a>
-          <a href="https://t.me/PerelkiGemini" target="_blank" rel="noopener noreferrer">Telegram</a>
+        <div>
+          <div class="footer-heading">Serwis</div>
+          <ul class="footer-list">
+            <li><a href="./">Aktualne wyprzedaże</a></li>
+            <li><a href="./poradniki.html">Poradniki zakupowe</a></li>
+            <li><a href="./o-nas.html">O redakcji i metodologii</a></li>
+            <li><a href="./kontakt.html">Kontakt i współpraca</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-heading">Informacje prawne</div>
+          <ul class="footer-list">
+            <li><a href="./polityka-prywatnosci.html">Polityka prywatności i cookies</a></li>
+            <li><a href="./polityka-prywatnosci.html#afiliacja">Informacja o linkach afiliacyjnych</a></li>
+          </ul>
         </div>
       </div>
       <div class="disclosure">
-        <strong>Informacja o afiliacji i prywatności:</strong> Serwis ma charakter wyłącznie informacyjny i nie prowadzi
-        bezpośredniej sprzedaży. Część odnośników prowadzących do sklepów może być linkami partnerskimi (afiliacyjnymi) —
-        zakup przez taki link nie wiąże się z żadnymi dodatkowymi kosztami dla kupującego, a wspiera rozwój serwisu.
-        Strona nie zapisuje reklamowych plików cookies. Ceny oraz dostępność rozmiarów mogą ulec zmianie po stronie sklepu.
+        <strong>Informacja o linkach partnerskich:</strong> Serwis ma charakter informacyjno-redakcyjny i nie prowadzi
+        bezpośredniej sprzedaży towarów. Część odnośników do sklepów partnerskich może mieć charakter linków afiliacyjnych
+        — zakup za ich pośrednictwem nie wiąże się z żadnymi dodatkowymi kosztami dla kupującego i wspiera utrzymanie
+        serwisu. Ostateczna cena, koszty wysyłki oraz dostępność rozmiarów obowiązują po stronie sklepu.
       </div>
     </div>
   </footer>
 
   <script>
-    const state = { deals: [], filter: "all", brand: "all", query: "", sort: "newest", limit: 24 };
+    const state = { deals: [], filter: "all", brand: "all", query: "", sort: "featured", limit: 24 };
 
     const CAT_LABELS = {
       sneakers: "Sneakersy",
@@ -790,7 +215,7 @@
       }
       if (state.filter === "footwear") list = list.filter(d => d.group === "footwear");
       else if (state.filter === "apparel") list = list.filter(d => d.group === "apparel");
-      else if (state.filter === "hot") list = list.filter(d => d.is_hot || (d.discount_pct || 0) >= 50);
+      else if (state.filter === "hot") list = list.filter(d => d.is_hot || (d.discount_pct || 0) >= 40);
 
       if (state.query) {
         const q = state.query.toLowerCase();
@@ -803,23 +228,25 @@
         list.sort((a, b) => (a.price_pln || 0) - (b.price_pln || 0));
       } else if (state.sort === "discount_desc") {
         list.sort((a, b) => (b.discount_pct || 0) - (a.discount_pct || 0));
-      } else {
+      } else if (state.sort === "newest") {
         list.sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")));
       }
 
       document.getElementById("stat-count").textContent = String(list.length);
 
+      const loadMoreWrap = document.getElementById("load-more-wrap");
+      const loadMoreBtn = document.getElementById("load-more-btn");
+
       if (!list.length) {
-        grid.innerHTML = `<div class="empty-state">Brak okazji pasujących do wybranych filtrów. Wybierz inną markę lub kategorię.</div>`;
+        loadMoreWrap.style.display = "none";
+        grid.innerHTML = `<div class="empty-state">Brak ofert pasujących do wybranych filtrów. Wybierz inną markę lub kategorię.</div>`;
         return;
       }
 
       const visible = list.slice(0, state.limit);
-      const loadMoreWrap = document.getElementById("load-more-wrap");
-      const loadMoreBtn = document.getElementById("load-more-btn");
       if (list.length > state.limit) {
         loadMoreWrap.style.display = "flex";
-        loadMoreBtn.textContent = `Pokaż więcej okazji (${list.length - state.limit} pozostało)`;
+        loadMoreBtn.textContent = `Pokaż więcej ofert (${list.length - state.limit} pozostało)`;
       } else {
         loadMoreWrap.style.display = "none";
       }
@@ -831,12 +258,12 @@
           ? `<span class="price-old">${Number(d.old_price_pln).toFixed(2)} zł</span>`
           : "";
         const shipTxt = d.shipping_pln > 0
-          ? `Dostawa do PL: +${Number(d.shipping_pln).toFixed(2)} zł • razem ${Number(d.total_cost_pln).toFixed(2)} zł`
-          : "Darmowa dostawa do PL";
+          ? `Dostawa do PL: ok. ${Number(d.shipping_pln).toFixed(2)} zł`
+          : "Darmowa dostawa do Polski";
         const sizesHtml = (d.sizes && d.sizes.length)
-          ? d.sizes.slice(0, 8).map(s => `<span class="size-chip">${esc(s)}</span>`).join("")
-          : `<span class="size-chip">Rozmiary w sklepie</span>`;
-        const skuHtml = d.sku ? `<div class="sku">SKU: ${esc(d.sku)}</div>` : "";
+          ? d.sizes.slice(0, 7).map(s => `<span class="size-chip">${esc(s)}</span>`).join("")
+          : `<span class="size-chip">Rozmiary na stronie sklepu</span>`;
+        const skuHtml = d.sku ? `<div class="sku">Kod modelu: ${esc(d.sku)}</div>` : "";
         const imgHtml = d.image_url
           ? `<img class="card-img" src="${esc(d.image_url)}" alt="${esc(d.title)}" loading="lazy" onerror="this.outerHTML='<span class=img-placeholder>${esc(d.brand)}</span>'" />`
           : `<span class="img-placeholder">${esc(d.brand)}</span>`;
@@ -862,7 +289,7 @@
               <div class="shipping">${esc(shipTxt)}</div>
               <div class="sizes">${sizesHtml}</div>
               <a class="buy-btn" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer sponsored">
-                Zobacz ofertę w sklepie →
+                Sprawdź w sklepie →
               </a>
             </div>
           </article>
@@ -876,16 +303,13 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         state.deals = Array.isArray(data.deals) ? data.deals : [];
-        if (data.stores_monitored) {
-          document.getElementById("stat-stores").textContent = String(data.stores_monitored);
-        }
-        const apparelCount = state.deals.filter(d => d.group === "apparel").length;
-        document.getElementById("stat-apparel").textContent = String(apparelCount);
+        const uniqueStores = new Set(state.deals.map(d => d.store_name).filter(Boolean)).size;
+        document.getElementById("stat-stores").textContent = String(uniqueStores || data.stores_monitored || "—");
         document.getElementById("stat-updated").textContent = formatDate(data.updated_at);
         render();
       } catch (err) {
         document.getElementById("deals-grid").innerHTML =
-          `<div class="empty-state">Trwa aktualizacja listy okazji — odśwież stronę za chwilę.</div>`;
+          `<div class="empty-state">Trwa odświeżanie przeglądu wyprzedaży — spróbuj ponownie za chwilę.</div>`;
       }
     }
 

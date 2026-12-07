@@ -355,3 +355,19 @@ def test_infer_category_avoids_sku_990_and_short_sleeve_false_positives() -> Non
     assert infer_category("adidas Bluza męska Squadra 25 Hoody JD2990") == "hoodie"
     assert infer_category("Koszulka męska adidas Squadra 25 Jersey Short Sleeve JG5831") == "tshirt"
     assert infer_category("New Balance 990v6 Made in USA Grey") == "sneakers"
+
+
+def test_polish_kids_phrases_are_blacklisted(
+    rules_config: RulesConfig,
+    offline_currency: CurrencyConverter,
+    local_valuator: LocalValuator,
+) -> None:
+    detector = _make_detector(rules_config, offline_currency, local_valuator)
+    for title in [
+        "Nike bluza dla dzieci M Dry Park 20 BV6906 100",
+        "adidas Buty dla dzieci Tensaur Sport 2.0 K GW6427",
+        "Nike Air Force 1 Młodzieżowe",
+    ]:
+        blocked, reason = detector.is_blacklisted(title)
+        assert blocked is True, f"Powinno zablokować: {title}"
+        assert reason and reason.startswith("blacklist_kids:")

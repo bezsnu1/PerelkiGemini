@@ -93,6 +93,16 @@ class ScannerPipeline:
         if allow_remote_fx:
             await self._currency.refresh_rates()
 
+        if mode != "dry-run":
+            purged = self._db.purge_mismatched_currency_history(
+                {s.id: s.currency for s in self._config.stores}
+            )
+            if purged:
+                logger.info(
+                    "Usunięto %d archiwalnych obserwacji price_history z nieaktualną walutą sklepu.",
+                    purged,
+                )
+
         enabled_stores = [
             s
             for s in self._config.stores

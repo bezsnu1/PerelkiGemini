@@ -106,3 +106,118 @@ def test_store_cooldown_and_24h_health_stats(db: ScannerDatabase) -> None:
     assert stats["alerts_24h_total"] == 1
     assert stats["deals_by_type"]["PRICE_ERROR"] == 1
     assert stats["ai_providers_24h"]["groq"] == 1
+
+
+def test_currency_scoped_history_and_purge(db: ScannerDatabase) -> None:
+    db.record_price_observation(
+        store_id="stress95_sale",
+        product_key="sku:IB5673-063",
+        sku="IB5673-063",
+        brand="Nike",
+        title="NOCTA Tee",
+        price_pln=1480.0,
+        original_price_pln=None,
+        currency="EUR",
+        raw_price=349.0,
+    )
+    db.record_price_observation(
+        store_id="stress95_sale",
+        product_key="sku:IB5673-063",
+        sku="IB5673-063",
+        brand="Nike",
+        title="NOCTA Tee",
+        price_pln=144.5,
+        original_price_pln=None,
+        currency="NOK",
+        raw_price=349.0,
+    )
+
+    nok_stats = db.get_price_history_stats("stress95_sale", "sku:IB5673-063", currency="NOK")
+    assert nok_stats.sample_count == 1
+    assert nok_stats.median_30d_pln == 144.5
+
+    purged = db.purge_mismatched_currency_history({"stress95_sale": "NOK"})
+    assert purged == 1
+    all_stats = db.get_price_history_stats("stress95_sale", "sku:IB5673-063")
+    assert all_stats.sample_count == 1
+    assert all_stats.median_30d_pln == 144.5
+
+
+def test_site_export_cleans_dedups_and_diversifies(tmp_path) -> None:
+    import json
+    from scanner.notifiers.site_export import clean_display_title, clean_store_name, export_public_deals_json
+
+    assert clean_store_name("Desportivo — Outlet (Nike/adidas/Puma)") == "Desportivo"
+    assert clean_store_name("END. Clothing — Sale (UK/UE)") == "END. Clothing"
+    assert clean_display_title("Nike Bluza Dry Park 20 EUR XXL OUTLET") == "Nike Bluza Dry Park 20"
+
+    out_file = tmp_path / "deals.json"
+    now_iso = datetime.now(timezone.utc).isoformat()
+    out_file.write_text(
+        json.dumps(
+            {
+                "deals": [
+                    {
+                        "id": "kids:1",
+                        "brand": "Nike",
+                        "title": "Nike bluza dla dzieci Park 20",
+                        "store_name": "Desportivo — Outlet",
+                        "price_pln": 80.0,
+                        "old_price_pln": 160.0,
+                        "discount_pct": 50.0,
+                        "updated_at": now_iso,
+                    },
+                    {
+                        "id": "dup:1",
+                        "brand": "Nike",
+                        "title": "Buty Nike Sb Force 58",
+                        "store_name": "Miniramp — Outlet 50-70%",
+                        "price_pln": 165.0,
+                        "old_price_pln": 329.0,
+                        "discount_pct": 50.0,
+                        "sizes": ["EU 42"],
+                        "image_url": "https://img.example/1.jpg",
+                        "updated_at": now_iso,
+                    },
+                    {
+                        "id": "dup:2",
+                        "brand": "Nike",
+                        "title": "Buty Nike Sb Force 58",
+                        "store_name": "Miniramp — Outlet 50-70%",
+                        "price_pln": 165.0,
+                        "old_price_pln": 329.0,
+                        "discount_pct": 50.0,
+                        "sizes": ["EU 42", "EU 43", "EU 44"],
+                        "image_url": "https://img.example/2.jpg",
+                        "updated_at": now_iso,
+                    },
+                    {
+                        "id": "bad_disc:1",
+                        "brand": "Carhartt WIP",
+                        "title": "Carhartt WIP Painter T-Shirt",
+                        "store_name": "END. Clothing — Sale (UK/UE)",
+                        "price_pln": 149.0,
+                        "old_price_pln": 759.0,
+                        "discount_pct": 80.0,
+                        "sizes": ["M", "L"],
+                        "image_url": "https://img.example/3.jpg",
+                        "updated_at": now_iso,
+                    },
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    export_public_deals_json([], out_file, stores_count=68)
+    result = json.loads(out_file.read_text(encoding="utf-8"))
+    titles = [d["title"] for d in result["deals"]]
+    assert "Nike bluza dla dzieci Park 20" not in titles
+    assert titles.count("Buty Nike Sb Force 58") == 1
+    dup_kept = next(d for d in result["deals"] if d["title"] == "Buty Nike Sb Force 58")
+    assert dup_kept["store_name"] == "Miniramp"
+    assert len(dup_kept["sizes"]) == 3
+    bad_disc = next(d for d in result["deals"] if d["brand"] == "Carhartt WIP")
+    assert bad_disc["store_name"] == "END. Clothing"
+    assert bad_disc["old_price_pln"] is None
+    assert bad_disc["discount_pct"] == 0.0

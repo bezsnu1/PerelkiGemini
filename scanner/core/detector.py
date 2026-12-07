@@ -58,7 +58,7 @@ class StageADetector:
             s.lower() for s in rules.blacklist.accessory_substrings if s.strip()
         ]
         self._kids_patterns = [
-            re.compile(rf"(?<![A-Za-z0-9]){re.escape(tok.strip())}(?![A-Za-z0-9])", re.IGNORECASE)
+            re.compile(rf"(?<!\w){re.escape(tok.strip())}(?!\w)", re.IGNORECASE)
             for tok in rules.blacklist.kids_tokens
             if tok.strip()
         ]
@@ -399,7 +399,12 @@ class StageADetector:
         candidates: list[CandidateDeal] = []
 
         for offer, canonical_brand, extracted_sku, product_key in grouped:
-            history = db.get_price_history_stats(store.id, product_key, days=30)
+            history = db.get_price_history_stats(
+                store.id,
+                product_key,
+                days=30,
+                currency=offer.currency,
+            )
             market_median_pln, market_stores_count = db.get_cross_store_market_stats(
                 extracted_sku,
                 exclude_store_id=store.id,
