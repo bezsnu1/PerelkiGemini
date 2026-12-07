@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 from scanner.config import load_app_config, load_dotenv_file
+from scanner.notifiers.site_export import export_public_deals_json
 from scanner.pipeline import ScanMode, ScannerPipeline
 from scanner.storage.db import ScannerDatabase
 
@@ -67,6 +68,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Nie odpytuj zewnętrznych API (NBP/AI) — użyj kursów z konfiguracji i wyceny lokalnej.",
     )
     parser.add_argument(
+        "--export-site-json",
+        default=None,
+        help="Opcjonalna ścieżka do pliku deals.json dla publicznej strony z okazjami (GitHub Pages).",
+    )
+    parser.add_argument(
         "--verbose",
         action="store_true",
         help="Szczegółowe logowanie (DEBUG).",
@@ -110,6 +116,13 @@ def main(argv: list[str] | None = None) -> int:
                 allow_remote_fx=not args.offline,
                 allow_remote_ai=not args.offline,
             )
+        )
+
+    if args.export_site_json and mode in {"once", "dry-run"}:
+        export_public_deals_json(
+            deals,
+            args.export_site_json,
+            stores_count=summary.stores_total,
         )
 
     print(

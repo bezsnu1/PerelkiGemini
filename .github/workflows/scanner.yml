@@ -81,6 +81,16 @@ jobs:
             echo "Branch state jeszcze nie istnieje — zostanie utworzony po uruchomieniu."
           fi
 
+      - name: Odtwórz poprzednią listę deals.json z brancha gh-pages
+        if: steps.mode.outputs.run_mode == 'once' || steps.mode.outputs.run_mode == 'dry-run'
+        shell: bash
+        run: |
+          mkdir -p data
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            git fetch --depth=1 origin gh-pages
+            git show origin/gh-pages:deals.json > data/deals.json 2>/dev/null || true
+          fi
+
       - name: Uruchom skaner (${{ steps.mode.outputs.run_mode }})
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -100,7 +110,32 @@ jobs:
           if [ -n "${{ inputs.stores_file }}" ]; then
             EXTRA_ARGS="--stores-file ${{ inputs.stores_file }}"
           fi
+          if [ "${{ steps.mode.outputs.run_mode }}" = "once" ] || [ "${{ steps.mode.outputs.run_mode }}" = "dry-run" ]; then
+            EXTRA_ARGS="$EXTRA_ARGS --export-site-json data/deals.json"
+          fi
           python -m scanner --${{ steps.mode.outputs.run_mode }} $EXTRA_ARGS
+
+      - name: Zaktualizuj stronę z okazjami na branchu gh-pages
+        if: steps.mode.outputs.run_mode == 'once'
+        shell: bash
+        run: |
+          if [ ! -f data/deals.json ]; then
+            echo "Brak pliku data/deals.json — pomijam aktualizację strony."
+            exit 0
+          fi
+          PAGES_DIR="$(mktemp -d)"
+          cp site/index.html "$PAGES_DIR/index.html"
+          cp data/deals.json "$PAGES_DIR/deals.json"
+          touch "$PAGES_DIR/.nojekyll"
+
+          cd "$PAGES_DIR"
+          git init -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html deals.json .nojekyll
+          git commit -m "chore(pages): update live deals site"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push --force origin gh-pages
 
       - name: Zapisz skompresowaną bazę SQLite na branch state (nadpisanie 1 commita)
         if: steps.mode.outputs.run_mode != 'dry-run'
