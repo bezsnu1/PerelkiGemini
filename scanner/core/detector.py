@@ -172,6 +172,15 @@ class StageADetector:
 
         return list(grouped.values())
 
+    def _resolve_max_price_pln(self, category: str) -> float | None:
+        caps = self._rules.detection.max_price_pln
+        if not caps:
+            return None
+        if category in caps:
+            return caps[category]
+        group_key = "footwear" if self._size_normalizer.is_footwear(category) else "apparel"
+        return caps.get(group_key)
+
     def extract_liquid_sizes(self, offer: ProductOffer, category: str) -> list[str]:
         """Normalizuje i filtruje dostępne chodliwe rozmiary (EU 38-46 / S-XL)."""
         liquid: list[str] = []
@@ -221,6 +230,12 @@ class StageADetector:
             shipping_to_pl=store.shipping_to_pl,
             free_shipping_from=store.free_shipping_from,
         )
+
+        # Limit maksymalnej ceny po promocji (np. buty <= 200 PLN, ciuchy <= 150 PLN)
+        max_price_limit = self._resolve_max_price_pln(category)
+        if max_price_limit is not None and price_pln > max_price_limit:
+            return None
+
         original_price_pln = (
             self._currency.to_pln(offer.original_price, offer.currency)
             if offer.original_price is not None and offer.original_price > offer.price

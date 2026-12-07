@@ -83,7 +83,7 @@ def test_price_error_via_hard_threshold_and_via_history_crash(
     assert cands[0].deal_type == DealType.PRICE_ERROR
     assert cands[0].extracted_sku == "DD1391-100"
 
-    # 2. Spadek >= 65% względem 30-dniowej historii cen (nawet powyżej twardego progu 120 PLN)
+    # 2. Spadek >= 65% względem 30-dniowej historii cen (powyżej twardego progu 80 PLN, poniżej limitu 150 PLN)
     now = datetime.now(timezone.utc)
     for days_ago in (10, 5, 2):
         db.record_price_observation(
@@ -92,10 +92,10 @@ def test_price_error_via_hard_threshold_and_via_history_crash(
             sku="NF0A3C8D",
             brand="The North Face",
             title="The North Face 1996 Retro Nuptse Jacket NF0A3C8D",
-            price_pln=1200.0,
-            original_price_pln=1399.0,
+            price_pln=480.0,
+            original_price_pln=599.0,
             currency="PLN",
-            raw_price=1200.0,
+            raw_price=480.0,
             observed_at=now - timedelta(days=days_ago),
         )
 
@@ -107,11 +107,11 @@ def test_price_error_via_hard_threshold_and_via_history_crash(
         title="The North Face 1996 Retro Nuptse Jacket NF0A3C8D",
         sku="NF0A3C8D",
         category="jacket",
-        price=350.0,  # spadek 70.8% z 1200 PLN (> 80 PLN twardy próg, ale >= 65% spadek historii!)
-        original_price=1399.0,
+        price=140.0,  # spadek 70.8% z 480 PLN (> 80 PLN twardy próg, <= 150 PLN limit ciuchów!)
+        original_price=599.0,
         currency="PLN",
         url="https://test-store.example/p/tnf-nuptse",
-        variants=[ProductVariant(raw_size="L", in_stock=True, price=350.0)],
+        variants=[ProductVariant(raw_size="L", in_stock=True, price=140.0)],
     )
     cands2 = detector.process_store_offers(
         store=sample_store,
@@ -223,3 +223,77 @@ def test_grouping_merges_multiple_offers_with_same_sku_into_one_candidate(
     assert cands[0].deal_type == DealType.MEGA_DEAL
     assert cands[0].price_pln == 149.0
     assert cands[0].available_sizes == ["EU 42", "EU 42.5"]
+
+
+def test_max_price_caps_filter_shoes_over_200_and_apparel_over_150(
+    rules_config: RulesConfig,
+    offline_currency: CurrencyConverter,
+    local_valuator: LocalValuator,
+    sample_store: StoreConfig,
+    db: ScannerDatabase,
+) -> None:
+    detector = _make_detector(rules_config, offline_currency, local_valuator)
+
+    offers = [
+        ProductOffer(
+            store_id=sample_store.id,
+            store_name=sample_store.name,
+            product_id="shoe-ok",
+            brand="Nike",
+            title="Nike Dunk Low Panda DD1391-100",
+            category="sneakers",
+            price=200.0,
+            original_price=599.0,
+            currency="PLN",
+            url="https://test-store.example/p/shoe-ok",
+            variants=[ProductVariant(raw_size="EU 42", in_stock=True, price=200.0)],
+        ),
+        ProductOffer(
+            store_id=sample_store.id,
+            store_name=sample_store.name,
+            product_id="shoe-too-high",
+            brand="Salomon",
+            title="Salomon XT-6 Black L41086600",
+            category="sneakers",
+            price=201.0,
+            original_price=799.0,
+            currency="PLN",
+            url="https://test-store.example/p/shoe-high",
+            variants=[ProductVariant(raw_size="EU 42", in_stock=True, price=201.0)],
+        ),
+        ProductOffer(
+            store_id=sample_store.id,
+            store_name=sample_store.name,
+            product_id="hoodie-ok",
+            brand="Carhartt WIP",
+            title="Carhartt WIP Chase Hoodie Black",
+            category="hoodie",
+            price=150.0,
+            original_price=499.0,
+            currency="PLN",
+            url="https://test-store.example/p/hoodie-ok",
+            variants=[ProductVariant(raw_size="L", in_stock=True, price=150.0)],
+        ),
+        ProductOffer(
+            store_id=sample_store.id,
+            store_name=sample_store.name,
+            product_id="jacket-too-high",
+            brand="The North Face",
+            title="The North Face 1996 Retro Nuptse Jacket",
+            category="jacket",
+            price=151.0,
+            original_price=1299.0,
+            currency="PLN",
+            url="https://test-store.example/p/jacket-high",
+            variants=[ProductVariant(raw_size="L", in_stock=True, price=151.0)],
+        ),
+    ]
+
+    cands = detector.process_store_offers(
+        store=sample_store,
+        offers=offers,
+        db=db,
+        record_history=False,
+    )
+    kept_ids = {c.offer.product_id for c in cands}
+    assert kept_ids == {"shoe-ok", "hoodie-ok"}

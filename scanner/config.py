@@ -54,6 +54,7 @@ class DetectionSettings(BaseModel):
     mega_deal_discount_pct: float = 65.0
     min_resale_multiplier: float = 1.5
     min_profit_pln: float = 50.0
+    max_price_pln: dict[str, float] = Field(default_factory=dict)
     hard_price_thresholds_pln: dict[str, float] = Field(
         default_factory=lambda: {
             "sneakers": 120.0,

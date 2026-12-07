@@ -175,6 +175,10 @@ detection:
   mega_deal_discount_pct: 65.0
   min_resale_multiplier: 1.5
   min_profit_pln: 50.0
+  # Maksymalna cena produktu po promocji w PLN (oferty powyżej limitu są odrzucane w Etapie A)
+  max_price_pln:
+    footwear: 200.0
+    apparel: 150.0
   hard_price_thresholds_pln:
     sneakers: 120.0
     shoes: 120.0
