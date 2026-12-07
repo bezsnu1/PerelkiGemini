@@ -108,10 +108,10 @@ Jeśli żaden klucz AI nie jest podany albo wszystkie API zwrócą limit `429`, 
 
 ## Krok 4: Skonfigurowane sklepy i dodawanie nowych (`config/stores.yaml`)
 
-W pliku `config/stores.yaml` jest już fabrycznie skonfigurowanych **38 działających źródeł (36 sklepów: 13 polskich źródeł + 25 butików Shopify z PL/UE/UK)** przetestowanych bezpośrednio na GitHub Actions (~5 000 ofert na skan w ~44 s):
+W pliku `config/stores.yaml` jest już fabrycznie skonfigurowanych **55 działających źródeł (53 sklepy: 13 polskich źródeł + 42 butiki Shopify z PL/UE/UK)** przetestowanych bezpośrednio na GitHub Actions (~55 s na pełny skan, z obsługą `ETag / 304`):
 
 - **Polskie sklepy (13 źródeł, PLN):** Miniramp (Outlet + Sale), Bludshop (Outlet + Promocje), Basketzone, Selectshop, Skateshop.pl, Skalnik, Riccardo, Adrenaline.pl, Tuttu, Sportgrand, Butomania.
-- **Butiki Shopify PL/UE/UK (25 sklepów, pełne rozmiary i SKU):** APLUG (PL), Noirfonce, Maha Amsterdam, Slam Jam, Asphaltgold, AFEW Store, Overkill, Baskets, Naked Copenhagen, Lockwood/Avenue, Patta, One Block Down, Starcow Paris, Bonkers, Beamhill, Rezet Store, Bijsmaak, Storm Copenhagen, Très Bien, Goodhood, Flatspot, Triads, Urban Industry, Slam City Skates, Route One.
+- **Butiki Shopify PL/UE/UK (42 sklepy, pełne rozmiary i SKU):** APLUG (PL), Noirfonce, Maha Amsterdam, Slam Jam, Asphaltgold, AFEW Store, Overkill, Baskets, Naked Copenhagen, Lockwood/Avenue, Patta, One Block Down, Starcow Paris, Bonkers, Beamhill, Rezet Store, Bijsmaak, Storm Copenhagen, Très Bien, Goodhood, Flatspot, Triads, Urban Industry, Slam City Skates, Route One, The Next Door, Milk Store, Distance, Special Milano, Nugnes 1920, Stil-Laden, Tenue de Nîmes, FOUR Amsterdam, Concrete Amsterdam, Stress95, Always in Colour, Outsiders Store, Peggs & Son, Welcome Skate Store, Bored of Southsea, Focus Skate Store, Couverture & The Garbstore.
 
 *(Warsaw Sneaker Store, SK Store, 8a.pl i Butyjana są zapisane w `config/stores.yaml` jako `enabled: false`, bo działają lokalnie z polskiego IP, ale blokują serwerowe IP GitHub Actions kodem `403`.)*
 

@@ -846,7 +846,7 @@ stores:
     currency: EUR
     shipping_to_pl: 14.0
     free_shipping_from: 200.0
-    enabled: true
+    enabled: false  # 403 dla IP GitHub Actions
     rate_limit_rps: 0.5
     cooldown_hours: 12.0
     extra:
