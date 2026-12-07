@@ -113,8 +113,15 @@ class ScannerPipeline:
         )
         try:
             sem = asyncio.Semaphore(self._config.rules.scanner.max_concurrency)
+            # Shopify współdzieli limit zapytań per IP na Cloudflare — skanujemy je sekwencyjnie, żeby unikać 429
+            shopify_sem = asyncio.Semaphore(1)
             tasks = [
-                self._scan_single_store(sem, client, store)
+                self._scan_single_store(
+                    shopify_sem if store.connector == "shopify" else sem,
+                    client,
+                    store,
+                    post_delay_seconds=1.2 if store.connector == "shopify" else 0.0,
+                )
                 for store in enabled_stores
             ]
             outcomes = await asyncio.gather(*tasks)
@@ -283,6 +290,8 @@ class ScannerPipeline:
         sem: asyncio.Semaphore,
         client: httpx.AsyncClient,
         store: StoreConfig,
+        *,
+        post_delay_seconds: float = 0.0,
     ) -> _StoreScanOutcome:
         on_cooldown, until = self._db.is_store_on_cooldown(store.id)
         if on_cooldown:
@@ -322,6 +331,9 @@ class ScannerPipeline:
             except Exception as exc:
                 logger.exception("Błąd skanowania sklepu %s: %s", store.id, exc)
                 return _StoreScanOutcome(store=store, status="error", error_message=str(exc))
+            finally:
+                if post_delay_seconds > 0 and not store.url.lower().startswith("file://"):
+                    await asyncio.sleep(post_delay_seconds)
 
     async def _run_healthcheck(self, started: float) -> RunSummary:
         health_records = self._db.list_store_health()

@@ -67,7 +67,16 @@ class ShopifyConnector(BaseStoreConnector):
                 sep = "&" if "?" in endpoint else "?"
                 page_url = f"{endpoint}{sep}limit={page_limit}&page={page}"
                 use_cond = single_endpoint and ep_idx == 0 and page == 1
-                res = await self._fetch_bytes(page_url, use_conditional=use_cond)
+                try:
+                    res = await self._fetch_bytes(page_url, use_conditional=use_cond)
+                except StoreFetchError:
+                    # Jeśli kolekcja /collections/<handle>/products.json zwraca 404, spróbuj /products.json
+                    if page == 1 and "/collections/" in endpoint:
+                        fallback_url = f"{base_url}/products.json?limit={page_limit}&page=1"
+                        res = await self._fetch_bytes(fallback_url, use_conditional=use_cond)
+                        endpoint = f"{base_url}/products.json"
+                    else:
+                        raise
 
                 if res.not_modified:
                     return ConnectorResult(

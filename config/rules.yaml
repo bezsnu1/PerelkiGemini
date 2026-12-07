@@ -1,8 +1,8 @@
 # Reguły skanera, filtrowania, detekcji okazji, AI i powiadomień.
 
 scanner:
-  max_concurrency: 6
-  http_timeout_seconds: 25.0
+  max_concurrency: 10
+  http_timeout_seconds: 20.0
   max_retries: 3
   user_agent: "PerelkiGeminiScanner/1.0 (+https://github.com/bezsnu1/PerelkiGemini)"
   max_alerts_per_store_per_run: 10

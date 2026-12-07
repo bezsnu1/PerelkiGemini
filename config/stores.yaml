@@ -1,16 +1,16 @@
-# Zweryfikowane sklepy PL i UE dla skanera PerelkiGemini.
-# Aktywne wpisy (enabled: true) zostały przetestowane pod kątem działania na GitHub Actions
-# (bez blokad IP datacenter, bez obchodzenia CAPTCHA, z realnymi kosztami wysyłki do Polski).
+# Zweryfikowane sklepy PL i UE/UK dla skanera PerelkiGemini (42 aktywne źródła).
+# - Polskie sklepy (17 źródeł): 100% PLN, tania i szybka wysyłka krajowa.
+# - Butiki Shopify UE/UK/PL (25 sklepów): pełne warianty rozmiarów i SKU w jednym JSON;
+#   skanowane sekwencyjnie z przerwą, aby unikać współdzielonego limitu 429 Shopify.
 #
 # Do testów offline bez internetu użyj:
 #   python -m scanner --dry-run --offline --stores-file config/stores.demo.yaml
 
 stores:
   # ===========================================================================
-  # AKTYWNE POLSKIE SKLEPY (PLN, potwierdzone 200 OK na GitHub Actions)
+  # POLSKIE SKLEPY — Z ROZMIARAMI NA LISTINGU (PLN)
   # ===========================================================================
 
-  # --- Miniramp Outlet 50%-70% (Nike SB, Carhartt WIP, adidas, Patagonia, New Balance) ---
   - id: miniramp_outlet
     name: "Miniramp — Outlet 50-70%"
     url: "https://miniramp.pl/pol_m_Sale_Outlet-50-70-1227.html"
@@ -34,7 +34,6 @@ stores:
         sizes: ".product__sizes span.product__size"
         next_page: "a.pagination__button.--next"
 
-  # --- Miniramp Sale (szersza wyprzedaż bieżąca) ---
   - id: miniramp_sale
     name: "Miniramp — Sale"
     url: "https://miniramp.pl/pol_m_Sale-1014.html"
@@ -58,7 +57,6 @@ stores:
         sizes: ".product__sizes span.product__size"
         next_page: "a.pagination__button.--next"
 
-  # --- Bludshop Outlet (Nike, adidas, Carhartt WIP, The North Face, New Balance, Puma) ---
   - id: bludshop_outlet
     name: "Bludshop — Outlet"
     url: "https://bludshop.com/Outlet-sdiscount-pol.html"
@@ -83,7 +81,6 @@ stores:
         sizes: ".product__sizes span.product__size"
         next_page: "a.pagination__button.--next"
 
-  # --- Bludshop Promocje ---
   - id: bludshop_promocje
     name: "Bludshop — Promocje"
     url: "https://bludshop.com/Promocja-spromo-pol.html"
@@ -108,7 +105,6 @@ stores:
         sizes: ".product__sizes span.product__size"
         next_page: "a.pagination__button.--next"
 
-  # --- Basketzone Wyprzedaż (Nike, Jordan, adidas, New Balance, Puma) ---
   - id: basketzone_wyprzedaz
     name: "Basketzone — Wyprzedaż"
     url: "https://basketzone.pl/wyprzedaz"
@@ -132,7 +128,6 @@ stores:
         sizes: ".sizes-tab[data-id='eur'] ul.sizes li a"
         category: ".kat span"
 
-  # --- Selectshop Wyprzedaż (Carhartt WIP, Nike SB, Patagonia, The North Face, adidas) ---
   - id: selectshop_wyprzedaz
     name: "Selectshop — Wyprzedaż"
     url: "https://selectshop.pl/products/promoted"
@@ -156,7 +151,6 @@ stores:
         sizes: ".product-sizes"
         sizes_delimiter: " "
 
-  # --- Skateshop.pl Outlet (Nike SB, Carhartt WIP, adidas, TNF, Patagonia) ---
   - id: skateshop_outlet
     name: "Skateshop.pl — Outlet"
     url: "https://www.skateshop.pl/pol_m_Outlet-1633.html"
@@ -180,12 +174,253 @@ stores:
         sizes: ".product__sizes span.product__size"
 
   # ===========================================================================
-  # AKTYWNE EUROPEJSKIE BUTIKI SHOPIFY (UE -> brak cła do Polski)
+  # POLSKIE SKLEPY — OUTLET / WYPRZEDAŻE (PLN, rozmiary do sprawdzenia na karcie)
   # ===========================================================================
 
-  # --- Noirfonce (Madryt/UE — Nike, Jordan, New Balance, adidas, Asics, Salomon) ---
+  - id: 8a_outlet_kurtki
+    name: "8a.pl — Outlet Kurtki (TNF/Patagonia)"
+    url: "https://8a.pl/kurtki/outlet"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 12.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 2
+      selectors:
+        product_card: "li.product-item"
+        title: "a.product-item-link"
+        price: ".special-price .price, .price-final_price .price"
+        original_price: ".old-price .price"
+        url: "a.product-item-link"
+        image: "img.product-image-photo"
+        image_attr: "src"
+
+  - id: 8a_outlet_bluzy
+    name: "8a.pl — Outlet Bluzy (TNF/Patagonia)"
+    url: "https://8a.pl/bluzy/outlet"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 12.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 2
+      selectors:
+        product_card: "li.product-item"
+        title: "a.product-item-link"
+        price: ".special-price .price, .price-final_price .price"
+        original_price: ".old-price .price"
+        url: "a.product-item-link"
+        image: "img.product-image-photo"
+        image_attr: "src"
+
+  - id: 8a_outlet_buty
+    name: "8a.pl — Outlet Buty (Salomon/TNF)"
+    url: "https://8a.pl/buty/outlet"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 12.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 2
+      selectors:
+        product_card: "li.product-item"
+        title: "a.product-item-link"
+        price: ".special-price .price, .price-final_price .price"
+        original_price: ".old-price .price"
+        url: "a.product-item-link"
+        image: "img.product-image-photo"
+        image_attr: "src"
+
+  - id: skalnik_outlet
+    name: "Skalnik — Outlet (TNF/Patagonia/Salomon)"
+    url: "https://www.skalnik.pl/outlet"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 12.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 2
+      selectors:
+        product_card: "li.product-item"
+        title: "a.product-item-link"
+        price: ".special-price .price, .price-final_price .price"
+        original_price: ".old-price .price"
+        url: "a.product-item-link"
+        image: "img.product-image-photo"
+        image_attr: "src"
+
+  - id: butyjana_outlet_m
+    name: "Butyjana — Outlet Męskie"
+    url: "https://www.butyjana.pl/przeznaczenie/filter=outlet-2+meskie"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 12.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 2
+      selectors:
+        product_card: "li.product-item"
+        title: "a.product-item-link"
+        price: ".special-price .price, .price-final_price .price"
+        original_price: ".old-price .price"
+        url: "a.product-item-link"
+        image: "img.product-image-photo"
+        image_attr: "src"
+
+  - id: riccardo_promocje
+    name: "Riccardo — Promocje"
+    url: "https://riccardo.pl/promocje"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 14.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 2
+      selectors:
+        product_card: ".product-miniature"
+        title: ".product-title a"
+        price: ".product-price-and-shipping .price"
+        original_price: ".regular-price"
+        url: ".product-title a"
+        image: "img"
+        image_attr: "src"
+
+  - id: adrenaline_przecena
+    name: "Adrenaline.pl — Przecena (Nike/Jordan/adidas)"
+    url: "https://adrenaline.pl/Przecena-sdiscount-pol.html"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 15.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 2
+      selectors:
+        product_card: "div.product[data-product_id]"
+        title: "h3 a.product__name, a.product__name"
+        price: ".product__prices strong.price"
+        original_price: ".product__prices .price.--max del, .product__prices del"
+        url: "h3 a.product__name, a.product__name"
+        image: "a.product__icon img"
+        image_attr: "data-src"
+        next_page: "a.pagination__button.--next"
+
+  - id: tuttu_wyprzedaze
+    name: "Tuttu — Wyprzedaże (TNF/Patagonia/Salomon)"
+    url: "https://www.tuttu.pl/pol_m_Wyprzedaze-4001.html"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 12.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 2
+      selectors:
+        product_card: "div.product[data-product_id]"
+        title: "h3 a.product__name, a.product__name"
+        price: ".product__prices strong.price"
+        original_price: ".product__prices .price.--max del, .product__prices del"
+        url: "h3 a.product__name, a.product__name"
+        image: "a.product__icon img"
+        image_attr: "data-src"
+        next_page: "a.pagination__button.--next"
+
+  - id: sportgrand_outlet
+    name: "Sportgrand — Outlet (Nike/adidas/Puma/NB)"
+    url: "https://www.sportgrand.pl/pol_m_OUTLET_Wyprzedaz-806.html"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 14.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 2
+      selectors:
+        product_card: "div.product[data-product_id]"
+        title: "h3 a.product__name, a.product__name"
+        price: ".product__prices strong.price"
+        original_price: ".product__prices .price.--max del, .product__prices del"
+        url: "h3 a.product__name, a.product__name"
+        image: "a.product__icon img"
+        image_attr: "data-src"
+        next_page: "a.pagination__button.--next"
+
+  - id: butomania_promocje
+    name: "Butomania — Promocje"
+    url: "https://www.butomania.pl/pol_m_Okazja_Promocja-Facebook-742.html"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 14.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 2
+      selectors:
+        product_card: "div.product[data-product_id]"
+        title: "h3 a.product__name, a.product__name"
+        price: ".product__prices strong.price"
+        original_price: ".product__prices .price.--max del, .product__prices del"
+        url: "h3 a.product__name, a.product__name"
+        image: "a.product__icon img"
+        image_attr: "data-src"
+
+  # ===========================================================================
+  # EUROPEJSKIE, UK I POLSKIE BUTIKI SHOPIFY (25 sklepów, pełne rozmiary i SKU)
+  # ===========================================================================
+
+  - id: aplug_pl
+    name: "APLUG (PL, Shopify)"
+    url: "https://www.aplug.pl"
+    connector: shopify
+    currency: PLN
+    shipping_to_pl: 15.0
+    free_shipping_from: 500.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
   - id: noirfonce_sale
-    name: "Noirfonce — Sale (EU)"
+    name: "Noirfonce — Sale (ES/UE)"
     url: "https://www.noirfonce.eu"
     connector: shopify
     currency: EUR
@@ -195,19 +430,12 @@ stores:
     rate_limit_rps: 0.5
     cooldown_hours: 12.0
     extra:
-      collections:
-        - sale
+      collections: [sale]
       page_limit: 250
-      max_pages: 2
-      size_option_names:
-        - Size
-        - EU
-        - US
-        - UK
+      max_pages: 1
 
-  # --- Maha Amsterdam (Holandia/UE — Asics, Carhartt WIP, Jordan, New Balance, Nike, Salomon) ---
   - id: maha_amsterdam_sale
-    name: "Maha Amsterdam — Sale (EU)"
+    name: "Maha Amsterdam — Sale (NL/UE)"
     url: "https://www.maha-amsterdam.com"
     connector: shopify
     currency: EUR
@@ -217,19 +445,342 @@ stores:
     rate_limit_rps: 0.5
     cooldown_hours: 12.0
     extra:
-      collections:
-        - sale
+      collections: [sale]
       page_limit: 250
-      max_pages: 2
-      size_option_names:
-        - Size
-        - EU
-        - US
-        - UK
+      max_pages: 1
+
+  - id: slamjam_sale
+    name: "Slam Jam — Sale (IT/UE)"
+    url: "https://slamjam.com"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 13.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: asphaltgold_sale
+    name: "Asphaltgold — Sale (DE/UE)"
+    url: "https://www.asphaltgold.com"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 4.95
+    free_shipping_from: 140.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: afew_store_sale
+    name: "AFEW Store — Sale (DE/UE)"
+    url: "https://en.afew-store.com"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 22.99
+    free_shipping_from: 500.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: overkill_sale
+    name: "Overkill — Sale (DE/UE)"
+    url: "https://www.overkillshop.com"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 14.0
+    free_shipping_from: null
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: baskets_store_sale
+    name: "Baskets — Sale (NL/UE)"
+    url: "https://www.baskets-store.com"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 15.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: nakedcph_sale
+    name: "Naked Copenhagen — Sale (DK/UE)"
+    url: "https://www.nakedcph.com"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 15.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: lockwood_avenue_sale
+    name: "Lockwood / Avenue — Sale (BE/UE)"
+    url: "https://www.lockwood-avenue.com"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 15.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: patta_sale
+    name: "Patta — Sale (NL/UE)"
+    url: "https://www.patta.nl"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 15.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: oneblockdown_sale
+    name: "One Block Down — Sale (IT/UE)"
+    url: "https://www.oneblockdown.it"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 15.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: starcowparis_sale
+    name: "Starcow Paris — Sale (FR/UE)"
+    url: "https://www.starcowparis.com"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 15.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: bonkers_sale
+    name: "Bonkers — Sale (DE/UE)"
+    url: "https://bonkers-shop.com"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 12.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: beamhill_sale
+    name: "Beamhill — Sale (FI/UE)"
+    url: "https://beamhill.fi"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 15.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: rezetstore_sale
+    name: "Rezet Store — Sale (DK/UE)"
+    url: "https://www.rezetstore.com"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 12.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: bijsmaak_sale
+    name: "Bijsmaak — Sale (NL/UE)"
+    url: "https://www.bijsmaak.com"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 12.0
+    free_shipping_from: 175.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: stormfashion_sale
+    name: "Storm Copenhagen — Sale (DK/UE)"
+    url: "https://www.stormfashion.dk"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 15.0
+    free_shipping_from: 300.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: tres_bien_sale
+    name: "Très Bien — Sale (SE/UE)"
+    url: "https://www.tres-bien.com"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 15.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: goodhood_sale
+    name: "Goodhood — Sale (UK)"
+    url: "https://www.goodhoodstore.com"
+    connector: shopify
+    currency: GBP
+    shipping_to_pl: 15.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: flatspot_sale
+    name: "Flatspot — Sale (UK)"
+    url: "https://www.flatspot.com"
+    connector: shopify
+    currency: GBP
+    shipping_to_pl: 15.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: triads_sale
+    name: "Triads — Sale (UK)"
+    url: "https://www.triads.co.uk"
+    connector: shopify
+    currency: GBP
+    shipping_to_pl: 15.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: urbanindustry_sale
+    name: "Urban Industry — Sale (UK)"
+    url: "https://www.urbanindustry.co.uk"
+    connector: shopify
+    currency: GBP
+    shipping_to_pl: 15.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: slamcity_sale
+    name: "Slam City Skates — Sale (UK)"
+    url: "https://www.slamcity.com"
+    connector: shopify
+    currency: GBP
+    shipping_to_pl: 15.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: routeone_sale
+    name: "Route One — Sale (UK)"
+    url: "https://www.routeone.co.uk"
+    connector: shopify
+    currency: GBP
+    shipping_to_pl: 15.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
 
   # ===========================================================================
-  # SKLEPY WYŁĄCZONE DLA GITHUB ACTIONS (działają lokalnie z polskiego IP, ale
-  # zwracają HTTP 403 dla serwerowych IP Azure w GitHub Actions)
+  # SKLEPY WYŁĄCZONE DLA GITHUB ACTIONS (403 dla IP Azure, działają lokalnie z PL)
   # ===========================================================================
 
   - id: wss_buty_meskie
@@ -284,7 +835,7 @@ stores:
         next_page: "a.pagination__navigation--next"
 
   # ===========================================================================
-  # SZABLONY FEEDÓW AFILIACYJNYCH (do włączenia jeśli dołączysz do Awin / Admitad)
+  # SZABLONY FEEDÓW AFILIACYJNYCH (Awin / TradeTracker / Admitad / Google Merchant)
   # ===========================================================================
 
   - id: template_google_merchant_pl
@@ -300,21 +851,6 @@ stores:
     extra:
       format: xml
       item_tag: item
-      mapping:
-        id: id
-        group_id: item_group_id
-        title: title
-        brand: brand
-        price: sale_price
-        fallback_price: price
-        original_price: price
-        url: link
-        image_url: image_link
-        size: size
-        availability: availability
-        sku: mpn
-        category: product_type
-        description: description
 
   - id: template_awin_eu_csv
     name: "Szablon — Feed Afiliacyjny CSV.GZ (EUR)"
@@ -329,17 +865,3 @@ stores:
     extra:
       format: csv
       delimiter: ","
-      mapping:
-        id: aw_product_id
-        group_id: product_group_id
-        title: product_name
-        brand: brand_name
-        price: search_price
-        original_price: rrp_price
-        url: aw_deep_link
-        image_url: merchant_image_url
-        size: size
-        availability: in_stock
-        sku: manufacturer_part_number
-        category: merchant_category
-        description: description

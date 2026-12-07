@@ -216,11 +216,14 @@ class StageADetector:
             else infer_category(offer.title, offer.raw_category)
         )
 
-        # Filtracja rozmiarów
+        # Filtracja rozmiarów (opcjonalny override per sklep dla stron bez rozmiarów na listingu)
         liquid_sizes = self.extract_liquid_sizes(offer, category)
         has_any_size_info = any(v.raw_size.strip() for v in offer.variants)
+        allow_missing = bool(
+            store.extra.get("allow_missing_sizes", self._rules.sizes.allow_missing_sizes)
+        )
         if not liquid_sizes:
-            if has_any_size_info or not self._rules.sizes.allow_missing_sizes:
+            if has_any_size_info or not allow_missing:
                 return None
 
         # Przeliczenie ceny i kosztu całkowitego w PLN
