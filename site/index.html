@@ -461,6 +461,25 @@
       font-weight: 600;
     }
 
+    .load-more-wrap {
+      display: flex;
+      justify-content: center;
+      margin: -24px 0 44px;
+    }
+    .load-more-btn {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      padding: 11px 26px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all .15s;
+    }
+    .load-more-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+
     /* Info & Trust sections */
     .section-title {
       font-size: 1.35rem;
@@ -662,6 +681,9 @@
     <section class="grid" id="deals-grid">
       <div class="empty-state">Ładowanie aktualnych okazji...</div>
     </section>
+    <div class="load-more-wrap" id="load-more-wrap" style="display:none;">
+      <button class="load-more-btn" id="load-more-btn" type="button">Pokaż więcej okazji</button>
+    </div>
 
     <section id="jak-dzialamy">
       <h2 class="section-title">Jak selekcjonujemy okazje?</h2>
@@ -732,7 +754,7 @@
   </footer>
 
   <script>
-    const state = { deals: [], filter: "all", brand: "all", query: "", sort: "newest" };
+    const state = { deals: [], filter: "all", brand: "all", query: "", sort: "newest", limit: 24 };
 
     const CAT_LABELS = {
       sneakers: "Sneakersy",
@@ -792,7 +814,17 @@
         return;
       }
 
-      grid.innerHTML = list.map(d => {
+      const visible = list.slice(0, state.limit);
+      const loadMoreWrap = document.getElementById("load-more-wrap");
+      const loadMoreBtn = document.getElementById("load-more-btn");
+      if (list.length > state.limit) {
+        loadMoreWrap.style.display = "flex";
+        loadMoreBtn.textContent = `Pokaż więcej okazji (${list.length - state.limit} pozostało)`;
+      } else {
+        loadMoreWrap.style.display = "none";
+      }
+
+      grid.innerHTML = visible.map(d => {
         const discBadge = d.discount_pct >= 15 ? `<span class="badge-discount">-${Math.round(d.discount_pct)}%</span>` : "";
         const catLabel = CAT_LABELS[d.category] || (d.group === "footwear" ? "Obuwie" : "Odzież");
         const oldPrice = d.old_price_pln && d.old_price_pln > d.price_pln
@@ -863,6 +895,7 @@
       document.querySelectorAll(".brand-chip").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       state.brand = btn.dataset.brand;
+      state.limit = 24;
       render();
     });
     document.getElementById("filter-tabs").addEventListener("click", (e) => {
@@ -871,14 +904,21 @@
       document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       state.filter = btn.dataset.filter;
+      state.limit = 24;
       render();
     });
     document.getElementById("search-input").addEventListener("input", (e) => {
       state.query = e.target.value.trim();
+      state.limit = 24;
       render();
     });
     document.getElementById("sort-select").addEventListener("change", (e) => {
       state.sort = e.target.value;
+      state.limit = 24;
+      render();
+    });
+    document.getElementById("load-more-btn").addEventListener("click", () => {
+      state.limit += 24;
       render();
     });
 

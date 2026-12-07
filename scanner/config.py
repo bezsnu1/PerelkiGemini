@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 from typing import Any
 
@@ -159,10 +160,37 @@ def _read_yaml(path: Path) -> dict[str, Any]:
     return data if isinstance(data, dict) else {}
 
 
+_ENV_VAR_RE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
+
+
+def _resolve_store_env_url(item: dict[str, Any]) -> dict[str, Any]:
+    """Podstawia ${ENV_VAR} w URL sklepu/feedu; przy braku zmiennej bezpiecznie wyłącza źródło."""
+    raw_url = str(item.get("url") or "")
+    if "${" not in raw_url:
+        return item
+
+    missing = False
+
+    def _replace(match: re.Match[str]) -> str:
+        nonlocal missing
+        val = os.getenv(match.group(1), "").strip()
+        if not val:
+            missing = True
+            return match.group(0)
+        return val
+
+    resolved = _ENV_VAR_RE.sub(_replace, raw_url)
+    updated = dict(item)
+    updated["url"] = resolved
+    if missing:
+        updated["enabled"] = False
+    return updated
+
+
 def load_stores(path: Path | str) -> list[StoreConfig]:
     raw = _read_yaml(Path(path))
     stores_raw = raw.get("stores", []) or []
-    return [StoreConfig.model_validate(item) for item in stores_raw]
+    return [StoreConfig.model_validate(_resolve_store_env_url(item)) for item in stores_raw]
 
 
 def load_rules(path: Path | str) -> RulesConfig:

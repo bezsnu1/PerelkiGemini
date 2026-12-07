@@ -34,6 +34,7 @@ _SPEED_LABELS: dict[str, str] = {
 
 _PROVIDER_LABELS: dict[str, str] = {
     "groq": "Groq",
+    "groq_fast": "Groq Fast",
     "cerebras": "Cerebras",
     "github_models": "GitHub Models",
     "openrouter": "OpenRouter",
@@ -109,6 +110,11 @@ def format_deal_html(deal: EvaluatedDeal) -> str:
 
     shipping_txt = "darmowa" if cand.shipping_pln <= 0 else f"+{cand.shipping_pln:.2f} PLN"
     cost_line = f"📦 <b>Koszt całkowity (PL):</b> <b>{cand.total_cost_pln:.2f} PLN</b> (wysyłka: {shipping_txt})"
+    market_line = (
+        f"\n📊 <b>Inne sklepy (SKU):</b> mediana ~{cand.market_median_pln:.0f} PLN ({cand.market_stores_count} skl.)"
+        if cand.market_median_pln and cand.market_stores_count >= 1
+        else ""
+    )
 
     profit_sign = "+" if deal.estimated_profit_pln >= 0 else ""
     vinted_line = (
@@ -127,7 +133,7 @@ def format_deal_html(deal: EvaluatedDeal) -> str:
         f"🏪 <b>Sklep:</b> {store_name}\n"
         f"👟 <b>{brand}</b> — {title}{sku_line}\n\n"
         f"{price_line}\n"
-        f"{cost_line}\n"
+        f"{cost_line}{market_line}\n"
         f"{vinted_line}\n\n"
         f"📏 <b>Rozmiary:</b> <code>{html.escape(sizes_text)}</code>\n"
         f"🤖 <b>Ocena ({html.escape(provider_label)}{cache_suffix}):</b> {reason}"
@@ -246,10 +252,12 @@ class TelegramNotifier:
         thread_id = resolve_thread_id(deal.candidate.deal_type.value, self._settings)
         image_url = deal.candidate.offer.image_url
 
+        image_url_lower = str(image_url or "").split("?", 1)[0].lower()
         can_send_photo = (
             self._settings.send_photos
             and bool(image_url)
             and str(image_url).startswith(("http://", "https://"))
+            and not image_url_lower.endswith(".webp")
             and len(text) <= 1024
         )
 

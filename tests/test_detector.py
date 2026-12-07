@@ -347,3 +347,11 @@ def test_cross_store_market_median_detects_price_error(
     assert cands[0].market_stores_count == 2
     assert cands[0].market_median_pln == 509.5
     assert cands[0].discount_pct >= 70.0
+
+
+def test_infer_category_avoids_sku_990_and_short_sleeve_false_positives() -> None:
+    from scanner.connectors.base import infer_category
+
+    assert infer_category("adidas Bluza męska Squadra 25 Hoody JD2990") == "hoodie"
+    assert infer_category("Koszulka męska adidas Squadra 25 Jersey Short Sleeve JG5831") == "tshirt"
+    assert infer_category("New Balance 990v6 Made in USA Grey") == "sneakers"

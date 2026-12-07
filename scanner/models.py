@@ -29,7 +29,7 @@ class StoreConfig(BaseModel):
     name: str = Field(min_length=1)
     url: str = Field(min_length=1)
     connector: Literal["feed", "shopify", "html"]
-    currency: Literal["PLN", "EUR", "GBP"] = "PLN"
+    currency: Literal["PLN", "EUR", "GBP", "DKK", "SEK", "NOK"] = "PLN"
     shipping_to_pl: float = Field(default=0.0, ge=0.0)
     free_shipping_from: float | None = Field(default=None, ge=0.0)
     enabled: bool = True
@@ -62,7 +62,7 @@ class ProductOffer(BaseModel):
     category: str = "other"
     price: float = Field(gt=0.0)
     original_price: float | None = Field(default=None, gt=0.0)
-    currency: Literal["PLN", "EUR", "GBP"] = "PLN"
+    currency: Literal["PLN", "EUR", "GBP", "DKK", "SEK", "NOK"] = "PLN"
     url: str
     image_url: str | None = None
     variants: list[ProductVariant] = Field(default_factory=list)

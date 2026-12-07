@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import logging
@@ -163,6 +164,9 @@ class AIEvaluator:
                         )
                         break
 
+                    if batch_idx > 0 and self._client is None:
+                        await asyncio.sleep(1.5)
+
                     batch_evals = await self._evaluate_batch_with_failover(client, batch)
                     for cand in batch:
                         ev = batch_evals.get(cand.candidate_id)
@@ -311,6 +315,23 @@ class AIEvaluator:
                 )
             except (httpx.TimeoutException, httpx.TransportError) as exc:
                 raise ProviderRequestError(f"Błąd połączenia po ponowieniu: {exc}") from exc
+
+        if resp.status_code == 429 and self._client is None:
+            retry_after_raw = resp.headers.get("Retry-After", "")
+            try:
+                wait_s = max(2.0, min(float(retry_after_raw), 6.0))
+            except ValueError:
+                wait_s = 3.0
+            await asyncio.sleep(wait_s)
+            try:
+                resp = await client.post(
+                    endpoint,
+                    headers=headers,
+                    json=body,
+                    timeout=self._settings.timeout_seconds,
+                )
+            except (httpx.TimeoutException, httpx.TransportError) as exc:
+                raise ProviderRequestError(f"Błąd połączenia po 429: {exc}") from exc
 
         if resp.status_code == 429:
             raise ProviderRequestError("HTTP 429 Rate Limit", disable_for_run=True)

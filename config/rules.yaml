@@ -18,6 +18,9 @@ currency:
     PLN: 1.0
     EUR: 4.30
     GBP: 5.05
+    DKK: 0.58
+    SEK: 0.38
+    NOK: 0.37
 
 brands:
   whitelist:

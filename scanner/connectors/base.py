@@ -183,13 +183,6 @@ def infer_category(title: str, raw_category: str | None = None) -> str:
         "gazelle",
         "spezial",
         "campus 00",
-        "2002r",
-        "1906r",
-        "9060",
-        "550",
-        "530",
-        "990",
-        "991",
         "gel-kayano",
         "gel-nyc",
         "gel-1130",
@@ -220,7 +213,7 @@ def infer_category(title: str, raw_category: str | None = None) -> str:
     if any(k in haystack for k in shoes_kw):
         return "shoes"
 
-    shorts_kw = ("shorts", "short ", " short", "szorty", "spodenki", "bermuda")
+    shorts_kw = ("shorts", "szorty", "spodenki", "bermuda", "swim trunks")
     if any(k in haystack for k in shorts_kw):
         return "shorts"
 
@@ -272,6 +265,7 @@ def infer_category(title: str, raw_category: str | None = None) -> str:
 
     hoodie_kw = (
         "hoodie",
+        "hoody",
         "bluza",
         "sweatshirt",
         "crewneck",
@@ -284,6 +278,10 @@ def infer_category(title: str, raw_category: str | None = None) -> str:
     )
     if any(k in haystack for k in hoodie_kw):
         return "hoodie"
+
+    # Numeryczne sylwetki sneakersów (dopasowanie na granicach słów, aby JD2990 nie pasowało do 990)
+    if re.search(r"(?<![a-z0-9])(?:2002r|1906r|9060|550|530|(?:990|991)(?:v\d)?)(?![a-z0-9])", haystack):
+        return "sneakers"
 
     sweater_kw = (
         "sweater",

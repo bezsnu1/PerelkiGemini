@@ -528,9 +528,9 @@ stores:
     name: "Naked Copenhagen — Sale (DK/UE)"
     url: "https://www.nakedcph.com"
     connector: shopify
-    currency: EUR
-    shipping_to_pl: 15.0
-    free_shipping_from: 200.0
+    currency: DKK
+    shipping_to_pl: 110.0
+    free_shipping_from: 1500.0
     enabled: true
     rate_limit_rps: 0.5
     cooldown_hours: 12.0
@@ -633,9 +633,9 @@ stores:
     name: "Rezet Store — Sale (DK/UE)"
     url: "https://www.rezetstore.com"
     connector: shopify
-    currency: EUR
-    shipping_to_pl: 12.0
-    free_shipping_from: 200.0
+    currency: DKK
+    shipping_to_pl: 110.0
+    free_shipping_from: 1500.0
     enabled: true
     rate_limit_rps: 0.5
     cooldown_hours: 12.0
@@ -663,9 +663,9 @@ stores:
     name: "Storm Copenhagen — Sale (DK/UE)"
     url: "https://www.stormfashion.dk"
     connector: shopify
-    currency: EUR
-    shipping_to_pl: 15.0
-    free_shipping_from: 300.0
+    currency: DKK
+    shipping_to_pl: 110.0
+    free_shipping_from: 1500.0
     enabled: true
     rate_limit_rps: 0.5
     cooldown_hours: 12.0
@@ -678,9 +678,9 @@ stores:
     name: "Très Bien — Sale (SE/UE)"
     url: "https://www.tres-bien.com"
     connector: shopify
-    currency: EUR
-    shipping_to_pl: 15.0
-    free_shipping_from: 250.0
+    currency: SEK
+    shipping_to_pl: 160.0
+    free_shipping_from: 2500.0
     enabled: true
     rate_limit_rps: 0.5
     cooldown_hours: 12.0
@@ -933,9 +933,9 @@ stores:
     name: "Stress95 — Sale (NO/UE)"
     url: "https://stress95.com"
     connector: shopify
-    currency: EUR
-    shipping_to_pl: 15.0
-    free_shipping_from: 250.0
+    currency: NOK
+    shipping_to_pl: 160.0
+    free_shipping_from: 2500.0
     enabled: true
     rate_limit_rps: 0.5
     cooldown_hours: 12.0
@@ -1071,6 +1071,21 @@ stores:
     currency: EUR
     shipping_to_pl: 10.0
     free_shipping_from: 150.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 2
+
+  - id: caliroots_sale
+    name: Caliroots — Sale (SE/UE)
+    url: https://caliroots.com
+    connector: shopify
+    currency: SEK
+    shipping_to_pl: 150.0
+    free_shipping_from: 1800.0
     enabled: true
     rate_limit_rps: 0.5
     cooldown_hours: 12.0

@@ -30,7 +30,7 @@ class FxCacheStore(Protocol):
 class CurrencyConverter:
     """Konwerter walut EUR/GBP/PLN korzystający z darmowego API NBP i cache SQLite."""
 
-    SUPPORTED_FOREIGN = ("EUR", "GBP")
+    SUPPORTED_FOREIGN = ("EUR", "GBP", "DKK", "SEK", "NOK")
 
     def __init__(
         self,
