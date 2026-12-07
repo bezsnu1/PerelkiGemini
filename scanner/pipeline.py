@@ -120,7 +120,7 @@ class ScannerPipeline:
                     shopify_sem if store.connector == "shopify" else sem,
                     client,
                     store,
-                    post_delay_seconds=1.2 if store.connector == "shopify" else 0.0,
+                    post_delay_seconds=0.8 if store.connector == "shopify" else 0.0,
                 )
                 for store in enabled_stores
             ]

@@ -779,6 +779,276 @@ stores:
       page_limit: 250
       max_pages: 1
 
+  - id: thenextdoor_sale
+    name: "The Next Door — Sale (FR/UE)"
+    url: "https://thenextdoor.fr"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 15.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: milk_store_sale
+    name: "Milk Store — Sale (FR/UE)"
+    url: "https://www.milk-store.com"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 15.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: distance_store_sale
+    name: "Distance — Sale (FR/UE)"
+    url: "https://distance-store.com"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 15.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: specialmilano_sale
+    name: "Special Milano — Sale (IT/UE)"
+    url: "https://specialmilano.com"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 15.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: spectrumstore_sale
+    name: "Spectrum Store — Sale (IT/UE)"
+    url: "https://spectrumstore.com"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 14.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: nugnes1920_sale
+    name: "Nugnes 1920 — Sale (IT/UE)"
+    url: "https://nugnes1920.com"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 15.0
+    free_shipping_from: 300.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: stilladen_sale
+    name: "Stil-Laden — Sale (AT/UE)"
+    url: "https://stil-laden.com"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 12.0
+    free_shipping_from: 180.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: tenuedenimes_sale
+    name: "Tenue de Nîmes — Sale (NL/UE)"
+    url: "https://tenuedenimes.com"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 15.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: fouramsterdam_sale
+    name: "FOUR Amsterdam — Sale (NL/UE)"
+    url: "https://www.fouramsterdam.com"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 15.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: concrete_nl_sale
+    name: "Concrete Amsterdam — Sale (NL/UE)"
+    url: "https://concrete.nl"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 15.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: stress95_sale
+    name: "Stress95 — Sale (NO/UE)"
+    url: "https://stress95.com"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 15.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: alwaysincolour_sale
+    name: "Always in Colour — Sale (UK)"
+    url: "https://alwaysincolour.com"
+    connector: shopify
+    currency: GBP
+    shipping_to_pl: 15.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: outsidersstore_sale
+    name: "Outsiders Store — Sale (UK)"
+    url: "https://www.outsidersstore.com"
+    connector: shopify
+    currency: GBP
+    shipping_to_pl: 15.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: peggsandson_sale
+    name: "Peggs & Son — Sale (UK)"
+    url: "https://www.peggsandson.com"
+    connector: shopify
+    currency: GBP
+    shipping_to_pl: 15.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: welcomeleeds_sale
+    name: "Welcome Skate Store — Sale (UK)"
+    url: "https://welcomeleeds.com"
+    connector: shopify
+    currency: GBP
+    shipping_to_pl: 15.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: boredofsouthsea_sale
+    name: "Bored of Southsea — Sale (UK)"
+    url: "https://www.boredofsouthsea.co.uk"
+    connector: shopify
+    currency: GBP
+    shipping_to_pl: 15.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: focuspocus_sale
+    name: "Focus Skate Store — Sale (UK)"
+    url: "https://focuspocus.co.uk"
+    connector: shopify
+    currency: GBP
+    shipping_to_pl: 15.0
+    free_shipping_from: 200.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
+  - id: couverture_garbstore_sale
+    name: "Couverture & The Garbstore — Sale (UK)"
+    url: "https://www.couvertureandthegarbstore.com"
+    connector: shopify
+    currency: GBP
+    shipping_to_pl: 15.0
+    free_shipping_from: 250.0
+    enabled: true
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+
   # ===========================================================================
   # SKLEPY WYŁĄCZONE DLA GITHUB ACTIONS (403 dla IP Azure, działają lokalnie z PL)
   # ===========================================================================
