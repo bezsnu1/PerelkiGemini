@@ -339,6 +339,7 @@ class StageADetector:
             title=offer.title,
             category=category,
             reference_price_pln=reference_price_pln,
+            description=offer.description,
         )
         vinted_mid_pln = (local_val.estimated_vinted_min_pln + local_val.estimated_vinted_max_pln) / 2.0
         prelim_multiplier = round(vinted_mid_pln / total_cost_pln, 2) if total_cost_pln > 0 else 0.0
@@ -473,10 +474,11 @@ class StageADetector:
                     candidates.append(candidate)
 
             if record_history:
-                price_pln = self._currency.to_pln(offer.price, offer.currency)
+                _, hist_price, hist_orig = self.extract_liquid_offer_data(offer, offer.category)
+                price_pln = self._currency.to_pln(hist_price, offer.currency)
                 orig_pln = (
-                    self._currency.to_pln(offer.original_price, offer.currency)
-                    if offer.original_price is not None
+                    self._currency.to_pln(hist_orig, offer.currency)
+                    if hist_orig is not None
                     else None
                 )
                 db.record_price_observation(
@@ -488,7 +490,7 @@ class StageADetector:
                     price_pln=price_pln,
                     original_price_pln=orig_pln,
                     currency=offer.currency,
-                    raw_price=offer.price,
+                    raw_price=hist_price,
                     commit=False,
                 )
 
@@ -553,11 +555,11 @@ class StageADetector:
                 continue
 
             old_price_pln = self._currency.to_pln(eff_orig, offer.currency)
-            if old_price_pln <= price_pln * 1.05 or old_price_pln > price_pln * 4.0:
+            if old_price_pln <= price_pln * 1.05 or old_price_pln > price_pln * 5.0:
                 continue
 
             discount_pct = round(((old_price_pln - price_pln) / old_price_pln) * 100.0, 0)
-            if discount_pct < min_discount_pct or discount_pct > 75.0:
+            if discount_pct < min_discount_pct or discount_pct > 80.0:
                 continue
 
             group = "footwear" if self._size_normalizer.is_footwear(category) else "apparel"

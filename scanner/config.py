@@ -117,6 +117,7 @@ class ValuationRange(BaseModel):
 class ModelValuationRule(BaseModel):
     brand: str
     keywords: list[str]
+    categories: list[str] = Field(default_factory=list)
     min_pln: float = Field(ge=0.0)
     max_pln: float = Field(ge=0.0)
     sell_speed: str = "medium"

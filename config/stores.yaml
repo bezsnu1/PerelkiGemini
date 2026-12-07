@@ -1,5 +1,6 @@
-# Zweryfikowane sklepy PL i UE/UK dla skanera PerelkiGemini (67 aktywnych źródeł).
-# - Polskie sklepy (22 źródła): 100% PLN, tania i szybka wysyłka krajowa (buty + odzież).
+# Zweryfikowane sklepy PL i UE/UK dla skanera PerelkiGemini (84 aktywne źródła).
+# - Europejskie mega-outlety off-price (12 źródeł: PickSport, SportSpar, Outlet46): głębokie przeceny -50% do -85%, tania wysyłka do PL.
+# - Polskie sklepy i wyprzedaże (27 źródeł): 100% PLN, tania i szybka wysyłka krajowa (buty + odzież).
 # - Butiki Shopify UE/UK/PL (45 sklepów): pełne warianty rozmiarów i SKU w jednym JSON;
 #   skanowane sekwencyjnie z przerwą, aby unikać współdzielonego limitu 429 Shopify.
 #
@@ -8,8 +9,488 @@
 
 stores:
   # ===========================================================================
+  # EUROPEJSKIE MEGA-OUTLETY OFF-PRICE (PickSport / SportSpar / Outlet46, EUR)
+  # ===========================================================================
+
+  - id: picksport_70_90
+    name: "PickSport — Outlet 70-90% (DE/UE)"
+    url: "https://www.picksport.de/pl/70-90?manufacturer=0192dd21e8e1705ebb7991665f04de04|0192dd2db02e7136a185a753310a1a23|0192dd247f1c70b19e6781e66924538f|0192dd21eb1c701ab9a676f38b74f0ce|0192dd3814e2708599ff94afd451cefb"
+    connector: html
+    currency: EUR
+    shipping_to_pl: 5.99
+    free_shipping_from: null
+    enabled: true
+    rate_limit_rps: 2.0
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 4
+      page_param: "p"
+      selectors:
+        product_card: "div.product-box"
+        title: "a.product-name"
+        brand: ".product-manufacturer-text"
+        price: ".product-detail-price"
+        original_price: ".product-detail-list-price-wrapper del"
+        url: "a.product-name"
+        image: "img.product-image"
+        image_attr: "data-src"
+        description: "p.product-description"
+      detail_sizes:
+        selector: ".product-detail-configurator select option:not([title])"
+        exclude_substrings: ["niedostępne", "niedostepne", "wybierz"]
+        max_fetches: 45
+        max_raw_price: 65.0
+        min_discount_pct: 40.0
+        skip_title_substrings: ["dzieci", "dziewcz", "chłopi", "chlopi", "junior", "skarpety", "torba", "plecak", "czapka", "klapki", "ręcznik", "recznik", "piłka", "pilka", "korki", "halow", "halów"]
+
+  - id: picksport_50_70
+    name: "PickSport — Outlet 50-70% (DE/UE)"
+    url: "https://www.picksport.de/pl/50-70?manufacturer=0192dd21e8e1705ebb7991665f04de04|0192dd2db02e7136a185a753310a1a23|0192dd247f1c70b19e6781e66924538f|0192dd21eb1c701ab9a676f38b74f0ce|0192dd3814e2708599ff94afd451cefb"
+    connector: html
+    currency: EUR
+    shipping_to_pl: 5.99
+    free_shipping_from: null
+    enabled: true
+    rate_limit_rps: 2.0
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 6
+      page_param: "p"
+      selectors:
+        product_card: "div.product-box"
+        title: "a.product-name"
+        brand: ".product-manufacturer-text"
+        price: ".product-detail-price"
+        original_price: ".product-detail-list-price-wrapper del"
+        url: "a.product-name"
+        image: "img.product-image"
+        image_attr: "data-src"
+        description: "p.product-description"
+      detail_sizes:
+        selector: ".product-detail-configurator select option:not([title])"
+        exclude_substrings: ["niedostępne", "niedostepne", "wybierz"]
+        max_fetches: 28
+        max_raw_price: 55.0
+        min_discount_pct: 50.0
+        skip_title_substrings: ["dzieci", "dziewcz", "chłopi", "chlopi", "junior", "skarpety", "torba", "plecak", "czapka", "klapki", "ręcznik", "recznik", "piłka", "pilka", "korki", "halow", "halów"]
+
+  - id: picksport_bestseller
+    name: "PickSport — Bestsellery (DE/UE)"
+    url: "https://www.picksport.de/pl/bestseller"
+    connector: html
+    currency: EUR
+    shipping_to_pl: 5.99
+    free_shipping_from: null
+    enabled: true
+    rate_limit_rps: 2.0
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 2
+      page_param: "p"
+      selectors:
+        product_card: "div.product-box"
+        title: "a.product-name"
+        brand: ".product-manufacturer-text"
+        price: ".product-detail-price"
+        original_price: ".product-detail-list-price-wrapper del"
+        url: "a.product-name"
+        image: "img.product-image"
+        image_attr: "data-src"
+        description: "p.product-description"
+      detail_sizes:
+        selector: ".product-detail-configurator select option:not([title])"
+        exclude_substrings: ["niedostępne", "niedostepne", "wybierz"]
+        max_fetches: 20
+        max_raw_price: 55.0
+        min_discount_pct: 45.0
+        brand_hints: ["adidas", "nike", "jordan", "puma", "new balance", "asics", "salomon", "north face", "carhartt", "patagonia", "ralph", "stussy", "stüssy"]
+        skip_title_substrings: ["dzieci", "dziewcz", "chłopi", "chlopi", "junior", "skarpety", "torba", "plecak", "czapka", "klapki", "ręcznik", "recznik", "piłka", "pilka", "korki", "halow", "halów"]
+
+  - id: sportspar_outlet
+    name: "SportSpar — Outlet (DE/UE)"
+    url: "https://www.sportspar.de/outlet"
+    connector: html
+    currency: EUR
+    shipping_to_pl: 5.0
+    free_shipping_from: 100.0
+    enabled: true
+    rate_limit_rps: 2.0
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 4
+      page_param: "p"
+      selectors:
+        product_card: "div.product--box"
+        title: "a.product--title"
+        title_attr: "title"
+        brand: "a.product--supliername"
+        price: ".price--default"
+        original_price: ".price--pseudo del"
+        url: "a.product--title"
+        image: "img.image--media-product"
+        image_attr: "srcset"
+        image_srcset_pick: "last"
+      detail_sizes:
+        selector: "label.option--label:not(.is--disabled)"
+        exclude_substrings: ["ausverkauft", "nicht verfügbar", "sold out"]
+        max_fetches: 24
+        max_raw_price: 55.0
+        min_discount_pct: 45.0
+        brand_hints: ["adidas", "nike", "jordan", "puma", "new balance", "asics", "salomon", "north face", "carhartt", "patagonia", "ralph", "stussy", "stüssy"]
+        skip_title_substrings: ["kinder", "mädchen", "jungen", "handtuch", "towel", "socken", "stutzen", "radlerhose", "baselayer", "markierungsleibchen", "boxershorts", "unterhose", "badeschlappen", "mütze", "bucket hat", "tasche", "rucksack", "handschuhe", "hallenschuhe", "fußballschuhe"]
+
+  - id: sportspar_adidas
+    name: "SportSpar — adidas Outlet (DE/UE)"
+    url: "https://www.sportspar.de/marken/adidas"
+    connector: html
+    currency: EUR
+    shipping_to_pl: 5.0
+    free_shipping_from: 100.0
+    enabled: true
+    rate_limit_rps: 2.0
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 4
+      page_param: "p"
+      selectors:
+        product_card: "div.product--box"
+        title: "a.product--title"
+        title_attr: "title"
+        brand: "a.product--supliername"
+        price: ".price--default"
+        original_price: ".price--pseudo del"
+        url: "a.product--title"
+        image: "img.image--media-product"
+        image_attr: "srcset"
+        image_srcset_pick: "last"
+      detail_sizes:
+        selector: "label.option--label:not(.is--disabled)"
+        exclude_substrings: ["ausverkauft", "nicht verfügbar", "sold out"]
+        max_fetches: 24
+        max_raw_price: 55.0
+        min_discount_pct: 45.0
+        skip_title_substrings: ["kinder", "mädchen", "jungen", "handtuch", "towel", "socken", "stutzen", "radlerhose", "baselayer", "markierungsleibchen", "boxershorts", "unterhose", "badeschlappen", "mütze", "bucket hat", "tasche", "rucksack", "handschuhe", "hallenschuhe", "fußballschuhe"]
+
+  - id: sportspar_nike
+    name: "SportSpar — Nike Outlet (DE/UE)"
+    url: "https://www.sportspar.de/marken/nike"
+    connector: html
+    currency: EUR
+    shipping_to_pl: 5.0
+    free_shipping_from: 100.0
+    enabled: true
+    rate_limit_rps: 2.0
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 2
+      page_param: "p"
+      selectors:
+        product_card: "div.product--box"
+        title: "a.product--title"
+        title_attr: "title"
+        brand: "a.product--supliername"
+        price: ".price--default"
+        original_price: ".price--pseudo del"
+        url: "a.product--title"
+        image: "img.image--media-product"
+        image_attr: "srcset"
+        image_srcset_pick: "last"
+      detail_sizes:
+        selector: "label.option--label:not(.is--disabled)"
+        exclude_substrings: ["ausverkauft", "nicht verfügbar", "sold out"]
+        max_fetches: 20
+        max_raw_price: 60.0
+        min_discount_pct: 40.0
+        skip_title_substrings: ["kinder", "mädchen", "jungen", "handtuch", "towel", "socken", "stutzen", "radlerhose", "baselayer", "markierungsleibchen", "boxershorts", "unterhose", "badeschlappen", "mütze", "bucket hat", "tasche", "rucksack", "handschuhe", "hallenschuhe", "fußballschuhe"]
+
+  - id: sportspar_puma
+    name: "SportSpar — Puma Outlet (DE/UE)"
+    url: "https://www.sportspar.de/marken/puma"
+    connector: html
+    currency: EUR
+    shipping_to_pl: 5.0
+    free_shipping_from: 100.0
+    enabled: true
+    rate_limit_rps: 2.0
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 3
+      page_param: "p"
+      selectors:
+        product_card: "div.product--box"
+        title: "a.product--title"
+        title_attr: "title"
+        brand: "a.product--supliername"
+        price: ".price--default"
+        original_price: ".price--pseudo del"
+        url: "a.product--title"
+        image: "img.image--media-product"
+        image_attr: "srcset"
+        image_srcset_pick: "last"
+      detail_sizes:
+        selector: "label.option--label:not(.is--disabled)"
+        exclude_substrings: ["ausverkauft", "nicht verfügbar", "sold out"]
+        max_fetches: 22
+        max_raw_price: 55.0
+        min_discount_pct: 45.0
+        skip_title_substrings: ["kinder", "mädchen", "jungen", "handtuch", "towel", "socken", "stutzen", "radlerhose", "baselayer", "markierungsleibchen", "boxershorts", "unterhose", "badeschlappen", "mütze", "bucket hat", "tasche", "rucksack", "handschuhe", "hallenschuhe", "fußballschuhe"]
+
+  - id: sportspar_asics
+    name: "SportSpar — Asics Outlet (DE/UE)"
+    url: "https://www.sportspar.de/marken/asics"
+    connector: html
+    currency: EUR
+    shipping_to_pl: 5.0
+    free_shipping_from: 100.0
+    enabled: true
+    rate_limit_rps: 2.0
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 2
+      page_param: "p"
+      selectors:
+        product_card: "div.product--box"
+        title: "a.product--title"
+        title_attr: "title"
+        brand: "a.product--supliername"
+        price: ".price--default"
+        original_price: ".price--pseudo del"
+        url: "a.product--title"
+        image: "img.image--media-product"
+        image_attr: "srcset"
+        image_srcset_pick: "last"
+      detail_sizes:
+        selector: "label.option--label:not(.is--disabled)"
+        exclude_substrings: ["ausverkauft", "nicht verfügbar", "sold out"]
+        max_fetches: 20
+        max_raw_price: 60.0
+        min_discount_pct: 40.0
+        skip_title_substrings: ["kinder", "mädchen", "jungen", "handtuch", "socken", "stutzen", "hallenschuhe", "fußballschuhe"]
+
+  - id: sportspar_salomon
+    name: "SportSpar — Salomon Outlet (DE/UE)"
+    url: "https://www.sportspar.de/marken/salomon"
+    connector: html
+    currency: EUR
+    shipping_to_pl: 5.0
+    free_shipping_from: 100.0
+    enabled: true
+    rate_limit_rps: 2.0
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 2
+      page_param: "p"
+      selectors:
+        product_card: "div.product--box"
+        title: "a.product--title"
+        title_attr: "title"
+        brand: "a.product--supliername"
+        price: ".price--default"
+        original_price: ".price--pseudo del"
+        url: "a.product--title"
+        image: "img.image--media-product"
+        image_attr: "srcset"
+        image_srcset_pick: "last"
+      detail_sizes:
+        selector: "label.option--label:not(.is--disabled)"
+        exclude_substrings: ["ausverkauft", "nicht verfügbar", "sold out"]
+        max_fetches: 20
+        max_raw_price: 65.0
+        min_discount_pct: 40.0
+        skip_title_substrings: ["kinder", "mädchen", "jungen", "socken", "mütze", "rucksack", "tasche"]
+
+  - id: outlet46_adidas
+    name: "Outlet46 — adidas (DE/UE)"
+    url: "https://www.outlet46.de/marken-online-outlet/adidas-im-outlet/"
+    connector: html
+    currency: EUR
+    shipping_to_pl: 16.99
+    free_shipping_from: null
+    enabled: true
+    rate_limit_rps: 1.0
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 3
+      page_param: "page"
+      selectors:
+        product_card: "div.cat-item"
+        title: "a.product-list"
+        title_attr: "title"
+        price: ".cat-card-price span.outlet-green"
+        original_price: ".cat-card-price span.cat-rrp-price"
+        url: "a.product-list"
+        image: "picture img"
+        image_attr: "data-src"
+        sizes: "span.availsize"
+
+  - id: outlet46_nike
+    name: "Outlet46 — Nike (DE/UE)"
+    url: "https://www.outlet46.de/marken-online-outlet/nike-im-outlet/"
+    connector: html
+    currency: EUR
+    shipping_to_pl: 16.99
+    free_shipping_from: null
+    enabled: true
+    rate_limit_rps: 1.0
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 3
+      page_param: "page"
+      selectors:
+        product_card: "div.cat-item"
+        title: "a.product-list"
+        title_attr: "title"
+        price: ".cat-card-price span.outlet-green"
+        original_price: ".cat-card-price span.cat-rrp-price"
+        url: "a.product-list"
+        image: "picture img"
+        image_attr: "data-src"
+        sizes: "span.availsize"
+
+  - id: outlet46_puma
+    name: "Outlet46 — Puma (DE/UE)"
+    url: "https://www.outlet46.de/marken-online-outlet/puma-im-outlet/"
+    connector: html
+    currency: EUR
+    shipping_to_pl: 16.99
+    free_shipping_from: null
+    enabled: true
+    rate_limit_rps: 1.0
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 3
+      page_param: "page"
+      selectors:
+        product_card: "div.cat-item"
+        title: "a.product-list"
+        title_attr: "title"
+        price: ".cat-card-price span.outlet-green"
+        original_price: ".cat-card-price span.cat-rrp-price"
+        url: "a.product-list"
+        image: "picture img"
+        image_attr: "data-src"
+        sizes: "span.availsize"
+
+  # ===========================================================================
   # POLSKIE SKLEPY — Z ROZMIARAMI NA LISTINGU (PLN)
   # ===========================================================================
+
+  - id: runcolors_wyprzedaz
+    name: "RunColors — Wyprzedaż"
+    url: "https://runcolors.pl/wyprzedaz"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 15.0
+    free_shipping_from: 300.0
+    enabled: true
+    rate_limit_rps: 0.8
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 4
+      selectors:
+        product_card: "div.product[data-product_id]"
+        title: "a.product__name"
+        price: ".product__prices strong.price"
+        original_price: ".product__prices del"
+        url: "a.product__name"
+        image: "a.product__icon img"
+        image_attr: "src"
+        sizes: ".product__sizes span.product__size"
+        next_page: "a.pagination__button.--next"
+
+  - id: supersklep_wyprzedaz
+    name: "Supersklep — Wyprzedaż"
+    url: "https://supersklep.pl/wyprzedaz/sort-5d"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 14.90
+    free_shipping_from: 249.0
+    enabled: true
+    rate_limit_rps: 0.4
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 1
+      selectors:
+        product_card: "li.product-box"
+        title: "a.cvn-product"
+        title_attr: "data-name"
+        brand: "a.cvn-product"
+        brand_attr: "data-brand"
+        price: "p.price span.new"
+        original_price: "p.price del"
+        url: "a.cvn-product"
+        image: "div.images img"
+        image_attr: "src"
+        sizes: "div.variants"
+        sizes_strip_prefix: "Dostępne rozmiary:"
+        sizes_delimiter: ";"
+
+  - id: rgol_odziez_lifestyle
+    name: "R-GOL — Wyprzedaż Odzież Lifestyle"
+    url: "https://www.r-gol.com/wyprzedaz-odziezy-lifestyle"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 12.99
+    free_shipping_from: 299.0
+    enabled: true
+    rate_limit_rps: 0.8
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 4
+      page_param: "page"
+      selectors:
+        product_card: "a.product-item"
+        title: ".product-item__product-name"
+        price: ".current-price .price-number"
+        original_price: ".catalog-price__number"
+        image: "img.img-fluid"
+        image_attr: "src"
+
+  - id: rgol_buty_lifestyle
+    name: "R-GOL — Wyprzedaż Buty Lifestyle"
+    url: "https://www.r-gol.com/wyprzedaz-butow-lifestyle"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 12.99
+    free_shipping_from: 299.0
+    enabled: true
+    rate_limit_rps: 0.8
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 4
+      page_param: "page"
+      selectors:
+        product_card: "a.product-item"
+        title: ".product-item__product-name"
+        price: ".current-price .price-number"
+        original_price: ".catalog-price__number"
+        image: "img.img-fluid"
+        image_attr: "src"
+
+  - id: sportano_wyprzedaz
+    name: "Sportano — Wyprzedaż"
+    url: "https://sportano.pl/sport?wyprzedaze=1"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 14.99
+    free_shipping_from: 150.0
+    enabled: true
+    rate_limit_rps: 0.8
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 4
+      page_param: "p"
+      selectors:
+        product_card: "div.product-card"
+        title: "a.product-card__name"
+        price: ".c-price__current--has-discount, .c-price__current"
+        original_price: ".c-price__current:not(.c-price__current--has-discount)"
+        url: "a.product-card__name"
+        image: "img.product-card__image"
+        image_attr: "src"
 
   - id: miniramp_outlet
     name: "Miniramp — Outlet 50-70%"

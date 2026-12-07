@@ -209,11 +209,15 @@ def infer_category(title: str, raw_category: str | None = None) -> str:
         "loafers",
         "clogs",
         "mules",
+        "schuhe",
+        "turnschuhe",
+        "laufschuhe",
+        "stiefel",
     )
     if any(k in haystack for k in shoes_kw):
         return "shoes"
 
-    shorts_kw = ("shorts", "szorty", "spodenki", "bermuda", "swim trunks")
+    shorts_kw = ("shorts", "szorty", "spodenki", "bermuda", "swim trunks", "kurze hose")
     if any(k in haystack for k in shorts_kw):
         return "shorts"
 
@@ -230,13 +234,22 @@ def infer_category(title: str, raw_category: str | None = None) -> str:
         "dresowe",
         "sweatpants",
         "track pants",
+        "jogginghose",
+        "trainingshose",
+        "sweathose",
+        "sporthose",
+        "hose",
     )
     if any(k in haystack for k in pants_kw):
         return "pants"
 
-    tshirt_strong_kw = ("t-shirt", "tshirt", "koszulka", "jersey", "longsleeve", "long sleeve")
+    tshirt_strong_kw = ("t-shirt", "tshirt", "koszulka", "jersey", "longsleeve", "long sleeve", "trikot")
     if any(k in haystack for k in tshirt_strong_kw):
         return "tshirt"
+
+    hoodie_strong_kw = ("sweatjacke", "kapuzenjacke", "kapuzenpullover")
+    if any(k in haystack for k in hoodie_strong_kw):
+        return "hoodie"
 
     jacket_kw = (
         "jacket",
@@ -259,6 +272,19 @@ def infer_category(title: str, raw_category: str | None = None) -> str:
         "chore",
         "nimbus",
         "torrentshell",
+        "track top",
+        "track jacket",
+        "trainingsjacke",
+        "winterjacke",
+        "bomberjacke",
+        "steppjacke",
+        "softshelljacke",
+        "regenjacke",
+        "fleecejacke",
+        "übergangsjacke",
+        "jacke",
+        "weste",
+        "mantel",
     )
     if any(k in haystack for k in jacket_kw):
         return "jacket"
@@ -270,6 +296,9 @@ def infer_category(title: str, raw_category: str | None = None) -> str:
         "sweatshirt",
         "crewneck",
         "pullover",
+        "kapuzenpullover",
+        "sweatjacke",
+        "kapuzenjacke",
         "zip-up",
         "full zip",
         "half zip",

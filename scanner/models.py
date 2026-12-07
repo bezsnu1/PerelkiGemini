@@ -188,6 +188,8 @@ class EvaluatedDeal(BaseModel):
     @property
     def should_notify(self) -> bool:
         if self.candidate.deal_type == DealType.PRICE_ERROR:
+            if self.candidate.category in {"tshirt", "shorts", "other"} and self.evaluation.verdict == "SKIP":
+                return False
             return True
         return self.evaluation.verdict != "SKIP"
 

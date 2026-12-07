@@ -136,8 +136,65 @@ blacklist:
     - "lanki"
     - "halówk"
     - "halowk"
+    - "buty halowe"
+    - "buty piłkarskie"
+    - "buty pilkarskie"
+    - "fußballschuhe"
+    - "fussballschuhe"
+    - "hallenschuhe"
+    - "stollenschuhe"
     - "fg/ag"
     - "turfy"
+    - "ręcznik"
+    - "recznik"
+    - "handtuch"
+    - "towel"
+    - "stutzen"
+    - "getry"
+    - "nagolennik"
+    - "schienbeinschoner"
+    - "markierungsleibchen"
+    - "badeschlappen"
+    - "badelatschen"
+    - "unterhose"
+    - "boxershorts"
+    - "radlerhose"
+    - "baselayer"
+    - "kompresyjn"
+    - "strumpfhose"
+    - "leggins"
+    - "legging"
+    - "bramkarsk"
+    - "gk jsy"
+    - "goalkeeper"
+    - "torwarttrikot"
+    - "mütze"
+    - "mutze"
+    - "kappe"
+    - "kapelusz"
+    - "fedora"
+    - "handschuhe"
+    - "torwart"
+    - "rękawice"
+    - "rekawice"
+    - "sporttasche"
+    - "turnbeutel"
+    - "rucksack"
+    - "umhängetasche"
+    - "butorolki"
+    - "heelys"
+    - "matchball"
+    - "spielball"
+    - "trainingsball"
+    - "pro ball"
+    - "kask "
+    - "kask narciarski"
+    - "termos"
+    - "golf-schuhe"
+    - "golfschuhe"
+    - "golf shoe"
+    - "buty golfowe"
+    - "buty do golfa"
 
   # Tokeny dziecięce / niemowlęce (dopasowywane na granicach słów, aby uniknąć fałszywych trafień)
   kids_tokens:
@@ -182,6 +239,16 @@ blacklist:
     - "mlodziez"
     - "jr"
     - "maluch"
+    - "kinder"
+    - "kind"
+    - "mädchen"
+    - "madchen"
+    - "jungen"
+    - "junge"
+    - "boys"
+    - "girls"
+    - "małych dzieci"
+    - "malych dzieci"
 
 sizes:
   footwear_eu_min: 38.0
@@ -195,7 +262,7 @@ sizes:
 
 detection:
   price_error_history_drop_pct: 65.0
-  mega_deal_discount_pct: 65.0
+  mega_deal_discount_pct: 60.0
   min_resale_multiplier: 1.5
   min_profit_pln: 50.0
   # Maksymalna cena produktu po promocji w PLN (oferty powyżej limitu są odrzucane w Etapie A)
@@ -204,18 +271,18 @@ detection:
     apparel: 150.0
   hard_price_thresholds_pln:
     sneakers: 120.0
-    shoes: 120.0
-    jacket: 80.0
-    hoodie: 80.0
-    sweater: 80.0
-    pants: 70.0
-    shorts: 50.0
-    tshirt: 40.0
+    shoes: 110.0
+    jacket: 65.0
+    hoodie: 60.0
+    sweater: 60.0
+    pants: 45.0
+    shorts: 25.0
+    tshirt: 20.0
 
 ai:
   enabled: true
   batch_size: 8
-  max_ai_batches_per_run: 10
+  max_ai_batches_per_run: 12
   cache_ttl_days: 7
   price_bucket_pln: 10
   timeout_seconds: 30.0

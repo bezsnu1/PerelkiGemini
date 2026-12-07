@@ -516,3 +516,76 @@ def test_multi_price_variants_only_list_sizes_at_deal_price(
     assert len(cands) == 1
     assert cands[0].available_sizes == ["M"]
     assert cands[0].price_pln == 140.0
+
+
+def test_picksport_adidas_figc_originals_is_detected_as_mega_deal_with_originals_valuation(
+    rules_config: RulesConfig,
+    offline_currency: CurrencyConverter,
+    local_valuator: LocalValuator,
+    db: ScannerDatabase,
+) -> None:
+    detector = _make_detector(rules_config, offline_currency, local_valuator)
+    picksport = StoreConfig(
+        id="picksport_70_90",
+        name="PickSport — Outlet 70-90% (DE/UE)",
+        url="https://www.picksport.de/pl/70-90",
+        connector="html",
+        currency="EUR",
+        shipping_to_pl=5.99,
+    )
+    offer = ProductOffer(
+        store_id=picksport.id,
+        store_name=picksport.name,
+        product_id="figc-jy9630",
+        brand="ADIDAS",
+        title="MĘSKA BLUZA TRENINGOWA ADIDAS FIGC AERO NIEBIESKA (JY9630)",
+        category="hoodie",
+        price=29.99,
+        original_price=100.0,
+        currency="EUR",
+        url="https://www.picksport.de/pl/meska-bluza-treningowa-adidas-figc-aero-niebieska-jy9630",
+        image_url="https://www.picksport.de/media/jy9630.webp",
+        description="Model należy do kolekcji adidas Originals Italy OG z herbem FIGC i logo adidas Trefoil.",
+        variants=[
+            ProductVariant(raw_size="S", in_stock=True, price=29.99, compare_at_price=100.0),
+            ProductVariant(raw_size="L", in_stock=True, price=29.99, compare_at_price=100.0),
+            ProductVariant(raw_size="XL", in_stock=True, price=29.99, compare_at_price=100.0),
+        ],
+    )
+    cands = detector.process_store_offers(store=picksport, offers=[offer], db=db, record_history=False)
+    assert len(cands) == 1
+    cand = cands[0]
+    assert cand.deal_type == DealType.MEGA_DEAL
+    assert cand.extracted_sku == "JY9630"
+    assert cand.available_sizes == ["S", "L", "XL"]
+    assert cand.discount_pct >= 69.0
+    assert cand.local_valuation.estimated_vinted_min_pln >= 250.0
+    assert cand.prelim_multiplier >= 1.9
+
+    # T-shirt adidas Originals NIE może dostać wyceny bluzy/kurtki Originals (reguła ograniczona kategoriami)
+    tee_val = local_valuator.estimate(
+        brand="adidas",
+        title="ADIDAS FIGC OG T-SHIRT KRYSZTAŁOWA BIEL (KC6611)",
+        category="tshirt",
+        description="Z herbem FIGC i logo adidas Trefoil.",
+    )
+    assert tee_val.estimated_vinted_max_pln < 220.0
+
+
+def test_german_outlet_categories_and_blacklist(
+    rules_config: RulesConfig,
+    offline_currency: CurrencyConverter,
+    local_valuator: LocalValuator,
+) -> None:
+    from scanner.connectors.base import infer_category
+
+    assert infer_category("adidas Essentials 3-Streifen ClimaWarm Herren Winterjacke JY3014") == "jacket"
+    assert infer_category("Manchester City PUMA Herren Trainingshose mit Taschen 782011-15") == "pants"
+    assert infer_category("PUMA PUMATECH Full-Zip Herren Kapuzen Sweatjacke 692185-01") == "hoodie"
+    assert infer_category("adidas Laufschuhe Herren Schwarz") == "shoes"
+
+    detector = _make_detector(rules_config, offline_currency, local_valuator)
+    assert detector.is_blacklisted("adidas Towel Unisex Handtuch 1 x 0,5 m IA7057")[0] is True
+    assert detector.is_blacklisted("PUMA PWRTRAIN Kinder Trainingsjacke 528949-01")[0] is True
+    assert detector.is_blacklisted("PUMA LIGA Baselayer Short Tight Herren Radlerhose")[0] is True
+    assert detector.is_blacklisted("MĘSKA BLUZA TRENINGOWA ADIDAS FIGC AERO NIEBIESKA (JY9630)")[0] is False

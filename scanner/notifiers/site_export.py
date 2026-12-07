@@ -77,10 +77,10 @@ def _sanitize_item(item: dict[str, Any]) -> dict[str, Any] | None:
     clean_item["region"] = str(item.get("region") or default_region)
 
     old_val = item.get("old_price_pln")
-    # Na stronie publicznej pokazujemy wyłącznie wiarygodne przekreślone ceny (do 4x / max -75%)
+    # Na stronie publicznej pokazujemy wyłącznie wiarygodne przekreślone ceny (do 5x / max -80%)
     if old_val is not None:
         old_f = float(old_val)
-        if price_pln * 1.05 < old_f <= price_pln * 4.0:
+        if price_pln * 1.05 < old_f <= price_pln * 5.0:
             clean_item["old_price_pln"] = round(old_f, 2)
             clean_item["discount_pct"] = round(((old_f - price_pln) / old_f) * 100.0, 0)
         else:

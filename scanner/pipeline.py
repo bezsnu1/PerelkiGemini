@@ -219,6 +219,44 @@ class ScannerPipeline:
             summary.duration_seconds = round(time.monotonic() - started, 2)
             return summary, []
 
+        # Globalne sortowanie i deduplikacja kandydatów między podstronami tego samego sklepu
+        # (np. picksport_70_90 i picksport_bestseller albo sportspar_outlet i sportspar_puma),
+        # żeby najmocniejsze okazje (najwyższy realny zysk PLN i kluczowe kategorie) trafiały do AI pierwsze.
+        deal_priority = {
+            "PRICE_ERROR": 0,
+            "MEGA_DEAL": 1,
+            "RESALE_CANDIDATE": 2,
+        }
+        core_categories = {"sneakers", "shoes", "jacket", "hoodie", "sweater", "pants"}
+
+        def _cand_profit(c: CandidateDeal) -> float:
+            lv = c.local_valuation
+            return ((lv.estimated_vinted_min_pln + lv.estimated_vinted_max_pln) / 2.0) - c.total_cost_pln
+
+        all_candidates.sort(
+            key=lambda c: (
+                deal_priority.get(c.deal_type.value, 9),
+                0 if c.category in core_categories else 1,
+                -_cand_profit(c),
+                -c.prelim_multiplier,
+                -c.discount_pct,
+            )
+        )
+        deduped_candidates: list[CandidateDeal] = []
+        seen_domain_keys: set[tuple[str, str]] = set()
+        seen_urls: set[str] = set()
+        for cand in all_candidates:
+            host = cand.offer.url.split("://", 1)[-1].split("/", 1)[0].lower()
+            norm_url = cand.offer.url.split("?", 1)[0].rstrip("/").lower()
+            dom_key = (host, cand.product_key)
+            if norm_url in seen_urls or dom_key in seen_domain_keys:
+                continue
+            seen_urls.add(norm_url)
+            seen_domain_keys.add(dom_key)
+            deduped_candidates.append(cand)
+        all_candidates = deduped_candidates
+        summary.candidates_stage_a = len(all_candidates)
+
         # 3. Etap B: weryfikacja i wycena przez darmowe AI (z cache i fallbackiem)
         evaluated = await self._ai.evaluate_candidates(
             all_candidates,
@@ -229,7 +267,18 @@ class ScannerPipeline:
         summary.ai_evaluated = len(evaluated)
         summary.ai_providers_used = list(self._ai.providers_used)
 
-        # 4. Bramka werdyktu, deduplikacja 7d, bezpiecznik per sklep i wysyłka na Telegram
+        # 4. Bramka werdyktu, sortowanie wg jakości (BUY i najwyższy zysk PLN najpierw),
+        # deduplikacja 7d, bezpiecznik per sklep i wysyłka na Telegram
+        verdict_rank = {"BUY": 0, "MAYBE": 1, "SKIP": 2}
+        evaluated.sort(
+            key=lambda d: (
+                verdict_rank.get(d.evaluation.verdict, 9),
+                deal_priority.get(d.candidate.deal_type.value, 9),
+                0 if d.candidate.category in core_categories else 1,
+                -d.estimated_profit_pln,
+                -d.return_multiplier,
+            )
+        )
         max_per_store = self._config.rules.scanner.max_alerts_per_store_per_run
         sent_per_store: dict[str, int] = {}
         notified_deals: list[EvaluatedDeal] = []

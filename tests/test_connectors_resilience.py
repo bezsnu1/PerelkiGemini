@@ -242,3 +242,150 @@ async def test_html_connector_supports_sku_attr_and_sizes_delimiter() -> None:
         assert offer.price == 299.99
         assert offer.original_price == 519.99
         assert [v.raw_size for v in offer.variants] == ["42", "42.5", "43"]
+
+
+@pytest.mark.asyncio
+async def test_html_connector_page_param_title_attr_and_detail_sizes() -> None:
+    requested_urls: list[str] = []
+
+    page1_html = """
+    <div class="product-box" data-product-id="p1">
+      <a class="product-name" href="/pl/adidas-figc-jy9630" title="MĘSKA BLUZA TRENINGOWA ADIDAS FIGC AERO NIEBIESKA (JY9630)">MĘSKA BLUZA...</a>
+      <span class="product-manufacturer-text">ADIDAS</span>
+      <p class="product-description">Model należy do kolekcji adidas Originals Italy OG z logo adidas Trefoil.</p>
+      <p class="product-detail-price">29,<span class="price-fraction">99</span></p>
+      <div class="product-detail-list-price-wrapper">zamiast <del>100,00 €</del></div>
+      <img class="product-image" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="https://img.example/jy9630.webp" />
+    </div>
+    """
+    page2_html = """
+    <div class="product-box" data-product-id="p2">
+      <a class="product-name" href="/pl/adidas-soldout" title="MĘSKA KURTKA ADIDAS SOLDOUT (AB1234)">MĘSKA KURTKA...</a>
+      <span class="product-manufacturer-text">ADIDAS</span>
+      <p class="product-detail-price">24,99</p>
+      <div class="product-detail-list-price-wrapper">zamiast <del>90,00 €</del></div>
+    </div>
+    """
+    detail_p1 = """
+    <div class="product-detail-configurator">
+      <select>
+        <option title="Ta opcja jest obecnie niedostępna.">XS (Niedostępne)</option>
+        <option>S</option>
+        <option title="Ta opcja jest obecnie niedostępna.">M (Niedostępne)</option>
+        <option selected="selected">L</option>
+        <option>XL</option>
+      </select>
+    </div>
+    """
+    detail_p2 = """
+    <div class="product-detail-configurator">
+      <select>
+        <option title="Ta opcja jest obecnie niedostępna.">M (Niedostępne)</option>
+      </select>
+    </div>
+    """
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        requested_urls.append(url)
+        if "/pl/70-90" in url and "p=2" in url:
+            return httpx.Response(200, text=page2_html)
+        if "/pl/70-90" in url and "p=3" in url:
+            return httpx.Response(200, text=page2_html)  # duplikat -> stop paginacji
+        if "/pl/70-90" in url:
+            return httpx.Response(200, text=page1_html)
+        if "/pl/adidas-figc-jy9630" in url:
+            return httpx.Response(200, text=detail_p1)
+        if "/pl/adidas-soldout" in url:
+            return httpx.Response(200, text=detail_p2)
+        return httpx.Response(404)
+
+    store = StoreConfig(
+        id="picksport_test",
+        name="PickSport Test",
+        url="https://www.picksport.de/pl/70-90?manufacturer=adidas",
+        connector="html",
+        currency="EUR",
+        shipping_to_pl=5.99,
+        rate_limit_rps=50.0,
+        extra={
+            "max_pages": 4,
+            "page_param": "p",
+            "selectors": {
+                "product_card": "div.product-box",
+                "title": "a.product-name",
+                "title_attr": "title",
+                "brand": ".product-manufacturer-text",
+                "price": ".product-detail-price",
+                "original_price": ".product-detail-list-price-wrapper del",
+                "url": "a.product-name",
+                "image": "img.product-image",
+                "image_attr": "data-src",
+                "description": "p.product-description",
+            },
+            "detail_sizes": {
+                "selector": ".product-detail-configurator select option:not([title])",
+                "exclude_substrings": ["niedostępne", "wybierz"],
+                "max_fetches": 5,
+                "max_raw_price": 50.0,
+                "min_discount_pct": 40.0,
+            },
+        },
+    )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        connector = HtmlConnector(store, client)
+        res = await connector.fetch_offers()
+        assert len(res.offers) == 2
+        figc = next(o for o in res.offers if "JY9630" in o.title)
+        assert figc.price == 29.99
+        assert figc.original_price == 100.0
+        assert figc.image_url == "https://img.example/jy9630.webp"
+        assert figc.description and "adidas Originals Italy OG" in figc.description
+        assert [v.raw_size for v in figc.variants if v.in_stock] == ["S", "L", "XL"]
+
+        soldout = next(o for o in res.offers if "AB1234" in o.title)
+        assert [v.raw_size for v in soldout.variants if v.in_stock] == []
+        assert any(v.in_stock is False for v in soldout.variants)
+        # Paginacja zatrzymała się po wykryciu powtórzonej strony 3 (brak p=4)
+        assert not any("p=4" in u for u in requested_urls)
+
+
+@pytest.mark.asyncio
+async def test_html_connector_stops_pagination_cleanly_on_404_after_page_1() -> None:
+    page1_html = """
+    <a class="product-item" href="https://shop.example/p/1">
+      <span class="name">adidas Handball Spezial</span>
+      <span class="price">189,00 zł</span>
+      <span class="old">499,00 zł</span>
+    </a>
+    """
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "page=2" in str(request.url):
+            return httpx.Response(404, text="Not found")
+        return httpx.Response(200, text=page1_html)
+
+    store = StoreConfig(
+        id="rgol_test",
+        name="R-GOL Test",
+        url="https://shop.example/sale",
+        connector="html",
+        currency="PLN",
+        rate_limit_rps=50.0,
+        extra={
+            "max_pages": 3,
+            "page_param": "page",
+            "selectors": {
+                "product_card": "a.product-item",
+                "title": ".name",
+                "price": ".price",
+                "original_price": ".old",
+            },
+        },
+    )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        res = await HtmlConnector(store, client).fetch_offers()
+        assert len(res.offers) == 1
+        assert res.offers[0].url == "https://shop.example/p/1"

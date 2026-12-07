@@ -47,15 +47,17 @@ model_rules:
     note: "Popularna sylwetka streetwearowa Nike z dobrą marżą na rynku wtórnym."
 
   - brand: "Nike"
-    keywords: ["tech fleece"]
-    min_pln: 260
-    max_pln: 390
+    keywords: ["tech fleece", "acg", "solo swoosh", "phoenix fleece", "nike club"]
+    categories: ["jacket", "hoodie", "pants"]
+    min_pln: 240
+    max_pln: 380
     sell_speed: "fast"
-    note: "Nike Tech Fleece bardzo szybko sprzedaje się w rozmiarach S–XL."
+    note: "Nike Tech Fleece / ACG / Solo Swoosh bardzo szybko sprzedaje się w rozmiarach S–XL."
 
   # --- adidas ---
   - brand: "adidas"
     keywords: ["samba", "handball spezial", "gazelle indoor", "campus 00s"]
+    categories: ["sneakers", "shoes"]
     min_pln: 320
     max_pln: 450
     sell_speed: "fast"
@@ -63,10 +65,35 @@ model_rules:
 
   - brand: "adidas"
     keywords: ["gazelle", "sl 72", "superstar"]
+    categories: ["sneakers", "shoes"]
     min_pln: 280
     max_pln: 390
     sell_speed: "medium"
     note: "Klasyczny model adidas o stabilnym popycie."
+
+  - brand: "adidas"
+    keywords: ["beckenbauer", "firebird", "adicolor", "trefoil", "adidas originals", "figc", "italia", "dfb", "anthem", "track top", "track jacket", "sst"]
+    categories: ["jacket", "hoodie"]
+    min_pln: 250
+    max_pln: 380
+    sell_speed: "fast"
+    note: "Bluzy i kurtki adidas Originals / retro reprezentacyjne (Trefoil/Beckenbauer/Firebird/FIGC/DFB) świetnie schodzą na Vinted PL."
+
+  - brand: "adidas"
+    keywords: ["beckenbauer", "firebird", "adicolor", "trefoil", "adidas originals", "figc", "dfb"]
+    categories: ["pants"]
+    min_pln: 190
+    max_pln: 290
+    sell_speed: "fast"
+    note: "Spodnie adidas Originals / retro reprezentacyjne cieszą się stałym popytem na Vinted PL."
+
+  - brand: "adidas"
+    keywords: ["terrex", "climawarm", "z.n.e", "zne"]
+    categories: ["jacket", "hoodie"]
+    min_pln: 260
+    max_pln: 420
+    sell_speed: "medium"
+    note: "Kurtki i polary adidas Terrex / Z.N.E. trzymają dobrą cenę na rynku wtórnym."
 
   # --- New Balance ---
   - brand: "New Balance"
@@ -137,6 +164,7 @@ model_rules:
 
   - brand: "The North Face"
     keywords: ["denali", "fleece", "polar"]
+    categories: ["jacket", "hoodie", "sweater"]
     min_pln: 300
     max_pln: 460
     sell_speed: "fast"
@@ -159,6 +187,7 @@ model_rules:
 
   - brand: "Carhartt WIP"
     keywords: ["chase", "american script", "hoodie", "sweat"]
+    categories: ["hoodie", "sweater"]
     min_pln: 260
     max_pln: 380
     sell_speed: "fast"
@@ -190,6 +219,7 @@ model_rules:
   # --- Stüssy ---
   - brand: "Stüssy"
     keywords: ["hoodie", "bluza", "zip", "fleece", "8 ball", "dice", "basic"]
+    categories: ["hoodie", "sweater"]
     min_pln: 420
     max_pln: 640
     sell_speed: "fast"
@@ -197,6 +227,7 @@ model_rules:
 
   - brand: "Stüssy"
     keywords: ["jacket", "kurtka", "work jacket"]
+    categories: ["jacket"]
     min_pln: 650
     max_pln: 1000
     sell_speed: "fast"
@@ -205,10 +236,19 @@ model_rules:
   # --- Puma ---
   - brand: "Puma"
     keywords: ["speedcat", "palermo", "mostro", "suede xl"]
+    categories: ["sneakers", "shoes"]
     min_pln: 300
     max_pln: 430
     sell_speed: "fast"
     note: "Trendujące sylwetki Puma (Speedcat / Palermo) szybko znajdują kupców."
+
+  - brand: "Puma"
+    keywords: ["ferrari", "mclaren", "bmw", "mercedes", "porsche", "motorsport"]
+    categories: ["jacket", "hoodie"]
+    min_pln: 240
+    max_pln: 380
+    sell_speed: "fast"
+    note: "Kurtki i bluzy Puma Motorsport (Ferrari/McLaren/BMW/Porsche) mają duży popyt na Vinted PL."
 
 brand_category_baselines:
   Nike:

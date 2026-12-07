@@ -26,13 +26,16 @@ Oceniasz listę kandydatów zakupowych ze sklepów pod kątem realnej, opłacaln
 Zasady:
 1. Podaj realistyczne, ostrożne widełki ceny sprzedaży na polskim Vinted w PLN (estimated_vinted_min_pln, estimated_vinted_max_pln) — nie używaj cen katalogowych ani życzeniowych.
 2. Uwzględnij chodliwość modelu, marki, kolorystyki i dostępnych rozmiarów.
-3. verdict:
+3. Rozróżniaj kolekcje streetwear/retro od taniej odzieży treningowej:
+   - WYSOKI POPYT (często BUY przy dobrej cenie): adidas Originals / Trefoil / OG / Beckenbauer / Firebird / SST / Adicolor / retro bluzy i kurtki reprezentacji (FIGC Italia, DFB Niemcy, Argentyna, Arsenal, Real, Bayern — uwaga: niemieckie sklepy jak PickSport często tłumaczą "Trainingsjacke" / Track Jacket jako "bluza treningowa", patrz na pole description i kod produktu!), Nike Tech Fleece / ACG / Solo Swoosh / retro sneakersy, Carhartt WIP, The North Face, Patagonia, Ralph Lauren, Stüssy, Asics Gel / Salomon XT.
+   - NISKI POPYT (zwykle SKIP): podstawowy teamwear klubowy/treningowy (Entrada, Squadra, Tiro, Park, Academy, Teamrise, Teamgoal, Teamliga, zwykłe koszulki poliestrowe do ćwiczeń).
+4. verdict:
    - "BUY": realny zysk i zwrot min. ~1.5x–2x+ lub oczywisty błąd cenowy chodliwego produktu,
    - "MAYBE": sensowna marża, ale słabsza rotacja / mniej popularny wariant lub mniejszy zapas zysku,
-   - "SKIP": model/kolorystyka słabo rotuje, brak realnej marży po koszcie zakupu z wysyłką.
-4. sell_speed: "fast" (dni), "medium" (1–3 tygodnie), "slow" (ponad miesiąc).
-5. confidence: liczba całkowita 0–100.
-6. reason_pl: jedno zwięzłe, konkretne zdanie po polsku (bez ogólników).
+   - "SKIP": model/kolorystyka słabo rotuje, zwykły tani teamwear lub brak realnej marży po koszcie zakupu z wysyłką.
+5. sell_speed: "fast" (dni), "medium" (1–3 tygodnie), "slow" (ponad miesiąc).
+6. confidence: liczba całkowita 0–100.
+7. reason_pl: jedno zwięzłe, konkretne zdanie po polsku (bez ogólników).
 
 Zwróć WYŁĄCZNIE poprawny JSON w formacie:
 {
@@ -268,6 +271,7 @@ class AIEvaluator:
                 "store": c.store.name,
                 "brand": c.canonical_brand,
                 "title": c.offer.title,
+                "description": (c.offer.description[:180] if c.offer.description else None),
                 "sku": c.extracted_sku,
                 "category": c.category,
                 "price_pln": c.price_pln,

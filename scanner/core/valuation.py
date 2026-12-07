@@ -26,16 +26,20 @@ class LocalValuator:
         title: str,
         category: str,
         reference_price_pln: float | None = None,
+        description: str | None = None,
     ) -> LocalValuation:
         """Zwraca lokalne widełki Vinted PLN i tempo sprzedaży."""
         brand_lower = brand.strip().lower()
         title_clean = title.strip()
+        match_text = f"{title_clean} {(description or '').strip()}".strip()
 
         # 1. Priorytet: konkretna reguła modelu/linii (dopasowanie na granicach słów, np. Jordan 4 != Jordan 40)
         for rule in self._config.model_rules:
             if rule.brand.strip().lower() != brand_lower:
                 continue
-            if any(_keyword_matches(kw, title_clean) for kw in rule.keywords):
+            if rule.categories and category not in rule.categories:
+                continue
+            if any(_keyword_matches(kw, match_text) for kw in rule.keywords):
                 return LocalValuation(
                     estimated_vinted_min_pln=rule.min_pln,
                     estimated_vinted_max_pln=rule.max_pln,
@@ -109,7 +113,9 @@ class LocalValuator:
 
         if candidate.deal_type == DealType.PRICE_ERROR:
             verdict = "BUY"
-        elif mult >= 2.0 and profit >= max(min_profit_pln, 80.0):
+        elif (mult >= 2.0 and profit >= max(min_profit_pln, 80.0)) or (
+            mult >= 1.85 and profit >= max(min_profit_pln, 100.0)
+        ):
             verdict = "BUY"
         elif mult >= min_resale_multiplier and profit >= min_profit_pln:
             verdict = "MAYBE"

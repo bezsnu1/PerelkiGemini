@@ -114,7 +114,7 @@ def format_deal_html(deal: EvaluatedDeal) -> str:
     if (
         (not display_ref or display_ref <= cand.price_pln * 1.02)
         and cand.original_price_pln
-        and cand.price_pln * 1.05 < cand.original_price_pln <= cand.price_pln * 4.0
+        and cand.price_pln * 1.05 < cand.original_price_pln <= cand.price_pln * 5.0
     ):
         display_ref = cand.original_price_pln
         display_disc = ((display_ref - cand.price_pln) / display_ref) * 100.0
