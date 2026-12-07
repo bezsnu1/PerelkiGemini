@@ -22,7 +22,7 @@ stores:
     rate_limit_rps: 0.8
     cooldown_hours: 12.0
     extra:
-      max_pages: 3
+      max_pages: 4
       selectors:
         product_card: "div.product[data-product_id]"
         title: "h3 a.product__name"
@@ -45,7 +45,7 @@ stores:
     rate_limit_rps: 0.8
     cooldown_hours: 12.0
     extra:
-      max_pages: 3
+      max_pages: 4
       selectors:
         product_card: "div.product[data-product_id]"
         title: "h3 a.product__name"
@@ -68,7 +68,7 @@ stores:
     rate_limit_rps: 0.8
     cooldown_hours: 12.0
     extra:
-      max_pages: 3
+      max_pages: 4
       selectors:
         product_card: "div.product[data-product_id]"
         title: "h3 a.product__name"
@@ -92,7 +92,7 @@ stores:
     rate_limit_rps: 0.8
     cooldown_hours: 12.0
     extra:
-      max_pages: 2
+      max_pages: 4
       selectors:
         product_card: "div.product[data-product_id]"
         title: "h3 a.product__name"
@@ -162,7 +162,7 @@ stores:
     rate_limit_rps: 0.8
     cooldown_hours: 12.0
     extra:
-      max_pages: 1
+      max_pages: 4
       selectors:
         product_card: "div.product[data-product_id]"
         title: "h3 a.product__name"
@@ -255,7 +255,7 @@ stores:
     cooldown_hours: 12.0
     extra:
       allow_missing_sizes: true
-      max_pages: 2
+      max_pages: 4
       selectors:
         product_card: "li.product-item"
         title: "a.product-item-link"
@@ -299,7 +299,7 @@ stores:
     cooldown_hours: 12.0
     extra:
       allow_missing_sizes: true
-      max_pages: 2
+      max_pages: 4
       selectors:
         product_card: ".product-miniature"
         title: ".product-title a"
@@ -321,7 +321,7 @@ stores:
     cooldown_hours: 12.0
     extra:
       allow_missing_sizes: true
-      max_pages: 2
+      max_pages: 4
       selectors:
         product_card: "div.product[data-product_id]"
         title: "h3 a.product__name, a.product__name"
@@ -344,7 +344,7 @@ stores:
     cooldown_hours: 12.0
     extra:
       allow_missing_sizes: true
-      max_pages: 2
+      max_pages: 4
       selectors:
         product_card: "div.product[data-product_id]"
         title: "h3 a.product__name, a.product__name"
@@ -367,7 +367,7 @@ stores:
     cooldown_hours: 12.0
     extra:
       allow_missing_sizes: true
-      max_pages: 2
+      max_pages: 4
       selectors:
         product_card: "div.product[data-product_id]"
         title: "h3 a.product__name, a.product__name"
@@ -390,7 +390,7 @@ stores:
     cooldown_hours: 12.0
     extra:
       allow_missing_sizes: true
-      max_pages: 2
+      max_pages: 4
       selectors:
         product_card: "div.product[data-product_id]"
         title: "h3 a.product__name, a.product__name"
@@ -462,7 +462,7 @@ stores:
     extra:
       collections: [sale]
       page_limit: 250
-      max_pages: 1
+      max_pages: 2
 
   - id: asphaltgold_sale
     name: "Asphaltgold — Sale (DE/UE)"
@@ -477,7 +477,7 @@ stores:
     extra:
       collections: [sale]
       page_limit: 250
-      max_pages: 1
+      max_pages: 2
 
   - id: afew_store_sale
     name: "AFEW Store — Sale (DE/UE)"
@@ -507,7 +507,7 @@ stores:
     extra:
       collections: [sale]
       page_limit: 250
-      max_pages: 1
+      max_pages: 2
 
   - id: baskets_store_sale
     name: "Baskets — Sale (NL/UE)"
@@ -567,7 +567,7 @@ stores:
     extra:
       collections: [sale]
       page_limit: 250
-      max_pages: 1
+      max_pages: 2
 
   - id: oneblockdown_sale
     name: "One Block Down — Sale (IT/UE)"
@@ -747,7 +747,7 @@ stores:
     extra:
       collections: [sale]
       page_limit: 250
-      max_pages: 1
+      max_pages: 2
 
   - id: slamcity_sale
     name: "Slam City Skates — Sale (UK)"
@@ -777,7 +777,7 @@ stores:
     extra:
       collections: [sale]
       page_limit: 250
-      max_pages: 1
+      max_pages: 2
 
   - id: thenextdoor_sale
     name: "The Next Door — Sale (FR/UE)"
@@ -1062,7 +1062,7 @@ stores:
     extra:
       collections: [sale]
       page_limit: 250
-      max_pages: 1
+      max_pages: 2
 
   - id: freshcotton_sale
     name: "Freshcotton — Sale (NL/UE)"
@@ -1077,7 +1077,7 @@ stores:
     extra:
       collections: [sale]
       page_limit: 250
-      max_pages: 1
+      max_pages: 2
 
   - id: stuartslondon_sale
     name: "Stuarts London — Sale (UK)"
@@ -1110,7 +1110,7 @@ stores:
     cooldown_hours: 12.0
     extra:
       allow_missing_sizes: true
-      max_pages: 2
+      max_pages: 4
       selectors:
         product_card: "form.product_addtocart_form"
         title: "a.product-item-link"
@@ -1133,7 +1133,7 @@ stores:
     cooldown_hours: 12.0
     extra:
       allow_missing_sizes: true
-      max_pages: 2
+      max_pages: 4
       selectors:
         product_card: "form.product_addtocart_form"
         title: "a.product-item-link"
@@ -1156,7 +1156,7 @@ stores:
     cooldown_hours: 12.0
     extra:
       allow_missing_sizes: true
-      max_pages: 2
+      max_pages: 4
       selectors:
         product_card: "form.product_addtocart_form"
         title: "a.product-item-link"
@@ -1179,7 +1179,7 @@ stores:
     cooldown_hours: 12.0
     extra:
       allow_missing_sizes: true
-      max_pages: 2
+      max_pages: 4
       selectors:
         product_card: "form.product_addtocart_form"
         title: "a.product-item-link"
@@ -1202,7 +1202,7 @@ stores:
     cooldown_hours: 12.0
     extra:
       allow_missing_sizes: true
-      max_pages: 2
+      max_pages: 4
       selectors:
         product_card: "li.item.product.product-item"
         title: "strong.product-item-name a"
@@ -1225,7 +1225,7 @@ stores:
     cooldown_hours: 12.0
     extra:
       allow_missing_sizes: true
-      max_pages: 2
+      max_pages: 4
       selectors:
         product_card: "div.product[data-product-id]"
         title: "a.prodname"
@@ -1270,7 +1270,7 @@ stores:
     rate_limit_rps: 0.7
     cooldown_hours: 12.0
     extra:
-      max_pages: 2
+      max_pages: 4
       selectors:
         product_card: "div.product[data-product_id]"
         title: "h2 a.product__name, a.product__name"
@@ -1294,7 +1294,7 @@ stores:
     cooldown_hours: 12.0
     extra:
       allow_missing_sizes: true
-      max_pages: 2
+      max_pages: 4
       selectors:
         product_card: "div.product[data-product_id]"
         title: "h3 a.product__name, a.product__name"

@@ -246,6 +246,32 @@ class ScannerDatabase:
             last_price_pln=round(prices[0], 2),
         )
 
+    def get_cross_store_market_stats(
+        self,
+        sku: str | None,
+        *,
+        exclude_store_id: str,
+        days: int = 30,
+        now: datetime | None = None,
+    ) -> tuple[float | None, int]:
+        """Zwraca medianę ceny (PLN) i liczbę INNYCH sklepów dla tego samego SKU z ostatnich N dni."""
+        if not sku or not sku.strip():
+            return None, 0
+        cutoff = _iso_now((now or datetime.now(timezone.utc)) - timedelta(days=days))
+        rows = self._conn.execute(
+            """
+            SELECT store_id, AVG(price_pln) AS avg_price
+            FROM price_history
+            WHERE UPPER(sku) = ? AND store_id != ? AND observed_at >= ?
+            GROUP BY store_id
+            """,
+            (sku.strip().upper(), exclude_store_id, cutoff),
+        ).fetchall()
+        if not rows:
+            return None, 0
+        store_prices = [float(r["avg_price"]) for r in rows]
+        return round(statistics.median(store_prices), 2), len(store_prices)
+
     def prune_old_records(self, *, history_days: int = 60, alerts_days: int = 30) -> None:
         now = datetime.now(timezone.utc)
         hist_cutoff = _iso_now(now - timedelta(days=history_days))

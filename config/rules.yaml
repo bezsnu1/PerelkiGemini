@@ -126,6 +126,12 @@ blacklist:
     - "belt"
     - "portfel"
     - "wallet"
+    - "korki"
+    - "lanki"
+    - "halówk"
+    - "halowk"
+    - "fg/ag"
+    - "turfy"
 
   # Tokeny dziecięce / niemowlęce (dopasowywane na granicach słów, aby uniknąć fałszywych trafień)
   kids_tokens:
@@ -192,7 +198,7 @@ detection:
 ai:
   enabled: true
   batch_size: 8
-  max_ai_batches_per_run: 5
+  max_ai_batches_per_run: 10
   cache_ttl_days: 7
   price_bucket_pln: 10
   timeout_seconds: 30.0
@@ -207,7 +213,7 @@ ai:
       display_name: "Groq Fast"
       base_url: "https://api.groq.com/openai/v1"
       api_key_env: "GROQ_API_KEY"
-      model: "llama-3.1-8b-instant"
+      model: "openai/gpt-oss-20b"
       enabled: true
     - name: "cerebras"
       display_name: "Cerebras"

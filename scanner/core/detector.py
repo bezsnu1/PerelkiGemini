@@ -204,6 +204,8 @@ class StageADetector:
         extracted_sku: str | None,
         product_key: str,
         history: PriceHistoryStats,
+        market_median_pln: float | None = None,
+        market_stores_count: int = 0,
     ) -> CandidateDeal | None:
         """Przepuszcza pojedynczą zgrupowaną ofertę przez Etap A i zwraca kandydata lub None."""
         blacklisted, _reason = self.is_blacklisted(offer.title, offer.raw_category)
@@ -280,6 +282,15 @@ class StageADetector:
             reference_price_pln = history.median_30d_pln
             effective_discount_pct = drop_vs_history_pct
 
+        # Porównanie między sklepami (własne "mini-Ceneo" na bazie SKU w innych sklepach)
+        drop_vs_market_pct = 0.0
+        if market_median_pln and market_median_pln > price_pln and market_stores_count >= 1:
+            drop_vs_market_pct = round(((market_median_pln - price_pln) / market_median_pln) * 100.0, 2)
+            if reference_price_pln is None or market_median_pln > reference_price_pln:
+                reference_price_pln = market_median_pln
+            if drop_vs_market_pct > effective_discount_pct:
+                effective_discount_pct = drop_vs_market_pct
+
         # Lokalna wycena wstępna pod Vinted
         local_val = self._valuator.estimate(
             brand=canonical_brand,
@@ -301,12 +312,20 @@ class StageADetector:
             history.sample_count >= 1
             and drop_vs_history_pct >= det.price_error_history_drop_pct
         )
+        is_market_crash = (
+            market_stores_count >= 1
+            and drop_vs_market_pct >= det.price_error_history_drop_pct
+        )
         is_below_hard_threshold = hard_threshold is not None and price_pln < hard_threshold
 
-        if is_history_crash or is_below_hard_threshold:
+        if is_history_crash or is_market_crash or is_below_hard_threshold:
             deal_type = DealType.PRICE_ERROR
             if is_history_crash:
                 reasons.append(f"Spadek względem 30-dniowej historii o {drop_vs_history_pct:.1f}%")
+            if is_market_crash:
+                reasons.append(
+                    f"Cena o {drop_vs_market_pct:.1f}% niższa niż mediana w innych sklepach ({market_median_pln:.0f} PLN, {market_stores_count} skl.)"
+                )
             if is_below_hard_threshold:
                 reasons.append(
                     f"Cena {price_pln:.2f} PLN poniżej twardego progu kategorii ({hard_threshold:.0f} PLN)"
@@ -359,6 +378,8 @@ class StageADetector:
             reference_price_pln=reference_price_pln,
             discount_pct=effective_discount_pct,
             history_stats=history,
+            market_median_pln=market_median_pln,
+            market_stores_count=market_stores_count,
             local_valuation=local_val,
             prelim_multiplier=prelim_multiplier,
             stage_a_reasons=reasons,
@@ -379,6 +400,11 @@ class StageADetector:
 
         for offer, canonical_brand, extracted_sku, product_key in grouped:
             history = db.get_price_history_stats(store.id, product_key, days=30)
+            market_median_pln, market_stores_count = db.get_cross_store_market_stats(
+                extracted_sku,
+                exclude_store_id=store.id,
+                days=30,
+            )
 
             if not seed_only:
                 candidate = self.evaluate_offer(
@@ -388,6 +414,8 @@ class StageADetector:
                     extracted_sku=extracted_sku,
                     product_key=product_key,
                     history=history,
+                    market_median_pln=market_median_pln,
+                    market_stores_count=market_stores_count,
                 )
                 if candidate is not None:
                     candidates.append(candidate)

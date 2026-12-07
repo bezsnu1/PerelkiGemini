@@ -266,6 +266,8 @@ class AIEvaluator:
                 "shipping_pln": c.shipping_pln,
                 "total_cost_pln": c.total_cost_pln,
                 "reference_price_pln": c.reference_price_pln,
+                "market_median_other_stores_pln": c.market_median_pln,
+                "market_stores_count": c.market_stores_count,
                 "discount_pct": c.discount_pct,
                 "available_sizes": c.available_sizes,
             }

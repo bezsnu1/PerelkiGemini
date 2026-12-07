@@ -132,6 +132,8 @@ class CandidateDeal(BaseModel):
     reference_price_pln: float | None = None
     discount_pct: float = 0.0
     history_stats: PriceHistoryStats = Field(default_factory=PriceHistoryStats)
+    market_median_pln: float | None = None
+    market_stores_count: int = 0
     local_valuation: LocalValuation
     prelim_multiplier: float = 0.0
     stage_a_reasons: list[str] = Field(default_factory=list)

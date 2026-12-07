@@ -297,3 +297,53 @@ def test_max_price_caps_filter_shoes_over_200_and_apparel_over_150(
     )
     kept_ids = {c.offer.product_id for c in cands}
     assert kept_ids == {"shoe-ok", "hoodie-ok"}
+
+
+def test_cross_store_market_median_detects_price_error(
+    rules_config: RulesConfig,
+    offline_currency: CurrencyConverter,
+    local_valuator: LocalValuator,
+    sample_store: StoreConfig,
+    db: ScannerDatabase,
+) -> None:
+    # Inne sklepy mają ten sam SKU za ~500 PLN
+    for other_store, price in [("other_store_a", 499.0), ("other_store_b", 520.0)]:
+        db.record_price_observation(
+            store_id=other_store,
+            product_key="sku:DD1391-100",
+            sku="DD1391-100",
+            brand="Nike",
+            title="Nike Dunk Low Retro Panda DD1391-100",
+            price_pln=price,
+            original_price_pln=549.0,
+            currency="PLN",
+            raw_price=price,
+        )
+
+    detector = _make_detector(rules_config, offline_currency, local_valuator)
+    offer = ProductOffer(
+        store_id=sample_store.id,
+        store_name=sample_store.name,
+        product_id="p-market",
+        brand="Nike",
+        title="Nike Dunk Low Retro Panda DD1391-100",
+        sku="DD1391-100",
+        category="sneakers",
+        price=149.0,  # >70% taniej niż mediana w innych sklepach, mimo braku przekreślonej ceny
+        original_price=None,
+        currency="PLN",
+        url="https://test-store.example/p/dunk-market",
+        variants=[ProductVariant(raw_size="EU 42", in_stock=True, price=149.0)],
+    )
+
+    cands = detector.process_store_offers(
+        store=sample_store,
+        offers=[offer],
+        db=db,
+        record_history=False,
+    )
+    assert len(cands) == 1
+    assert cands[0].deal_type == DealType.PRICE_ERROR
+    assert cands[0].market_stores_count == 2
+    assert cands[0].market_median_pln == 509.5
+    assert cands[0].discount_pct >= 70.0
