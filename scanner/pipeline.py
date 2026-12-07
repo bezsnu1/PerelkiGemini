@@ -73,6 +73,7 @@ class ScannerPipeline:
             config.rules.telegram,
             client=telegram_client,
         )
+        self.last_evaluated_deals: list[EvaluatedDeal] = []
 
     async def run(
         self,
@@ -207,6 +208,7 @@ class ScannerPipeline:
             allow_remote_ai=allow_remote_ai,
             write_cache=persist_state,
         )
+        self.last_evaluated_deals = [d for d in evaluated if d.should_notify]
         summary.ai_evaluated = len(evaluated)
         summary.ai_providers_used = list(self._ai.providers_used)
 

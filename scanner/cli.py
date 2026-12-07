@@ -120,7 +120,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.export_site_json and mode in {"once", "dry-run"}:
         export_public_deals_json(
-            deals,
+            pipeline.last_evaluated_deals or deals,
             args.export_site_json,
             stores_count=summary.stores_total,
         )
