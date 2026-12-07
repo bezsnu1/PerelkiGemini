@@ -25,7 +25,7 @@ _KIDS_RE = re.compile(
 )
 
 _TEAMWEAR_RE = re.compile(
-    r"(?:teamrise|teamgoal|teamliga|entrada\s*\d{2}|park\s*\d{2}|dry\s*park|squadra\s*\d{2}|academy\s*\d{2}|tempo\s*short|training\s*jersey|match\s*jersey)",
+    r"(?:teamrise|teamgoal|teamliga|entrada\s*\d{2}|park\s*\d{2}|dry\s*park|squadra\s*\d{2}|academy\s*\d{2}|tiro\s*\d{2}|league\s*training|tempo\s*short|training\s*jersey|match\s*jersey)",
     re.IGNORECASE,
 )
 
@@ -73,7 +73,8 @@ def _sanitize_item(item: dict[str, Any]) -> dict[str, Any] | None:
     clean_item["title"] = clean_display_title(raw_title)
     clean_item["store_name"] = clean_store_name(str(item.get("store_name") or ""))
     currency = str(item.get("currency") or "PLN").upper()
-    clean_item["region"] = str(item.get("region") or ("PL" if currency == "PLN" else "UE"))
+    default_region = "PL" if currency == "PLN" else ("UK" if currency == "GBP" else "UE")
+    clean_item["region"] = str(item.get("region") or default_region)
 
     old_val = item.get("old_price_pln")
     # Na stronie publicznej pokazujemy wyłącznie wiarygodne przekreślone ceny (do 4x / max -75%)
@@ -241,22 +242,7 @@ def export_public_deals_json(
         except (ValueError, OSError):
             existing_items = []
 
-    merged: dict[str, dict[str, Any]] = {}
-    cutoff = datetime.now(timezone.utc) - timedelta(hours=36)
-    for item in existing_items:
-        key = str(item.get("id") or "")
-        if not key:
-            continue
-        raw_ts = str(item.get("updated_at") or "")
-        try:
-            ts = datetime.fromisoformat(raw_ts.replace("Z", "+00:00"))
-            if ts < cutoff:
-                continue
-        except ValueError:
-            pass
-        sanitized = _sanitize_item(item)
-        if sanitized is not None:
-            merged[key] = sanitized
+    fresh_merged: dict[str, dict[str, Any]] = {}
 
     # Dodaj wyselekcjonowane wyprzedaże ze wszystkich marek z bieżącego skanu
     for raw_sc in showcase_items or []:
@@ -267,7 +253,7 @@ def export_public_deals_json(
         item_with_ts["updated_at"] = now_iso
         sanitized = _sanitize_item(item_with_ts)
         if sanitized is not None:
-            merged[key] = sanitized
+            fresh_merged[key] = sanitized
 
     # Najważniejsze okazje z Etapu B nadpisują/uzupełniają wpisy dla tego samego produktu
     for deal in deals:
@@ -281,6 +267,7 @@ def export_public_deals_json(
         if (not best_old_price or best_old_price <= c.price_pln * 1.05) and c.original_price_pln:
             best_old_price = c.original_price_pln
 
+        deal_region = "PL" if c.offer.currency == "PLN" else ("UK" if c.offer.currency == "GBP" else "UE")
         raw_item = {
             "id": item_key,
             "badge": _DEAL_LABELS_PL[c.deal_type],
@@ -291,7 +278,7 @@ def export_public_deals_json(
             "title": c.offer.title,
             "sku": c.extracted_sku,
             "store_name": c.store.name,
-            "region": "PL" if c.offer.currency == "PLN" else "UE",
+            "region": deal_region,
             "price_pln": round(c.price_pln, 2),
             "old_price_pln": round(best_old_price, 2) if best_old_price else None,
             "discount_pct": round(c.discount_pct, 0),
@@ -306,7 +293,30 @@ def export_public_deals_json(
         }
         sanitized = _sanitize_item(raw_item)
         if sanitized is not None:
-            merged[item_key] = sanitized
+            fresh_merged[item_key] = sanitized
+
+    # Jeśli bieżący skan zwrócił pełny katalog (>= 12 ofert), publikuj wyłącznie świeże aktywne oferty
+    # (nie trzymaj wyprzedanych/404 ofert przez 36h). Starsze wpisy służą wyłącznie jako awaryjny fallback.
+    if len(fresh_merged) >= 12:
+        merged = fresh_merged
+    else:
+        merged = {}
+        cutoff = datetime.now(timezone.utc) - timedelta(hours=36)
+        for item in existing_items:
+            key = str(item.get("id") or "")
+            if not key:
+                continue
+            raw_ts = str(item.get("updated_at") or "")
+            try:
+                ts = datetime.fromisoformat(raw_ts.replace("Z", "+00:00"))
+                if ts < cutoff:
+                    continue
+            except ValueError:
+                pass
+            sanitized = _sanitize_item(item)
+            if sanitized is not None:
+                merged[key] = sanitized
+        merged.update(fresh_merged)
 
     curated_items = _curate_and_diversify(list(merged.values()), max_items=max_items)
 

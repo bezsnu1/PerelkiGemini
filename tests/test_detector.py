@@ -486,3 +486,33 @@ def test_collect_showcase_items_captures_multibrand_seasonal_sales(
     brands = {item["brand"] for item in showcase}
     assert brands == {"New Balance", "Ralph Lauren"}
     assert all(item["discount_pct"] >= 40.0 for item in showcase)
+
+
+def test_multi_price_variants_only_list_sizes_at_deal_price(
+    rules_config: RulesConfig,
+    offline_currency: CurrencyConverter,
+    local_valuator: LocalValuator,
+    sample_store: StoreConfig,
+    db: ScannerDatabase,
+) -> None:
+    detector = _make_detector(rules_config, offline_currency, local_valuator)
+    offer = ProductOffer(
+        store_id=sample_store.id,
+        store_name=sample_store.name,
+        product_id="rezet-multi",
+        brand="adidas",
+        title="adidas Tailored Track Top JX5311",
+        category="hoodie",
+        price=140.0,
+        original_price=500.0,
+        currency="PLN",
+        url="https://test-store.example/p/jx5311",
+        variants=[
+            ProductVariant(raw_size="S", in_stock=True, price=320.0, compare_at_price=500.0),
+            ProductVariant(raw_size="M", in_stock=True, price=140.0, compare_at_price=500.0),
+        ],
+    )
+    cands = detector.process_store_offers(store=sample_store, offers=[offer], db=db, record_history=False)
+    assert len(cands) == 1
+    assert cands[0].available_sizes == ["M"]
+    assert cands[0].price_pln == 140.0

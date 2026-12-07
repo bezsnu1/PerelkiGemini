@@ -374,14 +374,18 @@
       grid.innerHTML = visible.map(d => {
         const discBadge = d.discount_pct >= 15 ? `<span class="badge-discount">-${Math.round(d.discount_pct)}%</span>` : "";
         const catLabel = CAT_LABELS[d.category] || (d.group === "footwear" ? "Obuwie" : "Odzież");
+        const fmtPln = val => `${Number(val).toFixed(2).replace(".", ",")} zł`;
         const oldPrice = d.old_price_pln && d.old_price_pln > d.price_pln
-          ? `<span class="price-old">${Number(d.old_price_pln).toFixed(2)} zł</span>`
+          ? `<span class="price-old">${fmtPln(d.old_price_pln)}</span>`
+          : "";
+        const origCurBadge = (d.currency && d.currency !== "PLN" && d.raw_price)
+          ? `<span class="price-orig-cur">${Number(d.raw_price).toFixed(2).replace(".", ",")} ${esc(d.currency)}</span>`
           : "";
         const shipTxt = d.shipping_pln > 0
-          ? `Dostawa do PL: ok. ${Number(d.shipping_pln).toFixed(2)} zł • łącznie ${Number(d.total_cost_pln || (d.price_pln + d.shipping_pln)).toFixed(2)} zł`
+          ? `Dostawa do PL: ok. ${fmtPln(d.shipping_pln)} • łącznie ${fmtPln(d.total_cost_pln || (d.price_pln + d.shipping_pln))}`
           : "Darmowa dostawa do Polski";
-        const region = d.region === "PL" || d.currency === "PLN" ? "PL" : "UE";
-        const regionCls = region === "PL" ? "region-pill pl" : "region-pill";
+        const region = d.region || (d.currency === "PLN" ? "PL" : (d.currency === "GBP" ? "UK" : "UE"));
+        const regionCls = region === "PL" ? "region-pill pl" : (region === "UK" ? "region-pill uk" : "region-pill");
         const sizesHtml = (d.sizes && d.sizes.length)
           ? d.sizes.slice(0, 7).map(s => `<span class="size-chip">${esc(s)}</span>`).join("")
           : `<span class="size-chip">Rozmiary na stronie sklepu</span>`;
@@ -401,15 +405,16 @@
               <div class="meta">
                 <span class="brand-tag">${esc(d.brand)}</span>
                 <span class="store-wrap">
-                  <span class="${regionCls}">${region}</span>
+                  <span class="${regionCls}">${esc(region)}</span>
                   <span class="store-tag" title="${esc(d.store_name)}">${esc(d.store_name)}</span>
                 </span>
               </div>
               <h3 class="title">${esc(d.title)}</h3>
               ${skuHtml}
               <div class="price-row">
-                <span class="price-now">${Number(d.price_pln).toFixed(2)} zł</span>
+                <span class="price-now">${fmtPln(d.price_pln)}</span>
                 ${oldPrice}
+                ${origCurBadge}
               </div>
               <div class="shipping">${esc(shipTxt)}</div>
               <div class="sizes">${sizesHtml}</div>

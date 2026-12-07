@@ -21,6 +21,9 @@ currency:
     DKK: 0.58
     SEK: 0.38
     NOK: 0.37
+    USD: 4.05
+    CHF: 4.55
+    CZK: 0.17
 
 brands:
   whitelist:

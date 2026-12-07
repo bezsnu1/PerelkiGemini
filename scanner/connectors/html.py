@@ -132,6 +132,8 @@ class HtmlConnector(BaseStoreConnector):
                     or img_node.attributes.get("src")
                 )
                 if raw_img:
+                    if img_attr == "srcset":
+                        raw_img = raw_img.split(",")[0].strip().split()[0]
                     image_url = urljoin(public_base, raw_img)
 
         sku_node = card.css_first(selectors["sku"]) if selectors.get("sku") else None

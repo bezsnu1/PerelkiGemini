@@ -261,3 +261,25 @@ def test_site_export_cleans_dedups_and_diversifies(tmp_path) -> None:
     nb_item = next(d for d in result2["deals"] if d["brand"] == "New Balance")
     assert nb_item["region"] == "UE"
     assert nb_item["store_name"] == "Asphaltgold"
+
+    # Gdy bieżący skan zwraca >=12 świeżych ofert, stare wpisy znikają, a GBP ma region UK
+    fresh_batch = [
+        {
+            "id": f"fresh:{idx}",
+            "brand": "Nike",
+            "title": f"Nike Air Max Model {idx}",
+            "store_name": "Goodhood — Sale (UK)",
+            "price_pln": 250.0 + idx,
+            "old_price_pln": 550.0,
+            "discount_pct": 54.0,
+            "currency": "GBP",
+            "raw_price": 47.0,
+            "sizes": ["EU 42"],
+            "image_url": f"https://img.example/{idx}.jpg",
+        }
+        for idx in range(12)
+    ]
+    export_public_deals_json([], out_file, showcase_items=fresh_batch, stores_count=67)
+    result3 = json.loads(out_file.read_text(encoding="utf-8"))
+    assert all(d["id"].startswith("fresh:") for d in result3["deals"])
+    assert all(d["region"] == "UK" for d in result3["deals"])

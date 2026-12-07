@@ -186,10 +186,8 @@ class StageADetector:
         offer: ProductOffer,
         category: str,
     ) -> tuple[list[str], float, float | None]:
-        """Zwraca (chodliwe_rozmiary, najniższa_cena_chodliwych, najwyższa_cena_przed_promocją)."""
-        liquid: list[str] = []
-        liquid_prices: list[float] = []
-        liquid_compares: list[float] = []
+        """Zwraca (chodliwe_rozmiary_w_cenie_okazji, najniższa_cena_chodliwych, najwyższa_cena_przed_promocją)."""
+        liquid_entries: list[tuple[str, float | None, float | None]] = []
 
         for variant in offer.variants:
             if not variant.in_stock:
@@ -199,13 +197,27 @@ class StageADetector:
             )
             variant.normalized_size = norm
             if norm and self._size_normalizer.is_liquid(norm, category):
-                liquid.append(norm)
-                if variant.price is not None and variant.price > 0:
-                    liquid_prices.append(variant.price)
-                    if variant.compare_at_price is not None and variant.compare_at_price > variant.price:
-                        liquid_compares.append(variant.compare_at_price)
+                v_price = variant.price if (variant.price is not None and variant.price > 0) else None
+                v_cmp = (
+                    variant.compare_at_price
+                    if (v_price is not None and variant.compare_at_price is not None and variant.compare_at_price > v_price)
+                    else None
+                )
+                liquid_entries.append((norm, v_price, v_cmp))
 
-        effective_price = min(liquid_prices) if liquid_prices else offer.price
+        priced_entries = [e for e in liquid_entries if e[1] is not None]
+        if priced_entries:
+            effective_price = min(e[1] for e in priced_entries if e[1] is not None)
+            # Zwracaj wyłącznie rozmiary faktycznie dostępne w cenie okazji (+15% tolerancji),
+            # żeby rozmiar za 322 zł (+67%) nie był pokazywany na karcie z ceną 193 zł.
+            matching = [e for e in priced_entries if e[1] is not None and e[1] <= effective_price * 1.15]
+            liquid = [e[0] for e in matching]
+            liquid_compares = [e[2] for e in matching if e[2] is not None]
+        else:
+            effective_price = offer.price
+            liquid = [e[0] for e in liquid_entries]
+            liquid_compares = []
+
         if liquid_compares:
             effective_orig: float | None = max(liquid_compares)
         elif offer.original_price is not None and offer.original_price > effective_price:
@@ -506,7 +518,12 @@ class StageADetector:
         """
         grouped = self.group_store_offers(offers)
         showcase: list[dict[str, object]] = []
-        region = "PL" if store.currency == "PLN" else "UE"
+        if store.currency == "PLN":
+            region = "PL"
+        elif store.currency == "GBP":
+            region = "UK"
+        else:
+            region = "UE"
 
         for offer, canonical_brand, extracted_sku, product_key in grouped:
             if not offer.image_url:

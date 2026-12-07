@@ -29,8 +29,8 @@ stores:
         price: ".product__prices strong.price"
         original_price: ".product__prices .price.--max del"
         url: "h3 a.product__name"
-        image: "a.product__icon img"
-        image_attr: "src"
+        image: "a.product__icon picture.picture-first source[type='image/jpeg']"
+        image_attr: "srcset"
         sizes: ".product__sizes span.product__size"
         next_page: "a.pagination__button.--next"
 
@@ -52,8 +52,8 @@ stores:
         price: ".product__prices strong.price"
         original_price: ".product__prices .price.--max del"
         url: "h3 a.product__name"
-        image: "a.product__icon img"
-        image_attr: "src"
+        image: "a.product__icon picture.picture-first source[type='image/jpeg']"
+        image_attr: "srcset"
         sizes: ".product__sizes span.product__size"
         next_page: "a.pagination__button.--next"
 
@@ -703,6 +703,7 @@ stores:
       collections: [sale]
       page_limit: 250
       max_pages: 1
+      price_multiplier: 1.19  # korekta na polski VAT/DDP przy wejściu z Polski (/en-pl/)
 
   - id: flatspot_sale
     name: "Flatspot — Sale (UK)"
@@ -718,6 +719,7 @@ stores:
       collections: [sale]
       page_limit: 250
       max_pages: 1
+      price_multiplier: 1.05  # korekta przeliczenia Shopify Markets dla PL
 
   - id: triads_sale
     name: "Triads — Sale (UK)"
@@ -748,6 +750,7 @@ stores:
       collections: [sale]
       page_limit: 250
       max_pages: 2
+      price_multiplier: 1.11  # korekta na VAT/DDP dla dostawy do PL
 
   - id: slamcity_sale
     name: "Slam City Skates — Sale (UK)"
@@ -763,6 +766,7 @@ stores:
       collections: [sale]
       page_limit: 250
       max_pages: 1
+      price_multiplier: 1.10  # korekta na VAT/DDP przy przekierowaniu /en-pl/
 
   - id: routeone_sale
     name: "Route One — Sale (UK)"
@@ -1071,7 +1075,7 @@ stores:
     currency: EUR
     shipping_to_pl: 10.0
     free_shipping_from: 150.0
-    enabled: true
+    enabled: false  # domena przekierowuje na baskets-store.com (duplikat baskets_store_sale) i zwraca ceny netto bez VAT
     rate_limit_rps: 0.5
     cooldown_hours: 12.0
     extra:

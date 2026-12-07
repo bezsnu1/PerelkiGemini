@@ -24,6 +24,9 @@ async def test_nbp_fetch_and_sqlite_cache_reuse(db: ScannerDatabase) -> None:
             "/dkk/": 0.57,
             "/sek/": 0.38,
             "/nok/": 0.37,
+            "/usd/": 4.05,
+            "/chf/": 4.55,
+            "/czk/": 0.17,
         }
         for path, mid in mock_rates.items():
             if path in str(request.url):
@@ -42,14 +45,17 @@ async def test_nbp_fetch_and_sqlite_cache_reuse(db: ScannerDatabase) -> None:
         assert rates1["DKK"] == 0.57
         assert rates1["SEK"] == 0.38
         assert rates1["NOK"] == 0.37
-        assert len(calls) == 5
+        assert rates1["USD"] == 4.05
+        assert rates1["CHF"] == 4.55
+        assert rates1["CZK"] == 0.17
+        assert len(calls) == 8
 
         # Drugie odświeżenie powinno użyć cache SQLite bez żadnego zapytania HTTP
         conv2 = CurrencyConverter(settings, storage=db, client=client)
         rates2 = await conv2.refresh_rates()
         assert rates2["EUR"] == 4.25
         assert rates2["GBP"] == 5.10
-        assert len(calls) == 5
+        assert len(calls) == 8
         assert conv2.sources["EUR"].startswith("cache:")
 
 

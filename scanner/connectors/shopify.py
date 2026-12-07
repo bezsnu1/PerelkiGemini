@@ -170,12 +170,19 @@ class ShopifyConnector(BaseStoreConnector):
             compare_prices: list[float] = []
             first_sku: str | None = None
 
+            price_multiplier = float(self.store.extra.get("price_multiplier", 1.0) or 1.0)
+
             for var in raw_variants:
                 if not isinstance(var, dict):
                     continue
                 available = bool(var.get("available", True))
                 v_price = parse_price(var.get("price"))
                 v_compare = parse_price(var.get("compare_at_price"))
+                if price_multiplier != 1.0:
+                    if v_price is not None:
+                        v_price = round(v_price * price_multiplier, 2)
+                    if v_compare is not None:
+                        v_compare = round(v_compare * price_multiplier, 2)
                 v_sku = str(var.get("sku") or "").strip() or None
                 if v_sku and first_sku is None:
                     first_sku = v_sku
