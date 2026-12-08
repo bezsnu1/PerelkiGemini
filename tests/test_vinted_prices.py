@@ -228,3 +228,19 @@ def test_vinted_cache_ttl_expires(db: ScannerDatabase) -> None:
     # Zapis nadpisuje (upsert), nie duplikuje.
     db.save_vinted_prices(stats)
     assert db.get_vinted_prices("DD1391-100", ttl_hours=24) is not None
+
+
+@pytest.mark.asyncio
+async def test_vinted_circuit_breaker_stops_after_429(db: ScannerDatabase) -> None:
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return httpx.Response(429, text="Too Many Requests")
+
+    checker = VintedPriceChecker(_settings(max_queries_per_run=10), db, http_client=_mock_client(handler))
+    assert await checker.get_prices("Nike", "Nike Dunk Low", "DD1391-100") is None
+    assert await checker.get_prices("adidas", "adidas Samba OG", "B75806") is None
+    # Po pierwszym 429 nie wysyła ani zapytania zapasowego, ani kolejnych produktów w tym przebiegu.
+    assert calls == 1

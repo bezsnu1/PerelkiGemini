@@ -193,6 +193,8 @@ class VintedPriceChecker:
         self._last_call: float = 0.0
         self._seen_queries: set[str] = set()
         self._extra_cookie = os.getenv(settings.cookie_env, "").strip()
+        self._blocked_for_run: bool = False
+        self._remote_queries_made: int = 0
 
     async def aclose(self) -> None:
         if self._curl_session is not None:
@@ -216,7 +218,7 @@ class VintedPriceChecker:
             return None
         query = build_query(brand, title, sku)
         stats = await self._get_prices_for_query(query)
-        if stats is not None:
+        if stats is not None or self._blocked_for_run:
             return stats
         # Zapytanie zapasowe: dokładny SKU czasem daje 0 ofert, bo sprzedawcy
         # nie zawsze wpisują kod stylu w tytuł (np. Asics 1201A789-001).
@@ -227,21 +229,28 @@ class VintedPriceChecker:
         return None
 
     async def _get_prices_for_query(self, query: str) -> VintedPriceStats | None:
-        if query in self._seen_queries:
-            return None
-        self._seen_queries.add(query)
-
         if self._db is not None:
             cached = self._db.get_vinted_prices(query, ttl_hours=self._settings.cache_ttl_hours)
             if cached is not None:
                 return cached
 
+        if self._blocked_for_run:
+            return None
+        if self._remote_queries_made >= self._settings.max_queries_per_run:
+            return None
+        if query in self._seen_queries:
+            return None
+        self._seen_queries.add(query)
+
         async with self._lock:
+            if self._blocked_for_run or self._remote_queries_made >= self._settings.max_queries_per_run:
+                return None
             now = time.monotonic()
             wait = self._settings.min_interval_seconds - (now - self._last_call)
             if wait > 0:
                 await asyncio.sleep(wait)
             self._last_call = time.monotonic()
+            self._remote_queries_made += 1
 
             try:
                 stats = await self._fetch_prices(query)
@@ -341,18 +350,18 @@ class VintedPriceChecker:
 
     # -- Pobranie ----------------------------------------------------------
     async def _fetch_prices(self, query: str) -> VintedPriceStats | None:
-        if self._settings.use_curl_cffi:
-            stats = await self._fetch_via_curl_cffi(query)
-            if stats is not None:
+        if self._http_client is None and self._settings.use_curl_cffi:
+            used_curl, stats = await self._fetch_via_curl_cffi(query)
+            if used_curl or self._blocked_for_run:
                 return stats
         return await self._fetch_via_httpx(query)
 
-    async def _fetch_via_curl_cffi(self, query: str) -> VintedPriceStats | None:
+    async def _fetch_via_curl_cffi(self, query: str) -> tuple[bool, VintedPriceStats | None]:
         try:
             from curl_cffi import AsyncSession
         except ImportError:
             logger.debug("Vinted: brak curl_cffi — używam httpx (może być blokowany).")
-            return None
+            return False, None
         if self._curl_session is None:
             self._curl_session = AsyncSession(impersonate="chrome")
         session = self._curl_session
@@ -365,18 +374,22 @@ class VintedPriceChecker:
         catalog_url = f"{VINTED_CATALOG_URL}?search_text={quote_plus(query)}"
         resp = await session.get(catalog_url, headers=headers, timeout=self._settings.timeout_seconds)
         if self._is_blocked(resp.status_code, resp.text[:4096]):
-            logger.warning("Vinted: strona katalogu zablokowana (HTTP %s) — fallback do wyceny lokalnej.", resp.status_code)
-            return None
+            self._blocked_for_run = True
+            logger.warning(
+                "Vinted: strona katalogu zablokowana (HTTP %s) — przerywam dalsze zapytania Vinted w tym przebiegu (fallback lokalny).",
+                resp.status_code,
+            )
+            return True, None
         prices = parse_catalog_pln_prices(resp.text)
         stats = build_price_stats(prices, query=query, source="catalog_pl")
         if stats is not None and stats.offers_count >= self._settings.min_offers:
-            return stats
+            return True, stats
         # Drugie źródło: wewnętrzne API katalogu (oferty globalne, przeliczone na PLN).
         token = self._extract_token(session)
         api_stats = await self._fetch_svc_catalogue(session, query, token)
         if api_stats is not None:
-            return api_stats
-        return stats
+            return True, api_stats
+        return True, stats
 
     async def _fetch_svc_catalogue(
         self, session: Any, query: str, token: str | None
@@ -435,7 +448,11 @@ class VintedPriceChecker:
             catalog_url = f"{VINTED_CATALOG_URL}?search_text={quote_plus(query)}"
             resp = await client.get(catalog_url)
             if self._is_blocked(resp.status_code, resp.text[:4096]):
-                logger.warning("Vinted: strona katalogu zablokowana (HTTP %s) — fallback do wyceny lokalnej.", resp.status_code)
+                self._blocked_for_run = True
+                logger.warning(
+                    "Vinted: strona katalogu zablokowana (HTTP %s) — przerywam dalsze zapytania Vinted w tym przebiegu (fallback lokalny).",
+                    resp.status_code,
+                )
                 return None
             prices = parse_catalog_pln_prices(resp.text)
             stats = build_price_stats(prices, query=query, source="catalog_pl")
