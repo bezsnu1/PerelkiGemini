@@ -61,6 +61,7 @@ class ShopifyConnector(BaseStoreConnector):
         latest_last_modified: str | None = self.last_modified
         single_endpoint = len(endpoints) == 1
         items_parsed = 0
+        detected_currency: str | None = None
 
         for ep_idx, endpoint in enumerate(endpoints):
             for page in range(1, max_pages + 1):
@@ -90,6 +91,8 @@ class ShopifyConnector(BaseStoreConnector):
                 if use_cond:
                     latest_etag = res.etag
                     latest_last_modified = res.last_modified
+                if res.detected_currency:
+                    detected_currency = res.detected_currency
 
                 products = self._parse_payload(res.content)
                 items_parsed += len(products)
@@ -101,7 +104,21 @@ class ShopifyConnector(BaseStoreConnector):
                 if len(products) < page_limit:
                     break
 
-        offers = self._products_to_offers(list(all_products.values()), public_origin)
+        effective_currency = detected_currency or self._cookie_currency(public_origin) or self.store.currency
+        if effective_currency != self.store.currency:
+            logger.info(
+                "Sklep %s: Shopify zwrócił walutę %s (konfiguracja: %s) — używam %s.",
+                self.store.id,
+                effective_currency,
+                self.store.currency,
+                effective_currency,
+            )
+
+        offers = self._products_to_offers(
+            list(all_products.values()),
+            public_origin,
+            effective_currency=effective_currency,
+        )
         return ConnectorResult(
             offers=offers,
             not_modified=False,
@@ -137,12 +154,33 @@ class ShopifyConnector(BaseStoreConnector):
                 return int(opt.get("position") or idx)
         return 1
 
+    def _cookie_currency(self, public_origin: str) -> str | None:
+        """Odczytuje ciasteczko cart_currency dla domeny sklepu z sesji klienta HTTP."""
+        host = public_origin.split("://", 1)[-1].split("/", 1)[0].lower()
+        if not host:
+            return None
+        for cookie in self.client.cookies.jar:
+            if cookie.name == "cart_currency" and cookie.value:
+                domain = (cookie.domain or "").lstrip(".").lower()
+                if not domain or host == domain or host.endswith(f".{domain}"):
+                    code = cookie.value.strip().upper()
+                    if code in {"PLN", "EUR", "GBP", "DKK", "SEK", "NOK", "USD", "CHF", "CZK"}:
+                        return code
+        return None
+
     def _products_to_offers(
         self,
         products: list[dict[str, Any]],
         public_origin: str,
+        *,
+        effective_currency: str | None = None,
     ) -> list[ProductOffer]:
         offers: list[ProductOffer] = []
+        offer_currency = effective_currency or self.store.currency
+        # price_multiplier służy wyłącznie jako korekta VAT/DDP dla bazowej waluty sklepu (np. GBP).
+        # Gdy Shopify Markets sam przeliczył ceny na PLN/EUR dla Polski, nie nakładamy mnożnika drugi raz.
+        raw_multiplier = float(self.store.extra.get("price_multiplier", 1.0) or 1.0)
+        price_multiplier = raw_multiplier if offer_currency == self.store.currency else 1.0
 
         for product in products:
             title = str(product.get("title") or "").strip()
@@ -169,8 +207,6 @@ class ShopifyConnector(BaseStoreConnector):
             in_stock_prices: list[float] = []
             compare_prices: list[float] = []
             first_sku: str | None = None
-
-            price_multiplier = float(self.store.extra.get("price_multiplier", 1.0) or 1.0)
 
             for var in raw_variants:
                 if not isinstance(var, dict):
@@ -232,7 +268,7 @@ class ShopifyConnector(BaseStoreConnector):
                     category=infer_category(title, raw_category),
                     price=min_price,
                     original_price=max_compare,
-                    currency=self.store.currency,
+                    currency=offer_currency,  # type: ignore[arg-type]
                     url=product_url,
                     image_url=image_url,
                     variants=variants,

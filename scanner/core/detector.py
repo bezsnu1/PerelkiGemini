@@ -273,6 +273,7 @@ class StageADetector:
             currency=offer.currency,
             shipping_to_pl=store.shipping_to_pl,
             free_shipping_from=store.free_shipping_from,
+            shipping_currency=store.currency,
         )
 
         # Limit maksymalnej ceny po promocji (np. buty <= 200 PLN, ciuchy <= 150 PLN)
@@ -550,6 +551,7 @@ class StageADetector:
                 currency=offer.currency,
                 shipping_to_pl=store.shipping_to_pl,
                 free_shipping_from=store.free_shipping_from,
+                shipping_currency=store.currency,
             )
             if price_pln <= 35.0 or price_pln > max_price_pln:
                 continue

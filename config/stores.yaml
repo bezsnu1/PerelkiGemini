@@ -1009,9 +1009,9 @@ stores:
     name: "Naked Copenhagen — Sale (DK/UE)"
     url: "https://www.nakedcph.com"
     connector: shopify
-    currency: DKK
-    shipping_to_pl: 110.0
-    free_shipping_from: 1500.0
+    currency: EUR
+    shipping_to_pl: 15.0
+    free_shipping_from: 200.0
     enabled: true
     rate_limit_rps: 0.5
     cooldown_hours: 12.0

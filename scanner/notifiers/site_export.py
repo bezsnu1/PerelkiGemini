@@ -267,7 +267,7 @@ def export_public_deals_json(
         if (not best_old_price or best_old_price <= c.price_pln * 1.05) and c.original_price_pln:
             best_old_price = c.original_price_pln
 
-        deal_region = "PL" if c.offer.currency == "PLN" else ("UK" if c.offer.currency == "GBP" else "UE")
+        deal_region = "PL" if c.store.currency == "PLN" else ("UK" if c.store.currency == "GBP" else "UE")
         raw_item = {
             "id": item_key,
             "badge": _DEAL_LABELS_PL[c.deal_type],

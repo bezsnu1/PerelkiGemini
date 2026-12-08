@@ -49,6 +49,27 @@ class StoreFetchError(Exception):
     """Przejściowy lub strukturalny błąd pobierania danych ze sklepu."""
 
 
+_SUPPORTED_CURRENCIES = {"PLN", "EUR", "GBP", "DKK", "SEK", "NOK", "USD", "CHF", "CZK"}
+_CART_CURRENCY_RE = re.compile(r"(?:^|;\s*)cart_currency=([A-Za-z]{3})(?:;|$)", re.IGNORECASE)
+
+
+def extract_cart_currency(headers: httpx.Headers) -> str | None:
+    """Wyciąga kod waluty z nagłówka Set-Cookie (np. Shopify: cart_currency=EUR/PLN)."""
+    try:
+        cookies = headers.get_list("set-cookie")
+    except AttributeError:
+        raw = headers.get("set-cookie")
+        cookies = [raw] if raw else []
+    detected: str | None = None
+    for header_val in cookies:
+        match = _CART_CURRENCY_RE.search(header_val)
+        if match:
+            code = match.group(1).upper()
+            if code in _SUPPORTED_CURRENCIES:
+                detected = code
+    return detected
+
+
 @dataclass
 class HttpFetchResult:
     """Wynik pojedynczego zapytania HTTP z metadanymi warunkowego cache."""
@@ -59,6 +80,7 @@ class HttpFetchResult:
     etag: str | None = None
     last_modified: str | None = None
     content_type: str = ""
+    detected_currency: str | None = None
 
 
 @dataclass
@@ -490,6 +512,7 @@ class BaseStoreConnector(ABC):
                 etag=resp.headers.get("ETag"),
                 last_modified=resp.headers.get("Last-Modified"),
                 content_type=resp.headers.get("Content-Type", ""),
+                detected_currency=extract_cart_currency(resp.headers),
             )
 
         raise StoreFetchError(f"Nie udało się pobrać {url}: {last_exc}")

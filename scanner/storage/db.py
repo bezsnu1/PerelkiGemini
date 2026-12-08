@@ -334,13 +334,22 @@ class ScannerDatabase:
             last_price_pln=round(prices[0], 2),
         )
 
-    def purge_mismatched_currency_history(self, store_currencies: dict[str, str]) -> int:
-        """Usuwa stare obserwacje w błędnej walucie po zmianie konfiguracji waluty sklepu."""
+    def purge_mismatched_currency_history(
+        self,
+        store_currencies: dict[str, str | set[str]],
+    ) -> int:
+        """Usuwa stare obserwacje w błędnej walucie po zmianie konfiguracji lub waluty Shopify Markets."""
         deleted = 0
-        for store_id, expected_currency in store_currencies.items():
+        for store_id, expected in store_currencies.items():
+            allowed = (
+                {c.upper() for c in expected}
+                if isinstance(expected, set)
+                else {expected.upper()}
+            )
+            placeholders = ",".join("?" for _ in allowed)
             cur = self._conn.execute(
-                "DELETE FROM price_history WHERE store_id = ? AND UPPER(currency) != ?",
-                (store_id, expected_currency.upper()),
+                f"DELETE FROM price_history WHERE store_id = ? AND UPPER(currency) NOT IN ({placeholders})",
+                (store_id, *sorted(allowed)),
             )
             deleted += cur.rowcount or 0
         if deleted > 0:

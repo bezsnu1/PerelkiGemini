@@ -389,3 +389,89 @@ async def test_html_connector_stops_pagination_cleanly_on_404_after_page_1() -> 
         res = await HtmlConnector(store, client).fetch_offers()
         assert len(res.offers) == 1
         assert res.offers[0].url == "https://shop.example/p/1"
+
+
+@pytest.mark.asyncio
+async def test_shopify_connector_detects_cart_currency_and_skips_multiplier_for_pln() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "naked" in str(request.url):
+            return httpx.Response(
+                200,
+                headers={"Set-Cookie": "cart_currency=EUR; path=/; SameSite=Lax"},
+                json={
+                    "products": [
+                        {
+                            "id": 101,
+                            "title": 'Air Max 95 SP "Paisley"',
+                            "handle": "air-max-95-paisley",
+                            "vendor": "Nike",
+                            "options": [{"name": "Size", "position": 1}],
+                            "variants": [
+                                {
+                                    "id": 1,
+                                    "option1": "38",
+                                    "price": "117.00",
+                                    "compare_at_price": "195.00",
+                                    "sku": "IQ0620-100",
+                                    "available": True,
+                                }
+                            ],
+                        }
+                    ]
+                },
+            )
+        return httpx.Response(
+            200,
+            headers={"Set-Cookie": "cart_currency=PLN; path=/; SameSite=Lax"},
+            json={
+                "products": [
+                    {
+                        "id": 202,
+                        "title": "Patagonia Retro Pile Jacket",
+                        "handle": "patagonia-retro-pile",
+                        "vendor": "Patagonia",
+                        "options": [{"name": "Size", "position": 1}],
+                        "variants": [
+                            {
+                                "id": 2,
+                                "option1": "L",
+                                "price": "633.00",
+                                "compare_at_price": "850.00",
+                                "available": True,
+                            }
+                        ],
+                    }
+                ]
+            },
+        )
+
+    naked = StoreConfig(
+        id="naked_dkk_cfg",
+        name="Naked Copenhagen",
+        url="https://naked.example",
+        connector="shopify",
+        currency="DKK",
+        shipping_to_pl=110.0,
+        extra={"collections": ["sale"], "max_pages": 1},
+    )
+    uk_store = StoreConfig(
+        id="urban_gbp_cfg",
+        name="Urban Industry",
+        url="https://urban.example",
+        connector="shopify",
+        currency="GBP",
+        shipping_to_pl=15.0,
+        extra={"collections": ["sale"], "max_pages": 1, "price_multiplier": 1.11},
+    )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        res_naked = await ShopifyConnector(naked, client).fetch_offers()
+        assert len(res_naked.offers) == 1
+        assert res_naked.offers[0].currency == "EUR"
+        assert res_naked.offers[0].price == 117.0
+
+        res_uk = await ShopifyConnector(uk_store, client).fetch_offers()
+        assert len(res_uk.offers) == 1
+        assert res_uk.offers[0].currency == "PLN"
+        # Gdy Shopify zwrócił już ceny PLN, price_multiplier=1.11 nie może zostać nałożony ponownie
+        assert res_uk.offers[0].price == 633.0

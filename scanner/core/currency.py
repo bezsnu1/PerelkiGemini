@@ -147,12 +147,16 @@ class CurrencyConverter:
         currency: str,
         shipping_to_pl: float = 0.0,
         free_shipping_from: float | None = None,
+        shipping_currency: str | None = None,
     ) -> tuple[float, float, float]:
         """Zwraca (price_pln, shipping_pln, total_cost_pln) z uwzględnieniem darmowej wysyłki."""
         price_pln = self.to_pln(price, currency)
-        if free_shipping_from is not None and price >= free_shipping_from:
-            shipping_pln = 0.0
+        ship_cur = shipping_currency or currency
+        if free_shipping_from is not None:
+            free_from_pln = self.to_pln(free_shipping_from, ship_cur)
+            is_free = price_pln >= free_from_pln
         else:
-            shipping_pln = self.to_pln(shipping_to_pl, currency)
+            is_free = False
+        shipping_pln = 0.0 if is_free else self.to_pln(shipping_to_pl, ship_cur)
         total_cost_pln = round(price_pln + shipping_pln, 2)
         return price_pln, shipping_pln, total_cost_pln
