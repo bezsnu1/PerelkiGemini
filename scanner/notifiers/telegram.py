@@ -13,7 +13,7 @@ from urllib.parse import quote_plus
 
 import httpx
 
-from scanner.config import TelegramSettings, resolve_thread_id
+from scanner.config import TelegramSettings, proxy_from_env, resolve_thread_id
 from scanner.models import DealType, EvaluatedDeal, StoreConfig, StoreHealthRecord
 
 logger = logging.getLogger(__name__)
@@ -144,6 +144,14 @@ def format_deal_html(deal: EvaluatedDeal) -> str:
         f"| zysk: <b>{profit_sign}{deal.estimated_profit_pln:.0f} PLN</b> "
         f"(<b>~{deal.return_multiplier:.2f}x</b>)"
     )
+    # Realna mediana ofert z Vinted PL (gdy udało się ją pobrać) — to twardy
+    # dowód ceny odsprzedaży, a nie szacunek z valuation.yaml.
+    real_vinted_line = ""
+    if cand.vinted_median_pln and cand.vinted_offers_count:
+        real_vinted_line = (
+            f"\n✅ <b>Realne Vinted:</b> mediana {cand.vinted_median_pln:.0f} PLN "
+            f"({cand.vinted_offers_count} ofert)"
+        )
 
     sizes_text = ", ".join(cand.available_sizes) if cand.available_sizes else "brak danych"
     provider_label = _PROVIDER_LABELS.get(ev.provider, ev.provider)
@@ -157,7 +165,7 @@ def format_deal_html(deal: EvaluatedDeal) -> str:
         f"{cat_emoji} <b>{brand}</b> — {title}{sku_line}\n\n"
         f"{price_line}\n"
         f"{cost_line}{market_line}\n"
-        f"{vinted_line}\n\n"
+        f"{vinted_line}{real_vinted_line}\n\n"
         f"📏 <b>Rozmiary:</b> <code>{html.escape(sizes_text)}</code>\n"
         f"🤖 <b>Ocena ({html.escape(provider_label)}{cache_suffix}):</b> {reason}"
     )
@@ -337,7 +345,9 @@ class TelegramNotifier:
     async def _post_with_retry(self, method: str, payload: dict[str, Any]) -> bool:
         url = f"{TELEGRAM_API_BASE}/bot{self._bot_token}/{method}"
         owns_client = self._client is None
-        client = self._client or httpx.AsyncClient(timeout=20.0)
+        client = self._client or httpx.AsyncClient(
+            timeout=20.0, proxy=proxy_from_env(), trust_env=False
+        )
 
         try:
             async with self._send_lock:

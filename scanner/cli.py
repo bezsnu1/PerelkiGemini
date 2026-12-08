@@ -132,6 +132,7 @@ def main(argv: list[str] | None = None) -> int:
         f"(304: {summary.stores_not_modified}, cooldown: {summary.stores_skipped_cooldown}, "
         f"blokady: {summary.stores_blocked}, błędy: {summary.stores_failed}) | "
         f"oferty: {summary.offers_fetched} | kandydaci Etap A: {summary.candidates_stage_a} | "
+        f"Vinted (realne ceny): {summary.vinted_enriched} | "
         f"alerty: {summary.alerts_sent} (duplikaty: {summary.alerts_deduplicated}, limit: {summary.alerts_capped})"
     )
 

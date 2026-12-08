@@ -8,7 +8,7 @@ from typing import Protocol
 
 import httpx
 
-from scanner.config import CurrencySettings
+from scanner.config import CurrencySettings, proxy_from_env
 
 logger = logging.getLogger(__name__)
 
@@ -76,7 +76,9 @@ class CurrencyConverter:
             return self.rates
 
         owns_client = self._client is None
-        client = self._client or httpx.AsyncClient(timeout=10.0)
+        client = self._client or httpx.AsyncClient(
+            timeout=10.0, proxy=proxy_from_env(), trust_env=False
+        )
         try:
             for code in to_fetch:
                 fetched = await self._fetch_nbp_rate(client, code)

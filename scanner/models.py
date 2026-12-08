@@ -138,6 +138,13 @@ class CandidateDeal(BaseModel):
     local_valuation: LocalValuation
     prelim_multiplier: float = 0.0
     stage_a_reasons: list[str] = Field(default_factory=list)
+    # Realne ceny z Vinted PL (scanner/core/vinted_prices.py). None = brak danych,
+    # wtedy obowiązuje szacunek z local_valuation (valuation.yaml / AI).
+    vinted_median_pln: float | None = None
+    vinted_min_pln: float | None = None
+    vinted_max_pln: float | None = None
+    vinted_offers_count: int = 0
+    vinted_source: str | None = None
 
 
 class AIEvaluation(BaseModel):
@@ -226,4 +233,5 @@ class RunSummary(BaseModel):
     alerts_sent: int = 0
     alerts_deduplicated: int = 0
     alerts_capped: int = 0
+    vinted_enriched: int = 0
     duration_seconds: float = 0.0

@@ -88,6 +88,18 @@ CREATE TABLE IF NOT EXISTS fx_rates (
     fetched_at TEXT NOT NULL,
     source TEXT NOT NULL
 );
+
+-- Cache realnych cen z Vinted PL (klucz: zapytanie, np. SKU). TTL sprawdzany przy odczycie.
+CREATE TABLE IF NOT EXISTS vinted_prices (
+    query TEXT PRIMARY KEY,
+    median_pln REAL NOT NULL,
+    min_pln REAL NOT NULL,
+    max_pln REAL NOT NULL,
+    offers_count INTEGER NOT NULL,
+    currency TEXT NOT NULL,
+    source TEXT NOT NULL,
+    fetched_at TEXT NOT NULL
+);
 """
 
 
@@ -172,6 +184,68 @@ class ScannerDatabase:
             "SELECT currency, rate_to_pln, effective_date, fetched_at, source FROM fx_rates ORDER BY currency"
         ).fetchall()
         return [dict(row) for row in rows]
+
+    # ------------------------------------------------------------------
+    # Cache realnych cen Vinted (vinted_prices)
+    # ------------------------------------------------------------------
+    def get_vinted_prices(
+        self, query: str, *, ttl_hours: int = 24, now: datetime | None = None
+    ) -> Any | None:
+        """Zwraca zapisane statystyki cen Vinted dla zapytania (None po wygaśnięciu TTL).
+
+        Zwracany typ to VintedPriceStats — importowany lokalnie, żeby uniknąć
+        cyklicznego importu (db nie zależy od core).
+        """
+        from scanner.core.vinted_prices import VintedPriceStats
+
+        row = self._conn.execute(
+            "SELECT * FROM vinted_prices WHERE query = ?",
+            (query,),
+        ).fetchone()
+        if row is None:
+            return None
+        fetched_at = _parse_iso(row["fetched_at"])
+        current = now or datetime.now(timezone.utc)
+        if fetched_at is None or (current - fetched_at) > timedelta(hours=ttl_hours):
+            return None
+        return VintedPriceStats(
+            query=str(row["query"]),
+            median_pln=float(row["median_pln"]),
+            min_pln=float(row["min_pln"]),
+            max_pln=float(row["max_pln"]),
+            offers_count=int(row["offers_count"]),
+            currency=str(row["currency"]),
+            source=str(row["source"]),
+        )
+
+    def save_vinted_prices(self, stats: Any, now: datetime | None = None) -> None:
+        self._conn.execute(
+            """
+            INSERT INTO vinted_prices (
+                query, median_pln, min_pln, max_pln, offers_count,
+                currency, source, fetched_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(query) DO UPDATE SET
+                median_pln = excluded.median_pln,
+                min_pln = excluded.min_pln,
+                max_pln = excluded.max_pln,
+                offers_count = excluded.offers_count,
+                currency = excluded.currency,
+                source = excluded.source,
+                fetched_at = excluded.fetched_at
+            """,
+            (
+                stats.query,
+                float(stats.median_pln),
+                float(stats.min_pln),
+                float(stats.max_pln),
+                int(stats.offers_count),
+                stats.currency,
+                stats.source,
+                _iso_now(now),
+            ),
+        )
+        self._conn.commit()
 
     # ------------------------------------------------------------------
     # Historia cen (price_history)

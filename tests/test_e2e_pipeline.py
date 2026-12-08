@@ -74,6 +74,7 @@ async def test_e2e_xml_shopify_html_pipeline_with_dedup_and_seed(
     app_cfg = build_app_config(stores)
     app_cfg.rules.telegram.min_interval_seconds = 0.0
     app_cfg.rules.detection.max_price_pln = {}  # w pełnym teście E2E sprawdzamy wszystkie fixtures bez limitu budżetu
+    app_cfg.rules.vinted.enabled = False  # test E2E jest w pełni offline/mock (Vinted testowane w test_vinted_prices.py)
 
     # Mock NBP
     def fx_handler(request: httpx.Request) -> httpx.Response:

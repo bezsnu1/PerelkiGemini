@@ -71,6 +71,28 @@ def test_format_html_and_inline_buttons(
     assert any("Google" in t for t in texts)
 
 
+def test_format_html_shows_real_vinted_median_when_present(
+    rules_config: RulesConfig,
+    offline_currency: CurrencyConverter,
+    local_valuator: LocalValuator,
+    sample_store: StoreConfig,
+    sample_offer: ProductOffer,
+    db: ScannerDatabase,
+) -> None:
+    deal = _make_evaluated_deal(
+        rules_config, offline_currency, local_valuator, sample_store, sample_offer, db
+    )
+    # Bez realnych danych nie ma linii "Realne Vinted".
+    assert "Realne Vinted" not in format_deal_html(deal)
+    # Z realną medianą linia się pojawia.
+    deal.candidate.vinted_median_pln = 410.0
+    deal.candidate.vinted_offers_count = 12
+    html_msg = format_deal_html(deal)
+    assert "Realne Vinted" in html_msg
+    assert "410 PLN" in html_msg
+    assert "12 ofert" in html_msg
+
+
 @pytest.mark.asyncio
 async def test_telegram_send_photo_fallback_and_429_retry(
     rules_config: RulesConfig,

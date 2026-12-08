@@ -13,7 +13,7 @@ from typing import Any
 import httpx
 from pydantic import BaseModel, Field, ValidationError
 
-from scanner.config import AIProviderConfig, AISettings, DetectionSettings
+from scanner.config import AIProviderConfig, AISettings, DetectionSettings, proxy_from_env
 from scanner.core.valuation import LocalValuator
 from scanner.models import AIEvaluation, CandidateDeal, EvaluatedDeal
 from scanner.storage.db import ScannerDatabase
@@ -36,6 +36,10 @@ Zasady:
 5. sell_speed: "fast" (dni), "medium" (1–3 tygodnie), "slow" (ponad miesiąc).
 6. confidence: liczba całkowita 0–100.
 7. reason_pl: jedno zwięzłe, konkretne zdanie po polsku (bez ogólników).
+8. Jeśli kandydat ma real_vinted_median_pln (prawdziwa mediana ofert z Vinted PL,
+   nie szacunek), traktuj ją jako główny punkt odniesienia ceny odsprzedaży:
+   widełki sprzedaży ustaw blisko tej mediany, a verdict BUY dawaj tylko, gdy
+   zysk po koszcie całkowitym jest realny względem tej mediany.
 
 Zwróć WYŁĄCZNIE poprawny JSON w formacie:
 {
@@ -154,7 +158,11 @@ class AIEvaluator:
 
         if to_evaluate and can_call_ai:
             owns_client = self._client is None
-            client = self._client or httpx.AsyncClient(timeout=self._settings.timeout_seconds)
+            client = self._client or httpx.AsyncClient(
+                timeout=self._settings.timeout_seconds,
+                proxy=proxy_from_env(),
+                trust_env=False,
+            )
             try:
                 batch_size = max(1, self._settings.batch_size)
                 batches = [
@@ -280,6 +288,8 @@ class AIEvaluator:
                 "reference_price_pln": c.reference_price_pln,
                 "market_median_other_stores_pln": c.market_median_pln,
                 "market_stores_count": c.market_stores_count,
+                "real_vinted_median_pln": c.vinted_median_pln,
+                "real_vinted_offers_count": c.vinted_offers_count,
                 "discount_pct": c.discount_pct,
                 "available_sizes": c.available_sizes,
             }

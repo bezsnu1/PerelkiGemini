@@ -4,7 +4,7 @@ scanner:
   max_concurrency: 10
   http_timeout_seconds: 20.0
   max_retries: 3
-  user_agent: "PerelkiGeminiScanner/1.0 (+https://github.com/bezsnu1/PerelkiGemini)"
+  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
   max_alerts_per_store_per_run: 10
   dedup_days: 7
   dedup_price_drop_pct: 10.0
@@ -206,6 +206,9 @@ blacklist:
     - "teamliga"
     - "academy 21"
     - "academy 23"
+    - "face cover"
+    - "face mask"
+    - "maseczk"
 
   # Tokeny dziecięce / niemowlęce (dopasowywane na granicach słów, aby uniknąć fałszywych trafień)
   kids_tokens:
@@ -338,3 +341,18 @@ telegram:
     MEGA_DEAL: null
     RESALE_CANDIDATE: null
     HEALTHCHECK: null
+
+# Realne ceny Vinted PL (scanner/core/vinted_prices.py) — darmowe, read-only,
+# bez logowania. Progi detekcji (detection wyżej) celowo bez zmian: realna
+# mediana Vinted nie tworzy nowych kandydatów, tylko urealnia wycenę tych,
+# które przeszły Etap A (mnożnik/zysk liczone od mediany, nie od szacunku).
+# Jeśli alertów jest za dużo, podnieś min_resale_multiplier / min_profit_pln
+# w detection; jeśli za mało — obniż max_queries_per_run kosztem limitów Vinted.
+vinted:
+  enabled: true
+  cache_ttl_hours: 24
+  timeout_seconds: 20.0
+  min_interval_seconds: 2.0
+  max_queries_per_run: 20
+  min_offers: 3
+  use_curl_cffi: true

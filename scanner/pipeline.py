@@ -10,12 +10,13 @@ from typing import Literal
 
 import httpx
 
-from scanner.config import AppConfig
+from scanner.config import AppConfig, proxy_from_env
 from scanner.connectors import StoreBlockedError, create_connector
 from scanner.core.ai_evaluator import AIEvaluator
 from scanner.core.currency import CurrencyConverter
 from scanner.core.detector import StageADetector
 from scanner.core.valuation import LocalValuator
+from scanner.core.vinted_prices import VintedPriceChecker
 from scanner.models import CandidateDeal, ConnectorResult, EvaluatedDeal, RunSummary, StoreConfig
 from scanner.notifiers.telegram import TelegramNotifier, format_deal_html, format_healthcheck_html
 from scanner.storage.db import ScannerDatabase
@@ -73,6 +74,13 @@ class ScannerPipeline:
             config.rules.telegram,
             client=telegram_client,
         )
+        # Realne ceny Vinted PL (darmowe, read-only). Checker tworzy własną
+        # sesję (curl_cffi z impersonacją Chrome, gdy dostępny) i cache w SQLite.
+        self._vinted = VintedPriceChecker(
+            config.rules.vinted,
+            db=db,
+            fx_rates=dict(config.rules.currency.fallback_rates),
+        )
         self.last_evaluated_deals: list[EvaluatedDeal] = []
         self.last_showcase_items: list[dict[str, object]] = []
 
@@ -120,9 +128,21 @@ class ScannerPipeline:
 
         # 1. Równoległe pobieranie danych ze sklepów (Semaphore + izolacja błędów)
         owns_client = self._http_client is None
+        # Nagłówki zwykłej przeglądarki (Chrome + pl-PL). Stary User-Agent
+        # "PerelkiGeminiScanner/1.0" przedstawiał skaner jako bota.
+        # Proxy TYLKO z env (HTTP_PROXY/HTTPS_PROXY) — domyślnie brak proxy.
+        # trust_env=False: httpx potrafi się wywrócić na NO_PROXY ze znakami
+        # IPv6 w nawiasach (np. "[::1]" -> InvalidURL); proxy podajemy jawnie.
+        proxy = proxy_from_env()
         client = self._http_client or httpx.AsyncClient(
             timeout=self._config.rules.scanner.http_timeout_seconds,
-            headers={"User-Agent": self._config.rules.scanner.user_agent},
+            headers={
+                "User-Agent": self._config.rules.scanner.user_agent,
+                "Accept-Language": "pl-PL,pl;q=0.9,en;q=0.8",
+                "Accept": "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8",
+            },
+            proxy=proxy,
+            trust_env=False,
             follow_redirects=True,
         )
         try:
@@ -256,6 +276,35 @@ class ScannerPipeline:
             deduped_candidates.append(cand)
         all_candidates = deduped_candidates
         summary.candidates_stage_a = len(all_candidates)
+
+        # 2b. Realne ceny Vinted PL (darmowe, read-only, z cache SQLite).
+        # Wzbogaca kandydatów prawdziwą medianą ofert z Vinted zamiast samego
+        # szacunku z valuation.yaml. Przy braku danych (blokada / za mało ofert)
+        # kandydat zostaje z wyceną lokalną — skan nigdy nie pada przez Vinted.
+        # W trybie offline (--offline) pomijane.
+        if allow_remote_ai:
+            try:
+                summary.vinted_enriched = await self._vinted.enrich_candidates(
+                    all_candidates, allow_remote=allow_remote_ai
+                )
+                if summary.vinted_enriched:
+                    logger.info(
+                        "Vinted: wzbogacono %d/%d kandydatów realną medianą cen.",
+                        summary.vinted_enriched,
+                        len(all_candidates),
+                    )
+                    # Mnożnik/zysk zmieniły się po urealnieniu wyceny — sortuj ponownie.
+                    all_candidates.sort(
+                        key=lambda c: (
+                            deal_priority.get(c.deal_type.value, 9),
+                            0 if c.category in core_categories else 1,
+                            -_cand_profit(c),
+                            -c.prelim_multiplier,
+                            -c.discount_pct,
+                        )
+                    )
+            finally:
+                await self._vinted.aclose()
 
         # 3. Etap B: weryfikacja i wycena przez darmowe AI (z cache i fallbackiem)
         evaluated = await self._ai.evaluate_candidates(

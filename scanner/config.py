@@ -17,7 +17,13 @@ class ScannerSettings(BaseModel):
     max_concurrency: int = Field(default=6, ge=1, le=50)
     http_timeout_seconds: float = Field(default=25.0, gt=0.0)
     max_retries: int = Field(default=3, ge=0, le=10)
-    user_agent: str = "PerelkiGeminiScanner/1.0 (+https://github.com/bezsnu1/PerelkiGemini)"
+    # Prawdziwy User-Agent przeglądarki Chrome. Stary "PerelkiGeminiScanner/1.0"
+    # przedstawiał skaner stronom jako bota i ułatwiał blokadę 403.
+    # Można nadpisać przez config/rules.yaml (scanner.user_agent).
+    user_agent: str = (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+    )
     max_alerts_per_store_per_run: int = Field(default=10, ge=1)
     dedup_days: int = Field(default=7, ge=1)
     dedup_price_drop_pct: float = Field(default=10.0, gt=0.0)
@@ -97,6 +103,23 @@ class TelegramSettings(BaseModel):
     threads: dict[str, int | None] = Field(default_factory=dict)
 
 
+class VintedSettings(BaseModel):
+    """Realne ceny odsprzedaży z Vinted PL (scanner/core/vinted_prices.py).
+
+    Darmowe i read-only: publiczna wyszukiwarka Vinted, bez logowania.
+    Przy braku danych (blokada / brak ofert) skaner wraca do wyceny lokalnej.
+    """
+
+    enabled: bool = True
+    cache_ttl_hours: int = Field(default=24, ge=1)
+    timeout_seconds: float = Field(default=20.0, gt=0.0)
+    min_interval_seconds: float = Field(default=2.0, ge=0.0)
+    max_queries_per_run: int = Field(default=20, ge=0, le=100)
+    min_offers: int = Field(default=3, ge=1)
+    use_curl_cffi: bool = True
+    cookie_env: str = "VINTED_COOKIE"
+
+
 class RulesConfig(BaseModel):
     scanner: ScannerSettings = Field(default_factory=ScannerSettings)
     currency: CurrencySettings = Field(default_factory=CurrencySettings)
@@ -106,6 +129,7 @@ class RulesConfig(BaseModel):
     detection: DetectionSettings = Field(default_factory=DetectionSettings)
     ai: AISettings = Field(default_factory=AISettings)
     telegram: TelegramSettings = Field(default_factory=TelegramSettings)
+    vinted: VintedSettings = Field(default_factory=VintedSettings)
 
 
 class ValuationRange(BaseModel):
@@ -215,6 +239,22 @@ def load_app_config(
         stores=load_stores(stores_path),
         rules=load_rules(base / "rules.yaml"),
         valuation=load_valuation(base / "valuation.yaml"),
+    )
+
+
+def proxy_from_env() -> str | None:
+    """Proxy z env (HTTPS_PROXY/HTTP_PROXY, duże i małe litery) albo None.
+
+    Używany zamiast domyślnego trust_env=True: httpx potrafi się wywrócić
+    na NO_PROXY ze znakami IPv6 w nawiasach (np. "[::1]" -> InvalidURL),
+    a jawne proxy w zupełności wystarcza.
+    """
+    return (
+        os.getenv("HTTPS_PROXY")
+        or os.getenv("https_proxy")
+        or os.getenv("HTTP_PROXY")
+        or os.getenv("http_proxy")
+        or None
     )
 
 

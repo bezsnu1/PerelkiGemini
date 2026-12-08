@@ -165,6 +165,36 @@ Zalecana kolejność po dodaniu pierwszego prawdziwego sklepu do `config/stores.
 
 ---
 
+---
+
+## Darmowa wersja: realne ceny Vinted + runner lokalny (grudzień 2026)
+
+Skaner ma teraz dwie darmowe nowości (bez płatnych proxy/VPS/API):
+
+- **Realne ceny Vinted PL** (`scanner/core/vinted_prices.py`): dla najlepszych
+  kandydatów skaner sprawdza prawdziwą medianę ofert z publicznego katalogu
+  `vinted.pl` (najpierw strona katalogu w PLN, potem wewnętrzne API
+  `api.vinted.pl/svc-catalogue`). Wynik trafia do wyceny (Etap B i fallback)
+  i do karty na Telegramie jako linia `✅ Realne Vinted: mediana X PLN (N ofert)`.
+  Stary endpoint `www.vinted.pl/api/v2/catalog/items` zwraca 404 (wycofany we
+  wrześniu 2026) i nie jest używany. Przy braku danych (blokada / za mało ofert)
+  skaner wraca do wyceny z `config/valuation.yaml` — Vinted nigdy nie psuje skanu.
+  Ustawienia: sekcja `vinted:` w `config/rules.yaml`. Opcjonalnie `VINTED_COOKIE`
+  (sesja gościa z przeglądarki, patrz `.env.example`).
+- **Runner lokalny** (`scripts/run_local.py` + `config/stores_local.yaml`):
+  8 sklepów zablokowanych na GitHub Actions (8a.pl, WSS, SK Store, Supersklep,
+  Butyjana, Spectrum Store) odpalanych z domowego komputera / Raspberry Pi,
+  z własną bazą `data/scanner_local.db` i tym samym Telegramem.
+  `python scripts/run_local.py --seed`, potem `--dry-run`, potem `--once`
+  (harmonogram: Windows Harmonogram zadań / cron co 15 min).
+- **Mniej blokad za darmo**: User-Agent to teraz prawdziwy Chrome (zamiast
+  `PerelkiGeminiScanner/1.0`), nagłówki `Accept-Language: pl-PL`, a proxy działa
+  tylko z env (`HTTP_PROXY`/`HTTPS_PROXY`, `scanner/config.py: proxy_from_env()`).
+
+Uwaga: realna mediana Vinted liczy **wszystkie** oferty (głównie używane), więc
+jest niższa niż ceny DS z `valuation.yaml` — to celowe, konserwatywne oszacowanie.
+Jeśli mediana jest wyższa od kosztu zakupu, sygnał jest mocny.
+
 ## Uruchomienie lokalne i testy
 
 ```bash

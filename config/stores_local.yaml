@@ -1,0 +1,190 @@
+# Sklepy zablokowane dla GitHub Actions (403 z IP Azure), działające lokalnie z polskiego IP.
+#
+# To jest DARMOWY runner lokalny: ten sam kod skanera, ten sam Telegram,
+# tylko odpalany z Twojego komputera / Raspberry Pi zamiast z GitHub Actions.
+# Uruchomienie:  python scripts/run_local.py --once
+#               (pierwszy raz: python scripts/run_local.py --seed, potem --dry-run)
+# Harmonogram: Windows Harmonogram zadań co 15 min / cron na Linux (patrz README_PERELKI_FREE.md).
+#
+# Celowo NIE ma tu szablonów feedów (template_*) ani freshcotton_sale
+# (ten drugi to duplikat baskets-store.com, wyłączony z innego powodu).
+# Wszystkie wpisy mają enabled: true — plik jest używany TYLKO lokalnie.
+
+stores:
+  - id: supersklep_wyprzedaz
+    name: "Supersklep — Wyprzedaż"
+    url: "https://supersklep.pl/wyprzedaz/sort-5d"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 14.90
+    free_shipping_from: 249.0
+    enabled: true  # 403 dla serwerowych IP Azure (GitHub Actions)
+    rate_limit_rps: 0.4
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 1
+      selectors:
+        product_card: "li.product-box"
+        title: "a.cvn-product"
+        title_attr: "data-name"
+        brand: "a.cvn-product"
+        brand_attr: "data-brand"
+        price: "p.price span.new"
+        original_price: "p.price del"
+        url: "a.cvn-product"
+        image: "div.images img"
+        image_attr: "src"
+        sizes: "div.variants"
+        sizes_strip_prefix: "Dostępne rozmiary:"
+        sizes_delimiter: ";"
+  - id: 8a_outlet_kurtki
+    name: "8a.pl — Outlet Kurtki (TNF/Patagonia)"
+    url: "https://8a.pl/kurtki/outlet"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 12.0
+    free_shipping_from: 200.0
+    enabled: true  # 403 dla serwerowych IP Azure (działa lokalnie z polskiego IP)
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 2
+      selectors:
+        product_card: "li.product-item"
+        title: "a.product-item-link"
+        price: ".special-price .price, .price-final_price .price"
+        original_price: ".old-price .price"
+        url: "a.product-item-link"
+        image: "img.product-image-photo"
+        image_attr: "src"
+  - id: 8a_outlet_bluzy
+    name: "8a.pl — Outlet Bluzy (TNF/Patagonia)"
+    url: "https://8a.pl/bluzy/outlet"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 12.0
+    free_shipping_from: 200.0
+    enabled: true  # 403 dla serwerowych IP Azure (działa lokalnie z polskiego IP)
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 2
+      selectors:
+        product_card: "li.product-item"
+        title: "a.product-item-link"
+        price: ".special-price .price, .price-final_price .price"
+        original_price: ".old-price .price"
+        url: "a.product-item-link"
+        image: "img.product-image-photo"
+        image_attr: "src"
+  - id: 8a_outlet_buty
+    name: "8a.pl — Outlet Buty (Salomon/TNF)"
+    url: "https://8a.pl/buty/outlet"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 12.0
+    free_shipping_from: 200.0
+    enabled: true  # 403 dla serwerowych IP Azure (działa lokalnie z polskiego IP)
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 2
+      selectors:
+        product_card: "li.product-item"
+        title: "a.product-item-link"
+        price: ".special-price .price, .price-final_price .price"
+        original_price: ".old-price .price"
+        url: "a.product-item-link"
+        image: "img.product-image-photo"
+        image_attr: "src"
+  - id: butyjana_outlet_m
+    name: "Butyjana — Outlet Męskie"
+    url: "https://www.butyjana.pl/przeznaczenie/filter=outlet-2+meskie"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 12.0
+    free_shipping_from: 200.0
+    enabled: true  # 403 dla serwerowych IP Azure (działa lokalnie z polskiego IP)
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      allow_missing_sizes: true
+      max_pages: 2
+      selectors:
+        product_card: "li.product-item"
+        title: "a.product-item-link"
+        price: ".special-price .price, .price-final_price .price"
+        original_price: ".old-price .price"
+        url: "a.product-item-link"
+        image: "img.product-image-photo"
+        image_attr: "src"
+  - id: spectrumstore_sale
+    name: "Spectrum Store — Sale (IT/UE)"
+    url: "https://spectrumstore.com"
+    connector: shopify
+    currency: EUR
+    shipping_to_pl: 14.0
+    free_shipping_from: 200.0
+    enabled: true  # 403 dla IP GitHub Actions
+    rate_limit_rps: 0.5
+    cooldown_hours: 12.0
+    extra:
+      collections: [sale]
+      page_limit: 250
+      max_pages: 1
+  - id: wss_buty_meskie
+    name: "Warsaw Sneaker Store — Buty Męskie"
+    url: "https://warsawsneakerstore.com/menu/obuwie/meskie/wyprzedaz"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 15.0
+    free_shipping_from: 600.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 4
+      selectors:
+        product_card: "div.listing-product"
+        title: "h3.listing-product__name"
+        price: ".listing-product__price"
+        original_price: ".listing-product__lowest-price p:last-child"
+        url: "a.listing-product__link"
+        image: "img.listing-product__image"
+        image_attr: "data-src"
+        sizes: ".listing-product__sizes"
+        sizes_delimiter: "·"
+        sku: "button[data-sku]"
+        sku_attr: "data-sku"
+        next_page: "a.pagination__link[rel='next']"
+  - id: skstore_buty_meskie
+    name: "SK Store — Buty Sale"
+    url: "https://skstore.eu/menu/meskie/sale/obuwie"
+    connector: html
+    currency: PLN
+    shipping_to_pl: 10.0
+    free_shipping_from: 99.0
+    enabled: true
+    rate_limit_rps: 0.7
+    cooldown_hours: 12.0
+    extra:
+      max_pages: 4
+      selectors:
+        product_card: "div.listing-product"
+        title: ".listing-product__name"
+        price: ".listing-product__price"
+        original_price: ".listing-product__lowest-price p:last-child"
+        url: "a.listing-product__link"
+        image: "img.listing-product__image"
+        image_attr: "data-src"
+        sizes: "li.listing-product__size"
+        sku: "button[data-sku]"
+        sku_attr: "data-sku"
+        next_page: "a.pagination__navigation--next"
+
+  # ===========================================================================
+  # SZABLONY FEEDÓW AFILIACYJNYCH (Awin / TradeTracker / Admitad / Google Merchant)
+  # ===========================================================================
