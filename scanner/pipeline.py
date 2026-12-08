@@ -106,10 +106,7 @@ class ScannerPipeline:
 
         if mode != "dry-run":
             purged = self._db.purge_mismatched_currency_history(
-                {
-                    s.id: ({s.currency, "PLN"} if s.connector == "shopify" else s.currency)
-                    for s in self._config.stores
-                }
+                {s.id: s.currency for s in self._config.stores if s.connector != "shopify"}
             )
             if purged:
                 logger.info(
