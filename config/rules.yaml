@@ -6,6 +6,7 @@ scanner:
   max_retries: 3
   user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
   max_alerts_per_store_per_run: 10
+  max_footwear_alert_share: 0.30
   dedup_days: 7
   dedup_price_drop_pct: 10.0
   min_history_samples_for_fake_discount_guard: 3
@@ -268,10 +269,12 @@ sizes:
   footwear_eu_min: 38.0
   footwear_eu_max: 46.0
   apparel_allowed:
+    - "XS"
     - "S"
     - "M"
     - "L"
     - "XL"
+    - "XXL"
   allow_missing_sizes: false
 
 detection:
@@ -283,6 +286,7 @@ detection:
   max_price_pln:
     footwear: 200.0
     apparel: 150.0
+  max_total_cost_pln: 250.0
   hard_price_thresholds_pln:
     sneakers: 120.0
     shoes: 110.0

@@ -17,7 +17,14 @@ from scanner.core.currency import CurrencyConverter
 from scanner.core.detector import StageADetector
 from scanner.core.valuation import LocalValuator
 from scanner.core.vinted_prices import VintedPriceChecker
-from scanner.models import CandidateDeal, ConnectorResult, EvaluatedDeal, RunSummary, StoreConfig
+from scanner.models import (
+    CandidateDeal,
+    ConnectorResult,
+    DealType,
+    EvaluatedDeal,
+    RunSummary,
+    StoreConfig,
+)
 from scanner.notifiers.telegram import TelegramNotifier, format_deal_html, format_healthcheck_html
 from scanner.storage.db import ScannerDatabase
 
@@ -32,6 +39,41 @@ class _StoreScanOutcome:
     status: Literal["ok", "not_modified", "cooldown_skip", "blocked", "error"]
     result: ConnectorResult | None = None
     error_message: str | None = None
+    status_code: int | None = None
+
+
+CATEGORY_RANK: dict[str, int] = {
+    "jacket": 0,
+    "hoodie": 0,
+    "sweater": 0,
+    "pants": 0,
+    "tshirt": 0,
+    "shorts": 0,
+    "sneakers": 1,
+    "shoes": 1,
+    "other": 2,
+}
+
+
+def category_rank(category: str) -> int:
+    return CATEGORY_RANK.get(category, 2)
+
+
+def footwear_budget(total_notify: int, apparel_count: int, max_share: float = 0.30) -> int | None:
+    """Maks. liczba alertów z butami (poza PRICE_ERROR) w przebiegu.
+    None = brak limitu (nie ma odzieży do faworyzowania)."""
+    if apparel_count <= 0 or total_notify <= 0:
+        return None
+    return max(1, round(total_notify * max_share))
+
+
+def passes_verification_gate(
+    deal_type_value: str, has_vinted_median: bool, vinted_available: bool
+) -> bool:
+    """RESALE bez realnej mediany Vinted nie wychodzi, gdy Vinted działał."""
+    if deal_type_value == "RESALE_CANDIDATE" and vinted_available and not has_vinted_median:
+        return False
+    return True
 
 
 class ScannerPipeline:
@@ -103,6 +145,13 @@ class ScannerPipeline:
 
         if allow_remote_fx:
             await self._currency.refresh_rates()
+            logger.info(
+                "Kursy FX: %s",
+                {
+                    k: (round(v, 4), self._currency.sources.get(k))
+                    for k, v in self._currency.rates.items()
+                },
+            )
 
         if mode != "dry-run":
             purged = self._db.purge_mismatched_currency_history(
@@ -177,10 +226,11 @@ class ScannerPipeline:
 
             if outcome.status == "blocked":
                 summary.stores_blocked += 1
+                cooldown_hours = 1.0 if outcome.status_code == 429 else store.cooldown_hours
                 if persist_state:
                     self._db.mark_store_cooldown(
                         store.id,
-                        cooldown_hours=store.cooldown_hours,
+                        cooldown_hours=cooldown_hours,
                         reason=outcome.error_message or "Blokada HTTP 403/429/CAPTCHA",
                     )
                 continue
@@ -250,7 +300,6 @@ class ScannerPipeline:
             "MEGA_DEAL": 1,
             "RESALE_CANDIDATE": 2,
         }
-        core_categories = {"sneakers", "shoes", "jacket", "hoodie", "sweater", "pants"}
 
         def _cand_profit(c: CandidateDeal) -> float:
             lv = c.local_valuation
@@ -259,7 +308,7 @@ class ScannerPipeline:
         all_candidates.sort(
             key=lambda c: (
                 deal_priority.get(c.deal_type.value, 9),
-                0 if c.category in core_categories else 1,
+                category_rank(c.category),
                 -_cand_profit(c),
                 -c.prelim_multiplier,
                 -c.discount_pct,
@@ -300,7 +349,7 @@ class ScannerPipeline:
                     all_candidates.sort(
                         key=lambda c: (
                             deal_priority.get(c.deal_type.value, 9),
-                            0 if c.category in core_categories else 1,
+                            category_rank(c.category),
                             -_cand_profit(c),
                             -c.prelim_multiplier,
                             -c.discount_pct,
@@ -326,17 +375,45 @@ class ScannerPipeline:
             key=lambda d: (
                 verdict_rank.get(d.evaluation.verdict, 9),
                 deal_priority.get(d.candidate.deal_type.value, 9),
-                0 if d.candidate.category in core_categories else 1,
+                category_rank(d.candidate.category),
                 -d.estimated_profit_pln,
                 -d.return_multiplier,
             )
         )
         max_per_store = self._config.rules.scanner.max_alerts_per_store_per_run
         sent_per_store: dict[str, int] = {}
+        footwear_cap = footwear_budget(
+            total_notify=sum(1 for d in evaluated if d.should_notify),
+            apparel_count=sum(
+                1
+                for d in evaluated
+                if d.should_notify and d.candidate.category not in {"sneakers", "shoes"}
+            ),
+            max_share=self._config.rules.scanner.max_footwear_alert_share,
+        )
+        footwear_sent = 0
         notified_deals: list[EvaluatedDeal] = []
 
         for deal in evaluated:
             if not deal.should_notify:
+                continue
+
+            if not passes_verification_gate(
+                deal.candidate.deal_type.value,
+                deal.candidate.vinted_median_pln is not None,
+                summary.vinted_enriched > 0,
+            ):
+                summary.alerts_skipped_unverified += 1
+                continue
+
+            is_footwear = deal.candidate.category in {"sneakers", "shoes"}
+            if (
+                is_footwear
+                and deal.candidate.deal_type != DealType.PRICE_ERROR
+                and footwear_cap is not None
+                and footwear_sent >= footwear_cap
+            ):
+                summary.alerts_footwear_capped += 1
                 continue
 
             store_id = deal.candidate.store.id
@@ -359,6 +436,8 @@ class ScannerPipeline:
             )
             if not should_send:
                 summary.alerts_deduplicated += 1
+                if is_footwear and deal.candidate.deal_type != DealType.PRICE_ERROR:
+                    footwear_sent += 1
                 logger.debug(
                     "Pominięto duplikat %s/%s (%s).",
                     store_id,
@@ -369,6 +448,8 @@ class ScannerPipeline:
 
             if is_dry_run:
                 sent_per_store[store_id] = sent_per_store.get(store_id, 0) + 1
+                if is_footwear and deal.candidate.deal_type != DealType.PRICE_ERROR:
+                    footwear_sent += 1
                 summary.alerts_sent += 1
                 notified_deals.append(deal)
                 logger.info(
@@ -385,6 +466,8 @@ class ScannerPipeline:
             sent_ok = await self._telegram.send_deal(deal)
             if sent_ok:
                 sent_per_store[store_id] = sent_per_store.get(store_id, 0) + 1
+                if is_footwear and deal.candidate.deal_type != DealType.PRICE_ERROR:
+                    footwear_sent += 1
                 summary.alerts_sent += 1
                 notified_deals.append(deal)
                 self._db.record_sent_alert(
@@ -441,13 +524,19 @@ class ScannerPipeline:
                     result=res,
                 )
             except StoreBlockedError as exc:
+                cooldown_hours = 1.0 if exc.status_code == 429 else store.cooldown_hours
                 logger.warning(
                     "Sklep %s zablokowany (%s) — ustawiam cooldown na %.1fh.",
                     store.id,
                     exc.reason,
-                    store.cooldown_hours,
+                    cooldown_hours,
                 )
-                return _StoreScanOutcome(store=store, status="blocked", error_message=exc.reason)
+                return _StoreScanOutcome(
+                    store=store,
+                    status="blocked",
+                    error_message=exc.reason,
+                    status_code=exc.status_code,
+                )
             except Exception as exc:
                 logger.exception("Błąd skanowania sklepu %s: %s", store.id, exc)
                 return _StoreScanOutcome(store=store, status="error", error_message=str(exc))

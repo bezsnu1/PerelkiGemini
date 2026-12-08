@@ -292,7 +292,7 @@ class SizeNormalizer:
         return None
 
     def is_liquid(self, normalized_size: str | None, category: str = "other") -> bool:
-        """Sprawdza, czy znormalizowany rozmiar należy do chodliwych (EU 38-46 lub S-XL)."""
+        """Sprawdza, czy znormalizowany rozmiar należy do chodliwych (EU 38-46 lub XS-XXL)."""
         if not normalized_size:
             return False
 

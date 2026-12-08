@@ -97,6 +97,16 @@ def format_deal_html(deal: EvaluatedDeal) -> str:
     ev = deal.evaluation
 
     badge = _DEAL_BADGES[cand.deal_type]
+    verified = cand.vinted_median_pln is not None and cand.vinted_offers_count >= 3
+    market_ok = cand.market_median_pln is not None and cand.market_stores_count >= 1
+    if verified:
+        tier_line = "\n✅ <b>ZWERYFIKOWANA</b> — realna mediana Vinted"
+    elif market_ok:
+        tier_line = (
+            "\n⚠️ <b>CZĘŚCIOWO ZWERYFIKOWANA</b> — mediana rynkowa, brak realnej mediany Vinted"
+        )
+    else:
+        tier_line = "\n❓ <b>SZACUNEK</b> — brak realnych cen Vinted i rynku"
     speed_label = _SPEED_LABELS.get(ev.sell_speed, ev.sell_speed)
     verdict_note = (
         f"<b>{html.escape(ev.verdict)}</b> (alert wymuszony: błąd cenowy)"
@@ -132,10 +142,15 @@ def format_deal_html(deal: EvaluatedDeal) -> str:
 
     shipping_txt = "darmowa" if cand.shipping_pln <= 0 else f"+{cand.shipping_pln:.2f} PLN"
     cost_line = f"📦 <b>Koszt całkowity (PL):</b> <b>{cand.total_cost_pln:.2f} PLN</b> (wysyłka: {shipping_txt})"
+    fx_line = ""
+    if cand.offer.currency != "PLN" and cand.offer.price > 0:
+        fx_line = (
+            f"\n💱 <b>Kurs:</b> 1 {cand.offer.currency} = {cand.price_pln / cand.offer.price:.2f} PLN"
+        )
     market_line = (
         f"\n📊 <b>Inne sklepy (SKU):</b> mediana ~{cand.market_median_pln:.0f} PLN ({cand.market_stores_count} skl.)"
         if cand.market_median_pln and cand.market_stores_count >= 1
-        else ""
+        else "\n📊 <b>Inne sklepy (SKU):</b> brak danych — SKU nie występuje w innych sklepach"
     )
 
     profit_sign = "+" if deal.estimated_profit_pln >= 0 else ""
@@ -146,12 +161,12 @@ def format_deal_html(deal: EvaluatedDeal) -> str:
     )
     # Realna mediana ofert z Vinted PL (gdy udało się ją pobrać) — to twardy
     # dowód ceny odsprzedaży, a nie szacunek z valuation.yaml.
-    real_vinted_line = ""
-    if cand.vinted_median_pln and cand.vinted_offers_count:
-        real_vinted_line = (
-            f"\n✅ <b>Realne Vinted:</b> mediana {cand.vinted_median_pln:.0f} PLN "
-            f"({cand.vinted_offers_count} ofert)"
-        )
+    real_vinted_line = (
+        f"\n✅ <b>Realne Vinted:</b> mediana {cand.vinted_median_pln:.0f} PLN "
+        f"({cand.vinted_offers_count} ofert)"
+        if cand.vinted_median_pln and cand.vinted_offers_count
+        else "\n📈 <b>Realne Vinted:</b> brak danych — wycena szacunkowa"
+    )
 
     sizes_text = ", ".join(cand.available_sizes) if cand.available_sizes else "brak danych"
     provider_label = _PROVIDER_LABELS.get(ev.provider, ev.provider)
@@ -160,11 +175,11 @@ def format_deal_html(deal: EvaluatedDeal) -> str:
 
     cat_emoji = _CATEGORY_EMOJI.get(cand.category, "👕")
     return (
-        f"{badge} | AI: {verdict_note} ({ev.confidence}%) | Rotacja: {speed_label}\n"
+        f"{badge} | AI: {verdict_note} ({ev.confidence}%) | Rotacja: {speed_label}{tier_line}\n"
         f"🏪 <b>Sklep:</b> {store_name}\n"
         f"{cat_emoji} <b>{brand}</b> — {title}{sku_line}\n\n"
         f"{price_line}\n"
-        f"{cost_line}{market_line}\n"
+        f"{cost_line}{fx_line}{market_line}\n"
         f"{vinted_line}{real_vinted_line}\n\n"
         f"📏 <b>Rozmiary:</b> <code>{html.escape(sizes_text)}</code>\n"
         f"🤖 <b>Ocena ({html.escape(provider_label)}{cache_suffix}):</b> {reason}"

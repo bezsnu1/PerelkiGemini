@@ -30,7 +30,7 @@ Zasady:
    - WYSOKI POPYT (często BUY przy dobrej cenie): adidas Originals / Trefoil / OG / Beckenbauer / Firebird / SST / Adicolor / retro bluzy i kurtki reprezentacji (FIGC Italia, DFB Niemcy, Argentyna, Arsenal, Real, Bayern — uwaga: niemieckie sklepy jak PickSport często tłumaczą "Trainingsjacke" / Track Jacket jako "bluza treningowa", patrz na pole description i kod produktu!), Nike Tech Fleece / ACG / Solo Swoosh / retro sneakersy, Carhartt WIP, The North Face, Patagonia, Ralph Lauren, Stüssy, Asics Gel / Salomon XT.
    - NISKI POPYT (zwykle SKIP): podstawowy teamwear klubowy/treningowy (Entrada, Squadra, Tiro, Park, Academy, Teamrise, Teamgoal, Teamliga, zwykłe koszulki poliestrowe do ćwiczeń).
 4. verdict:
-   - "BUY": realny zysk i zwrot min. ~1.5x–2x+ lub oczywisty błąd cenowy chodliwego produktu,
+   - "BUY": realny zysk min. 1,5x i min. 50 zł po koszcie całkowitym (progi skanera) lub oczywisty błąd cenowy chodliwego produktu. Priorytet: odzież (bluzy, kurtki, spodnie, koszulki). Sneakersy: BUY tylko przy błędzie cenowym, głębokiej zniżce (min. −60%) albo bardzo wysokim zwrocie; zwykły resale sneakersów 1,5x to zwykle MAYBE/SKIP,
    - "MAYBE": sensowna marża, ale słabsza rotacja / mniej popularny wariant lub mniejszy zapas zysku,
    - "SKIP": model/kolorystyka słabo rotuje, zwykły tani teamwear lub brak realnej marży po koszcie zakupu z wysyłką.
 5. sell_speed: "fast" (dni), "medium" (1–3 tygodnie), "slow" (ponad miesiąc).

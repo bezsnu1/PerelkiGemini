@@ -25,6 +25,7 @@ class ScannerSettings(BaseModel):
         "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
     )
     max_alerts_per_store_per_run: int = Field(default=10, ge=1)
+    max_footwear_alert_share: float = Field(default=0.30, ge=0.0, le=1.0)
     dedup_days: int = Field(default=7, ge=1)
     dedup_price_drop_pct: float = Field(default=10.0, gt=0.0)
     min_history_samples_for_fake_discount_guard: int = Field(default=2, ge=1)
@@ -62,6 +63,7 @@ class DetectionSettings(BaseModel):
     min_resale_multiplier: float = 1.5
     min_profit_pln: float = 50.0
     max_price_pln: dict[str, float] = Field(default_factory=dict)
+    max_total_cost_pln: float | None = 250.0
     hard_price_thresholds_pln: dict[str, float] = Field(
         default_factory=lambda: {
             "sneakers": 120.0,

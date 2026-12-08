@@ -233,5 +233,7 @@ class RunSummary(BaseModel):
     alerts_sent: int = 0
     alerts_deduplicated: int = 0
     alerts_capped: int = 0
+    alerts_skipped_unverified: int = 0
+    alerts_footwear_capped: int = 0
     vinted_enriched: int = 0
     duration_seconds: float = 0.0

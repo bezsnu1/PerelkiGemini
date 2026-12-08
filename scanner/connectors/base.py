@@ -156,6 +156,40 @@ def parse_price(raw: Any) -> float | None:
     return round(val, 2) if val > 0 else None
 
 
+_CURRENCY_MARKERS: tuple[tuple[str, str], ...] = (
+    ("€", "EUR"),
+    ("eur", "EUR"),
+    ("£", "GBP"),
+    ("gbp", "GBP"),
+    ("zł", "PLN"),
+    ("zl", "PLN"),
+    ("pln", "PLN"),
+    ("$", "USD"),
+    ("usd", "USD"),
+    ("chf", "CHF"),
+    ("kč", "CZK"),
+    ("czk", "CZK"),
+    # "kr" celowo pominięte: niejednoznaczne (DKK/SEK/NOK).
+)
+
+
+def parse_price_with_currency(raw: Any) -> tuple[float | None, str | None]:
+    """Zwraca (cena, wykryta_waluta|None). Waluta szukana po symbolu/kodzie
+    w całym tekście, przed albo po liczbie. Bez symbolu waluta to None."""
+    if raw is None:
+        return None, None
+    text = str(raw).strip()
+    if not text:
+        return None, None
+    lowered = text.lower()
+    detected: str | None = None
+    for marker, code in _CURRENCY_MARKERS:
+        if marker in lowered:
+            detected = code
+            break
+    return parse_price(text), detected
+
+
 def parse_in_stock(raw: Any) -> bool:
     """Normalizuje flagę dostępności z feedów XML/CSV/JSON."""
     if raw is None:

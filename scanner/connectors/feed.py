@@ -14,7 +14,7 @@ from scanner.connectors.base import (
     BaseStoreConnector,
     infer_category,
     parse_in_stock,
-    parse_price,
+    parse_price_with_currency,
 )
 from scanner.models import ConnectorResult, ProductOffer, ProductVariant
 
@@ -250,15 +250,31 @@ class FeedConnector(BaseStoreConnector):
             if not title or not url:
                 continue
 
-            sale_price = parse_price(self._get_field(row, "price"))
-            fallback_price = parse_price(self._get_field(row, "fallback_price"))
+            sale_price, sale_currency = parse_price_with_currency(self._get_field(row, "price"))
+            fallback_price, fallback_currency = parse_price_with_currency(
+                self._get_field(row, "fallback_price")
+            )
             effective_price = sale_price or fallback_price
             if effective_price is None or effective_price <= 0:
                 continue
 
-            original_price = parse_price(self._get_field(row, "original_price"))
+            original_price, orig_currency = parse_price_with_currency(
+                self._get_field(row, "original_price")
+            )
             if original_price is not None and original_price <= effective_price:
                 original_price = None
+
+            detected_currency = (
+                sale_currency
+                if sale_price is not None and sale_currency is not None
+                else (
+                    fallback_currency
+                    if fallback_price is not None and fallback_currency is not None
+                    else None
+                )
+            )
+            if detected_currency is None:
+                detected_currency = sale_currency or fallback_currency or orig_currency
 
             item_id = str(self._get_field(row, "id") or "").strip()
             group_id = str(self._get_field(row, "group_id") or "").strip()
@@ -291,6 +307,7 @@ class FeedConnector(BaseStoreConnector):
                     "category": infer_category(title, raw_category),
                     "price": effective_price,
                     "original_price": original_price,
+                    "detected_currency": detected_currency,
                     "url": url,
                     "image_url": image_url,
                     "raw_category": raw_category,
@@ -312,6 +329,8 @@ class FeedConnector(BaseStoreConnector):
                     entry["image_url"] = image_url
                 if not entry["brand"] and brand:
                     entry["brand"] = brand
+                if not entry["detected_currency"] and detected_currency:
+                    entry["detected_currency"] = detected_currency
 
             if in_stock:
                 entry["has_any_in_stock"] = True
@@ -344,6 +363,15 @@ class FeedConnector(BaseStoreConnector):
         for entry in grouped.values():
             if not entry["has_any_in_stock"]:
                 continue
+            detected = entry.get("detected_currency")
+            if detected and detected != self.store.currency:
+                logger.warning(
+                    "Feed %s: cena w %s, konfiguracja mówi %s — używam %s.",
+                    self.store.id,
+                    detected,
+                    self.store.currency,
+                    detected,
+                )
             offers.append(
                 ProductOffer(
                     store_id=self.store.id,
@@ -355,7 +383,7 @@ class FeedConnector(BaseStoreConnector):
                     category=entry["category"],
                     price=entry["price"],
                     original_price=entry["original_price"],
-                    currency=self.store.currency,
+                    currency=detected or self.store.currency,
                     url=entry["url"],
                     image_url=entry["image_url"],
                     variants=entry["variants"],

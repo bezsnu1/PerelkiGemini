@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 import re
 
 from scanner.config import RulesConfig
@@ -20,6 +21,8 @@ from scanner.models import (
     StoreConfig,
 )
 from scanner.storage.db import ScannerDatabase
+
+logger = logging.getLogger(__name__)
 
 
 class StageADetector:
@@ -267,6 +270,24 @@ class StageADetector:
             if has_any_size_info or not allow_missing:
                 return None
 
+        if offer.currency not in self._currency.rates:
+            logger.warning(
+                "Pomijam ofertę %s/%s: brak kursu dla waluty %s.",
+                store.id,
+                offer.product_id,
+                offer.currency,
+            )
+            return None
+
+        if store.currency not in self._currency.rates:
+            logger.warning(
+                "Pomijam ofertę %s/%s: brak kursu dla waluty wysyłki sklepu %s.",
+                store.id,
+                offer.product_id,
+                store.currency,
+            )
+            return None
+
         # Przeliczenie ceny i kosztu całkowitego w PLN (z ceny chodliwego wariantu)
         price_pln, shipping_pln, total_cost_pln = self._currency.calculate_total_cost_pln(
             price=effective_price,
@@ -275,6 +296,10 @@ class StageADetector:
             free_shipping_from=store.free_shipping_from,
             shipping_currency=store.currency,
         )
+
+        max_total = self._rules.detection.max_total_cost_pln
+        if max_total is not None and total_cost_pln > max_total:
+            return None
 
         # Limit maksymalnej ceny po promocji (np. buty <= 200 PLN, ciuchy <= 150 PLN)
         max_price_limit = self._resolve_max_price_pln(category)
@@ -474,7 +499,7 @@ class StageADetector:
                 if candidate is not None:
                     candidates.append(candidate)
 
-            if record_history:
+            if record_history and offer.currency in self._currency.rates:
                 _, hist_price, hist_orig = self.extract_liquid_offer_data(offer, offer.category)
                 price_pln = self._currency.to_pln(hist_price, offer.currency)
                 orig_pln = (
@@ -544,6 +569,9 @@ class StageADetector:
             if not liquid_sizes:
                 continue
             if eff_orig is None or eff_orig <= eff_price * 1.05:
+                continue
+
+            if offer.currency not in self._currency.rates or store.currency not in self._currency.rates:
                 continue
 
             price_pln, shipping_pln, total_cost_pln = self._currency.calculate_total_cost_pln(

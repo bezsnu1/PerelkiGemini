@@ -82,8 +82,8 @@ def test_format_html_shows_real_vinted_median_when_present(
     deal = _make_evaluated_deal(
         rules_config, offline_currency, local_valuator, sample_store, sample_offer, db
     )
-    # Bez realnych danych nie ma linii "Realne Vinted".
-    assert "Realne Vinted" not in format_deal_html(deal)
+    # Bez realnych danych karta pokazuje wprost "brak danych".
+    assert "brak danych" in format_deal_html(deal)
     # Z realną medianą linia się pojawia.
     deal.candidate.vinted_median_pln = 410.0
     deal.candidate.vinted_offers_count = 12

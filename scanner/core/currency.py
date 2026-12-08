@@ -12,6 +12,22 @@ from scanner.config import CurrencySettings, proxy_from_env
 
 logger = logging.getLogger(__name__)
 
+PLAUSIBLE_RANGES: dict[str, tuple[float, float]] = {
+    "EUR": (3.0, 6.0),
+    "GBP": (4.0, 7.0),
+    "USD": (2.5, 5.5),
+    "CHF": (3.0, 6.5),
+    "DKK": (0.40, 0.80),
+    "SEK": (0.25, 0.55),
+    "NOK": (0.25, 0.55),
+    "CZK": (0.10, 0.30),
+}
+
+
+def _is_plausible_rate(code: str, rate: float) -> bool:
+    rng = PLAUSIBLE_RANGES.get(code.upper())
+    return True if rng is None else rng[0] <= rate <= rng[1]
+
 
 class FxCacheStore(Protocol):
     """Minimalny interfejs cache kursów walut implementowany przez bazę SQLite."""
@@ -67,9 +83,15 @@ class CurrencyConverter:
                 if cached is not None:
                     rate, fetched_at, source = cached
                     if now - fetched_at <= ttl and rate > 0:
-                        self._rates[code] = rate
-                        self._sources[code] = f"cache:{source}"
-                        continue
+                        if _is_plausible_rate(code, rate):
+                            self._rates[code] = rate
+                            self._sources[code] = f"cache:{source}"
+                            continue
+                        logger.warning(
+                            "Nieprawdopodobny kurs %s w cache SQLite: %s — ignoruję wpis.",
+                            code,
+                            rate,
+                        )
             to_fetch.append(code)
 
         if not to_fetch:
@@ -79,9 +101,19 @@ class CurrencyConverter:
         client = self._client or httpx.AsyncClient(
             timeout=10.0, proxy=proxy_from_env(), trust_env=False
         )
+        fallback_map = {k.upper(): float(v) for k, v in self._settings.fallback_rates.items()}
         try:
             for code in to_fetch:
                 fetched = await self._fetch_nbp_rate(client, code)
+                if fetched is not None:
+                    rate, effective_date = fetched
+                    if not _is_plausible_rate(code, rate):
+                        logger.warning(
+                            "Nieprawdopodobny kurs %s z NBP: %s — odrzucam i używam ścieżki awaryjnej.",
+                            code,
+                            rate,
+                        )
+                        fetched = None
                 if fetched is not None:
                     rate, effective_date = fetched
                     self._rates[code] = rate
@@ -91,13 +123,21 @@ class CurrencyConverter:
                 else:
                     # Jeśli API NBP chwilowo niedostępne, użyj przeterminowanego cache lub fallbacku z YAML
                     stale = self._storage.get_fx_rate(code) if self._storage is not None else None
-                    if stale is not None and stale[0] > 0:
+                    if stale is not None and stale[0] > 0 and _is_plausible_rate(code, stale[0]):
                         self._rates[code] = stale[0]
                         self._sources[code] = f"stale_cache:{stale[2]}"
-                    else:
-                        fallback = float(self._settings.fallback_rates.get(code, 1.0))
-                        self._rates[code] = fallback
+                    elif code in fallback_map:
+                        self._rates[code] = fallback_map[code]
                         self._sources[code] = "fallback"
+                    else:
+                        self._rates.pop(code, None)
+                        self._sources[code] = "missing"
+                        logger.error(
+                            "Brak kursu dla %s: NBP niedostępne i brak fallbacku — "
+                            "oferty w %s będą pomijane.",
+                            code,
+                            code,
+                        )
         finally:
             if owns_client:
                 await client.aclose()

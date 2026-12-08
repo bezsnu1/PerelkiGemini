@@ -14,7 +14,7 @@ from scanner.connectors.base import (
     BaseStoreConnector,
     StoreFetchError,
     infer_category,
-    parse_price,
+    parse_price_with_currency,
     resolve_local_file_url,
 )
 from scanner.models import ConnectorResult, ProductOffer, ProductVariant
@@ -278,7 +278,9 @@ class HtmlConnector(BaseStoreConnector):
             return None
 
         price_node = card.css_first(selectors["price"]) if selectors.get("price") else None
-        price = parse_price(price_node.text(strip=True) if price_node is not None else None)
+        price, price_currency = parse_price_with_currency(
+            price_node.text(strip=True) if price_node is not None else None
+        )
         if price is None or price <= 0:
             return None
 
@@ -287,9 +289,13 @@ class HtmlConnector(BaseStoreConnector):
             if selectors.get("original_price")
             else None
         )
-        original_price = parse_price(orig_node.text(strip=True) if orig_node is not None else None)
+        original_price, orig_currency = parse_price_with_currency(
+            orig_node.text(strip=True) if orig_node is not None else None
+        )
         if original_price is not None and original_price <= price:
             original_price = None
+
+        detected_currency = price_currency or orig_currency
 
         brand_node = card.css_first(selectors["brand"]) if selectors.get("brand") else None
         brand = ""
@@ -395,6 +401,15 @@ class HtmlConnector(BaseStoreConnector):
             or hashlib.sha1(f"{self.store.id}:{url}:{title}".encode("utf-8")).hexdigest()[:16]
         )
 
+        if detected_currency and detected_currency != self.store.currency:
+            logger.warning(
+                "HTML %s: cena w %s, konfiguracja mówi %s — używam %s.",
+                self.store.id,
+                detected_currency,
+                self.store.currency,
+                detected_currency,
+            )
+
         return ProductOffer(
             store_id=self.store.id,
             store_name=self.store.name,
@@ -405,7 +420,7 @@ class HtmlConnector(BaseStoreConnector):
             category=infer_category(title, raw_category),
             price=price,
             original_price=original_price,
-            currency=self.store.currency,
+            currency=detected_currency or self.store.currency,
             url=url,
             image_url=image_url,
             variants=variants,
