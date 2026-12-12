@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PEREŁKI — Magazyn i Przewodnik Wyprzedaży Sneakers &amp; Streetwear</title>
+  <meta name="description" content="Redakcyjny przewodnik po sezonowych wyprzedażach oryginalnych sneakersów, streetwearu i odzieży outdoor w autoryzowanych sklepach w Polsce i Europie. Poradniki rozmiarówek i zweryfikowane obniżki." />
+  <link rel="canonical" href="https://bezsnu1.github.io/PerelkiGemini/" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pl_PL" />
+  <meta property="og:site_name" content="PEREŁKI Sneakers & Streetwear" />
+  <meta property="og:title" content="PEREŁKI — Przewodnik Wyprzedaży Sneakers & Streetwear" />
+  <meta property="og:description" content="Sprawdzone wyprzedaże oryginalnych sneakersów, streetwearu i odzieży outdoor w autoryzowanych sklepach w Polsce i Europie." />
+  <meta property="og:url" content="https://bezsnu1.github.io/PerelkiGemini/" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Perełki Sneakers & Streetwear",
+      "url": "https://bezsnu1.github.io/PerelkiGemini/",
+      "inLanguage": "pl-PL",
+      "description": "Niezależny polski przewodnik po sezonowych wyprzedażach oryginalnego obuwia, odzieży streetwear i outdoor w autoryzowanych sklepach w Polsce i Europie."
+    }
+  </script>
+</head>
+<body>
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <span>Niezależny przewodnik po wyprzedażach • Polska &amp; Europa</span>
+      <span class="topbar-muted">Wyłącznie autoryzowane sklepy i oryginalne kolekcje</span>
+    </div>
+  </div>
+
+  <header>
+    <div class="container nav">
+      <a href="./" class="logo">
+        <span class="logo-mark">P</span>
+        <span class="logo-text">
+          <span class="logo-title">PEREŁKI</span>
+          <span class="logo-sub">Sneakers &amp; Streetwear</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="Nawigacja główna">
+        <a href="./" class="active">Wyprzedaże</a>
+        <a href="./poradniki.html">Poradniki</a>
+        <a href="./o-nas.html">O redakcji</a>
+        <a href="./kontakt.html">Kontakt</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-editorial">
+        <div>
+          <span class="eyebrow">Selekcja Redakcyjna • PL &amp; UE</span>
+          <h1>Przewodnik po sprawdzonych wyprzedażach sneakersów, streetwearu i outdooru</h1>
+          <p>
+            Zestawiamy aktualne sezonowe obniżki oryginalnych marek sportowych, streetwearowych i outdoorowych
+            w sprawdzonych polskich oraz europejskich sklepach i butikach. Weryfikujemy realną historię cen
+            oraz pełny koszt dostawy do Polski.
+          </p>
+        </div>
+        <div class="hero-meta">
+          <div class="meta-stat">
+            <span class="meta-stat-lbl">Wyselekcjonowane oferty</span>
+            <span class="meta-stat-val" id="stat-count">—</span>
+          </div>
+          <div class="meta-stat">
+            <span class="meta-stat-lbl">Sklepy w bieżącym przeglądzie</span>
+            <span class="meta-stat-val" id="stat-stores">—</span>
+          </div>
+          <div class="meta-stat">
+            <span class="meta-stat-lbl">Ostatnia aktualizacja</span>
+            <span class="meta-stat-val" id="stat-updated" style="font-size:0.95rem;">—</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="brand-strip" id="brand-strip" aria-label="Filtruj według marki">
+      <button class="brand-chip active" data-brand="all">Wszystkie marki</button>
+    </div>
+
+    <section class="controls" id="okazje" aria-label="Filtry katalogu">
+      <div class="controls-row">
+        <div class="tabs" id="filter-tabs">
+          <button class="tab active" data-filter="all">Wszystkie</button>
+          <button class="tab" data-filter="footwear">Sneakersy i obuwie</button>
+          <button class="tab" data-filter="apparel">Odzież i streetwear</button>
+          <button class="tab" data-filter="hot">Rabaty 45%+</button>
+        </div>
+        <div class="search-sort">
+          <input id="search-input" class="input" type="search" placeholder="Szukaj modelu, marki lub kodu..." />
+          <select id="store-select" class="select" aria-label="Filtruj według sklepu">
+            <option value="all">Wszystkie sklepy</option>
+          </select>
+          <select id="size-select" class="select" aria-label="Filtruj według rozmiaru">
+            <option value="all">Wszystkie rozmiary</option>
+          </select>
+          <select id="sort-select" class="select" aria-label="Sortowanie">
+            <option value="featured">Polecane przez redakcję</option>
+            <option value="discount_desc">Rabat: od największego</option>
+            <option value="price_asc">Cena: od najniższej</option>
+            <option value="newest">Ostatnio dodane</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <div class="filter-summary" id="filter-summary" style="display:none;">
+      <span id="filter-summary-text"></span>
+      <button type="button" class="reset-btn" id="reset-filters-btn">Wyczyść filtry</button>
+    </div>
+
+    <section class="grid" id="deals-grid">
+      <div class="empty-state">Ładowanie aktualnego przeglądu wyprzedaży...</div>
+    </section>
+    <div class="load-more-wrap" id="load-more-wrap" style="display:none;">
+      <button class="load-more-btn" id="load-more-btn" type="button">Pokaż więcej ofert</button>
+    </div>
+
+    <section class="section" id="poradniki-skrot">
+      <div class="section-head">
+        <h2 class="section-title">Poradniki i redakcja</h2>
+        <a href="./poradniki.html" class="section-link">Zobacz wszystkie poradniki →</a>
+      </div>
+      <div class="editorial-grid">
+        <a href="./poradniki.html#rozmiarowki" class="editorial-card">
+          <span class="editorial-tag">Poradnik zakupowy</span>
+          <h3>Rozmiarówki Nike, adidas, New Balance i Salomon — jak dobrać rozmiar online</h3>
+          <p>
+            Różnice w długości wkładki w centymetrach, dopasowanie modeli biegowych oraz kroje kurtek i bluz
+            Carhartt WIP oraz The North Face.
+          </p>
+          <span class="editorial-read">Czytaj poradnik →</span>
+        </a>
+        <a href="./poradniki.html#jak-sprawdzamy" class="editorial-card">
+          <span class="editorial-tag">Metodologia</span>
+          <h3>Jak odróżnić realną wyprzedaż sezonową od sztucznej promocji?</h3>
+          <p>
+            Wyjaśniamy, dlaczego sprawdzamy 30-dniową historię cen oraz porównujemy kody modeli w różnych
+            sklepach, zamiast polegać wyłącznie na etykietach procentowych.
+          </p>
+          <span class="editorial-read">Czytaj poradnik →</span>
+        </a>
+        <a href="./poradniki.html#zakupy-ue" class="editorial-card">
+          <span class="editorial-tag">Zakupy w Europie</span>
+          <h3>Wysyłka z europejskich butików do Polski: kursy NBP, cło i 14-dniowe zwroty</h3>
+          <p>
+            Praktyczny przegląd zasad zamawiania w sklepach z Niemiec, Holandii, Danii i Francji —
+            o czym pamiętać przed finalizacją koszyka.
+          </p>
+          <span class="editorial-read">Czytaj poradnik →</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-cols">
+        <div>
+          <div class="footer-heading">Perełki Sneakers &amp; Streetwear</div>
+          <p>
+            Niezależny polski przewodnik po sezonowych wyprzedażach oryginalnego obuwia, odzieży streetwear
+            i outdoor z autoryzowanych sklepów w Polsce i Europie.
+          </p>
+        </div>
+        <div>
+          <div class="footer-heading">Serwis</div>
+          <ul class="footer-list">
+            <li><a href="./">Aktualne wyprzedaże</a></li>
+            <li><a href="./poradniki.html">Poradniki zakupowe</a></li>
+            <li><a href="./o-nas.html">O redakcji i metodologii</a></li>
+            <li><a href="./kontakt.html">Kontakt i współpraca</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-heading">Informacje prawne</div>
+          <ul class="footer-list">
+            <li><a href="./polityka-prywatnosci.html">Polityka prywatności i cookies</a></li>
+            <li><a href="./polityka-prywatnosci.html#afiliacja">Informacja o linkach afiliacyjnych</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="disclosure">
+        <strong>Informacja o linkach partnerskich:</strong> Serwis ma charakter informacyjno-redakcyjny i nie prowadzi
+        bezpośredniej sprzedaży towarów. Część odnośników do sklepów partnerskich może mieć charakter linków afiliacyjnych
+        — zakup za ich pośrednictwem nie wiąże się z żadnymi dodatkowymi kosztami dla kupującego i wspiera utrzymanie
+        serwisu. Ostateczna cena, koszty wysyłki oraz dostępność rozmiarów obowiązują po stronie sklepu.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const state = {
+      deals: [],
+      filter: "all",
+      brand: "all",
+      store: "all",
+      size: "all",
+      query: "",
+      sort: "featured",
+      limit: 24
+    };
+
+    const CAT_LABELS = {
+      sneakers: "Sneakersy",
+      shoes: "Obuwie",
+      hoodie: "Bluzy",
+      jacket: "Kurtki",
+      sweater: "Swetry",
+      pants: "Spodnie",
+      shorts: "Szorty",
+      tshirt: "Koszulki",
+      other: "Odzież"
+    };
+
+    const APPAREL_ORDER = { "XS": 1, "S": 2, "M": 3, "L": 4, "XL": 5, "XXL": 6 };
+
+    function esc(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "—";
+      return d.toLocaleString("pl-PL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    }
+
+    function populateDynamicFilters() {
+      // Dynamiczne marki (tylko z realną liczbą ofert > 0 — zero pustych zakładek)
+      const brandCounts = new Map();
+      const storeCounts = new Map();
+      const sizeSet = new Set();
+
+      for (const d of state.deals) {
+        if (d.brand) brandCounts.set(d.brand, (brandCounts.get(d.brand) || 0) + 1);
+        if (d.store_name) storeCounts.set(d.store_name, (storeCounts.get(d.store_name) || 0) + 1);
+        if (Array.isArray(d.sizes)) {
+          for (const s of d.sizes) {
+            if (s) sizeSet.add(String(s));
+          }
+        }
+      }
+
+      const sortedBrands = Array.from(brandCounts.entries())
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pl"));
+      const strip = document.getElementById("brand-strip");
+      strip.innerHTML = [
+        `<button class="brand-chip active" data-brand="all">Wszystkie marki <span class="brand-count">${state.deals.length}</span></button>`,
+        ...sortedBrands.map(([name, cnt]) =>
+          `<button class="brand-chip" data-brand="${esc(name)}">${esc(name)} <span class="brand-count">${cnt}</span></button>`
+        )
+      ].join("");
+
+      const sortedStores = Array.from(storeCounts.entries())
+        .sort((a, b) => a[0].localeCompare(b[0], "pl"));
+      const storeSelect = document.getElementById("store-select");
+      storeSelect.innerHTML = [
+        `<option value="all">Wszystkie sklepy (${sortedStores.length})</option>`,
+        ...sortedStores.map(([name, cnt]) =>
+          `<option value="${esc(name)}">${esc(name)} (${cnt})</option>`
+        )
+      ].join("");
+
+      const sortedSizes = Array.from(sizeSet).sort((a, b) => {
+        const aEu = a.startsWith("EU ");
+        const bEu = b.startsWith("EU ");
+        if (aEu && bEu) return parseFloat(a.slice(3)) - parseFloat(b.slice(3));
+        if (aEu !== bEu) return aEu ? -1 : 1;
+        return (APPAREL_ORDER[a] || 99) - (APPAREL_ORDER[b] || 99) || a.localeCompare(b);
+      });
+      const sizeSelect = document.getElementById("size-select");
+      sizeSelect.innerHTML = [
+        `<option value="all">Wszystkie rozmiary</option>`,
+        ...sortedSizes.map(s => `<option value="${esc(s)}">${esc(s)}</option>`)
+      ].join("");
+    }
+
+    function hasActiveFilters() {
+      return state.brand !== "all"
+        || state.filter !== "all"
+        || state.store !== "all"
+        || state.size !== "all"
+        || state.query !== "";
+    }
+
+    function resetFilters() {
+      state.brand = "all";
+      state.filter = "all";
+      state.store = "all";
+      state.size = "all";
+      state.query = "";
+      state.limit = 24;
+      document.querySelectorAll(".brand-chip").forEach(b => b.classList.toggle("active", b.dataset.brand === "all"));
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.filter === "all"));
+      document.getElementById("search-input").value = "";
+      document.getElementById("store-select").value = "all";
+      document.getElementById("size-select").value = "all";
+      render();
+    }
+
+    function render() {
+      const grid = document.getElementById("deals-grid");
+      let list = state.deals.slice();
+
+      if (state.brand !== "all") {
+        list = list.filter(d => String(d.brand || "").toLowerCase() === state.brand.toLowerCase());
+      }
+      if (state.store !== "all") {
+        list = list.filter(d => String(d.store_name || "") === state.store);
+      }
+      if (state.size !== "all") {
+        list = list.filter(d => Array.isArray(d.sizes) && d.sizes.includes(state.size));
+      }
+      if (state.filter === "footwear") list = list.filter(d => d.group === "footwear");
+      else if (state.filter === "apparel") list = list.filter(d => d.group === "apparel");
+      else if (state.filter === "hot") list = list.filter(d => d.is_hot || (d.discount_pct || 0) >= 45);
+
+      if (state.query) {
+        const q = state.query.toLowerCase();
+        list = list.filter(d =>
+          `${d.brand} ${d.title} ${d.sku || ""} ${d.store_name}`.toLowerCase().includes(q)
+        );
+      }
+
+      if (state.sort === "price_asc") {
+        list.sort((a, b) => (a.price_pln || 0) - (b.price_pln || 0));
+      } else if (state.sort === "discount_desc") {
+        list.sort((a, b) => (b.discount_pct || 0) - (a.discount_pct || 0));
+      } else if (state.sort === "newest") {
+        list.sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")));
+      }
+
+      document.getElementById("stat-count").textContent = String(list.length);
+
+      const summaryEl = document.getElementById("filter-summary");
+      const summaryTxt = document.getElementById("filter-summary-text");
+      if (hasActiveFilters()) {
+        summaryEl.style.display = "flex";
+        summaryTxt.textContent = `Znaleziono ${list.length} z ${state.deals.length} ofert dla wybranych filtrów.`;
+      } else {
+        summaryEl.style.display = "none";
+      }
+
+      const loadMoreWrap = document.getElementById("load-more-wrap");
+      const loadMoreBtn = document.getElementById("load-more-btn");
+
+      if (!list.length) {
+        loadMoreWrap.style.display = "none";
+        grid.innerHTML = `<div class="empty-state">Brak ofert pasujących do wybranych filtrów. Kliknij „Wyczyść filtry”, aby wrócić do pełnego przeglądu.</div>`;
+        return;
+      }
+
+      const visible = list.slice(0, state.limit);
+      if (list.length > state.limit) {
+        loadMoreWrap.style.display = "flex";
+        loadMoreBtn.textContent = `Pokaż więcej ofert (${list.length - state.limit} pozostało)`;
+      } else {
+        loadMoreWrap.style.display = "none";
+      }
+
+      grid.innerHTML = visible.map(d => {
+        const discBadge = d.discount_pct >= 15 ? `<span class="badge-discount">-${Math.round(d.discount_pct)}%</span>` : "";
+        const catLabel = CAT_LABELS[d.category] || (d.group === "footwear" ? "Obuwie" : "Odzież");
+        const fmtPln = val => `${Number(val).toFixed(2).replace(".", ",")} zł`;
+        const oldPrice = d.old_price_pln && d.old_price_pln > d.price_pln
+          ? `<span class="price-old">${fmtPln(d.old_price_pln)}</span>`
+          : "";
+        const origCurBadge = (d.currency && d.currency !== "PLN" && d.raw_price)
+          ? `<span class="price-orig-cur">${Number(d.raw_price).toFixed(2).replace(".", ",")} ${esc(d.currency)}</span>`
+          : "";
+        const shipTxt = d.shipping_pln > 0
+          ? `Dostawa do PL: ok. ${fmtPln(d.shipping_pln)} • łącznie ${fmtPln(d.total_cost_pln || (d.price_pln + d.shipping_pln))}`
+          : "Darmowa dostawa do Polski";
+        const region = d.region || (d.currency === "PLN" ? "PL" : (d.currency === "GBP" ? "UK" : "UE"));
+        const regionCls = region === "PL" ? "region-pill pl" : (region === "UK" ? "region-pill uk" : "region-pill");
+        const sizesHtml = (d.sizes && d.sizes.length)
+          ? d.sizes.slice(0, 7).map(s => `<span class="size-chip">${esc(s)}</span>`).join("")
+          : `<span class="size-chip">Rozmiary na stronie sklepu</span>`;
+        const skuHtml = d.sku ? `<div class="sku">Kod modelu: ${esc(d.sku)}</div>` : "";
+        const imgHtml = d.image_url
+          ? `<img class="card-img" src="${esc(d.image_url)}" alt="${esc(d.title)}" loading="lazy" onerror="this.outerHTML='<span class=img-placeholder>${esc(d.brand)}</span>'" />`
+          : `<span class="img-placeholder">${esc(d.brand)}</span>`;
+
+        return `
+          <article class="card">
+            <div class="card-img-wrap">
+              ${imgHtml}
+              ${discBadge}
+              <span class="badge-cat">${esc(catLabel)}</span>
+            </div>
+            <div class="card-body">
+              <div class="meta">
+                <span class="brand-tag">${esc(d.brand)}</span>
+                <span class="store-wrap">
+                  <span class="${regionCls}">${esc(region)}</span>
+                  <span class="store-tag" title="${esc(d.store_name)}">${esc(d.store_name)}</span>
+                </span>
+              </div>
+              <h3 class="title">${esc(d.title)}</h3>
+              ${skuHtml}
+              <div class="price-row">
+                <span class="price-now">${fmtPln(d.price_pln)}</span>
+                ${oldPrice}
+                ${origCurBadge}
+              </div>
+              <div class="shipping">${esc(shipTxt)}</div>
+              <div class="sizes">${sizesHtml}</div>
+              <a class="buy-btn" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer sponsored">
+                Sprawdź w sklepie →
+              </a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function loadDeals() {
+      try {
+        const res = await fetch("./deals.json?t=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        state.deals = Array.isArray(data.deals) ? data.deals : [];
+        const uniqueStores = new Set(state.deals.map(d => d.store_name).filter(Boolean)).size;
+        document.getElementById("stat-stores").textContent = String(uniqueStores || data.stores_monitored || "—");
+        document.getElementById("stat-updated").textContent = formatDate(data.updated_at);
+        populateDynamicFilters();
+        render();
+      } catch (err) {
+        document.getElementById("deals-grid").innerHTML =
+          `<div class="empty-state">Trwa odświeżanie przeglądu wyprzedaży — spróbuj ponownie za chwilę.</div>`;
+      }
+    }
+
+    document.getElementById("brand-strip").addEventListener("click", (e) => {
+      const btn = e.target.closest(".brand-chip");
+      if (!btn) return;
+      document.querySelectorAll(".brand-chip").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.brand = btn.dataset.brand;
+      state.limit = 24;
+      render();
+    });
+    document.getElementById("filter-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab");
+      if (!btn) return;
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.filter = btn.dataset.filter;
+      state.limit = 24;
+      render();
+    });
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      state.query = e.target.value.trim();
+      state.limit = 24;
+      render();
+    });
+    document.getElementById("store-select").addEventListener("change", (e) => {
+      state.store = e.target.value;
+      state.limit = 24;
+      render();
+    });
+    document.getElementById("size-select").addEventListener("change", (e) => {
+      state.size = e.target.value;
+      state.limit = 24;
+      render();
+    });
+    document.getElementById("sort-select").addEventListener("change", (e) => {
+      state.sort = e.target.value;
+      state.limit = 24;
+      render();
+    });
+    document.getElementById("load-more-btn").addEventListener("click", () => {
+      state.limit += 24;
+      render();
+    });
+    document.getElementById("reset-filters-btn").addEventListener("click", resetFilters);
+
+    loadDeals();
+  </script>
+</body>
+</html>
